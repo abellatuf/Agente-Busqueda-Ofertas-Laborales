@@ -45,11 +45,12 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | Repositorio | [abellatuf/Agente-Busqueda-Ofertas-Laborales](https://github.com/abellatuf/Agente-Busqueda-Ofertas-Laborales) (privado) |
 | Perfil | CV de Abel (EN). El agente usa una versión en texto **sin datos de contacto** (`config/perfil.md`). |
 | Caso testigo | Oferta de "PO" aceptada en el proceso y rechazada por Abel: en la práctica era un rol de Project Manager sin cultura de producto. **No se guardó el texto**: se reconstruye con Abel en el H4. |
-| Set de evaluación | Primer candidato: [OneClick Code · Platform Product Owner](evals/candidatos/oneclick-code-platform-po.md) (positivo). |
+| Set de evaluación | Candidatos: [OneClick Code · Platform PO](evals/candidatos/oneclick-code-platform-po.md) y [Pomelo · PM](evals/candidatos/pomelo-product-manager.md) (ambos positivos). |
 | Modelos | Gemini (`gemini-3.6-flash`, capa gratuita) como principal; OpenRouter (modelos `:free`) como respaldo, igual que en los otros agentes. |
 | Ejecución | GitHub Actions (cron diario, 8:00 hora Argentina). |
 | Email | Gmail con **contraseña de aplicación** "Agente Ofertas": IMAP para leer las alertas de LinkedIn (solo lectura) y SMTP para enviarle los resúmenes a Abel. |
 | Alertas de LinkedIn | PM · Argentina · Remoto; PO · Argentina · Remoto; PO · Todo el mundo (preexistente). |
+| Secrets | `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `GEMINI_API_KEY` ✅ |
 
 ### Bitácora de decisiones
 
@@ -77,12 +78,15 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-25 | 2, 4 | **No se guardó el texto de la oferta rechazada.** Se ajustan HU-08 CA2 y HU-12 CA1: el caso testigo se **reconstruye** con Abel en el H4 y se suman al menos 3 ofertas reales etiquetadas `project`. Límite conocido: el caso real se detectó en la segunda entrevista, no en el texto; las preguntas de entrevista para detectar cultura de producto quedan en el backlog (Problema B). |
 | 2026-11-25 | — | Alertas de LinkedIn configuradas. Los links no fijaban la ubicación (LinkedIn ponía "Estados Unidos"): se carga a mano y la guía se corrige. Abel mantiene una alerta preexistente de "Product Owner" en todo el mundo; los filtros duros descartan lo que no aplique. |
 | 2026-11-25 | 2 | **Ajuste de HU-06** (pedido de Abel): está abierto a empresas de cualquier país si puede trabajar en **horario local 8:00–19:00**. La regla de UTC-6 a UTC+1 se reemplaza por: el horario exigido debe tener **≥ 4 h dentro de 8:00–19:00 AR**; ambiguo → pasa con advertencia. La elegibilidad se define por **residencia / permiso de trabajo** exigido, no por el país de la empresa. Con esto pasan EE.UU. (las 4 zonas), UK y Europa Central; India no. |
-| 2026-11-25 | 4 | Primer candidato al set de evaluación: **OneClick Code · Platform Product Owner** (leída la vista pública a pedido de Abel; se guarda un resumen propio). Etiqueta: aplicaría. Prueba el filtro de horario (US Mountain → 6 h dentro de 8–19 AR), salario por encima del mínimo, seniority `over` sin bajar de 70 y `roleType = product`. RR.HH. lo rechazó con respuesta estándar, sin motivo. |
+| 2026-11-25 | 4 | Primer candidato al set de evaluación: **OneClick Code · Platform Product Owner** (leída la vista pública a pedido de Abel; se guarda un resumen propio). Etiqueta: aplicaría. Prueba el filtro de horario (US Mountain → 6 h dentro de 8–19 AR), salario por encima del mínimo, seniority `over` sin bajar de 70 y `roleType = product`. RR.HH. lo rechazó con respuesta estándar, sin motivo: el feedback de rechazo no sirve como señal; las métricas propias sí. |
+| 2026-11-25 | — | `GEMINI_API_KEY` cargada. **Setup completo** (HU-01). |
+| 2026-11-25 | 4 | Segundo candidato: **Pomelo · Product Manager** (fintech de tarjetas; texto pegado por Abel porque la vista pública da 404). Calce muy alto con el perfil. Abel aplicó, pero la descripción dice **híbrido**: con la regla vigente se habría descartado. |
+| 2026-11-25 | 2 | **Ajuste de HU-06 CA1** (decisión de Abel): los **híbridos flexibles** o sin detalle **pasan con advertencia** ("confirmar si admite 100% remoto desde Tandil"); se siguen descartando los presenciales y los híbridos con días fijos de oficina. |
+| 2026-11-25 | 2 | **Nuevo HU-06 CA6** (hallazgo de Abel): en Pomelo la etiqueta de LinkedIn decía **Remoto** y la descripción **híbrido**. La **descripción manda** sobre la etiqueta, y la oferta se marca con "modalidad contradictoria". Implica que en las ofertas de LinkedIn sin descripción (alertas por email) la modalidad remota no está confirmada. |
 
 ### Próximo paso
 
-- Abel carga `GEMINI_API_KEY` en GitHub Secrets.
-- Fase 4: Abel aprueba el plan de hitos. Después arranca la Fase 5 con el H0.
+Fase 4: Abel aprueba el plan de hitos. Después arranca la Fase 5 con el H0.
 
 ### Cómo retomar en otro chat
 
