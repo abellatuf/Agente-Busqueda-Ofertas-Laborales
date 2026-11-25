@@ -48,8 +48,8 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 **Tests (13, sin red):** validación de variables; SMTP siempre a la propia cuenta; Gemini (header, 429, respuesta vacía); el perfil no tiene emails, teléfonos ni links.
 
 **Para cerrar el H0:**
-1. Mergear `h0-esqueleto` a `main`.
+1. ~~Mergear `h0-esqueleto` a `main`~~ ✅
 2. GitHub → **Actions → Verificar conexiones → Run workflow**.
 3. Revisar: el log con ✅ en las tres conexiones y el email "Agente Ofertas: prueba de conexiones" en Gmail.
-4. Anotar en la bitácora el límite diario de `gemini-3.6-flash` que muestra https://aistudio.google.com/usage.
+4. ~~Anotar el límite de Gemini~~ ✅ 20 RPD, 5 RPM, 250K TPM.
 5. Abel revisa `config/perfil.md`.

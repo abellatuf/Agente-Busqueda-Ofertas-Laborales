@@ -116,13 +116,14 @@ interface JobScore {
 | Principal | Gemini `gemini-3.6-flash`, capa gratuita, salida estructurada (JSON schema) |
 | Respaldo | OpenRouter, modelos `:free` (misma capa de modelos que los otros agentes) |
 
-**Restricción:** ~20 pedidos/día en la capa gratuita (dato de User-Persona Agente; se verifica en AI Studio en el H0).
+**Restricción (verificada en AI Studio el 2026-11-25):** 20 pedidos por día (RPD), 5 por minuto (RPM) y 250K tokens por minuto (TPM). La cuota es **por proyecto de Google Cloud**: si otros agentes usan una clave del mismo proyecto, la comparten.
 
 **Estrategia:**
 - **Lotes:** hasta 10 ofertas por pedido → un pedido devuelve un array de `JobScore`.
 - **Presupuesto diario:** ≤ 15 pedidos para scoring (≈ 150 ofertas) + 5 de reserva para reintentos.
 - **Cola:** lo que no entra hoy se evalúa mañana. La primera corrida (backlog de ~160 ofertas de Himalayas) puede tardar 1–2 días; después el volumen diario de ofertas nuevas es mucho menor.
 - **Contexto fijo** en cada pedido: perfil sin contacto + reglas de la Fase 2.
+- **Ritmo:** como máximo 1 pedido cada 15 s (4 por minuto), para no llegar al límite de 5 RPM.
 - **Respuesta inválida** (JSON que no cumple el schema): se reintenta una vez; si vuelve a fallar, el lote queda en cola y se registra.
 
 ## Salida: email
