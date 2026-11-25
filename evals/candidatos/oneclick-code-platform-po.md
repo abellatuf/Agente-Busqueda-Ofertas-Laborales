@@ -28,7 +28,7 @@ _Capturado: 2026-11-25 · Fuente: https://www.linkedin.com/jobs/view/4480365255/
 
 ## Qué prueba este caso
 
-1. **Filtro de horario (HU-06 CA4):** 13–21 hora Argentina se superpone 6 h con 8–19 → **pasa**.
+1. **Filtro de horario (HU-06 CA4):** pide "solapamiento sustancial" con Mountain Time, sin cantidad de horas → exigencia **ambigua** → **pasa con advertencia** "confirmar horario". (Si pidiera la jornada completa 9–17 MT = 13–21 AR, se descartaría.)
 2. **Salario:** por encima del mínimo (USD 2.500) → suma.
 3. **Seniority `over`:** no tiene que bajar el score por debajo de 70; se muestra como advertencia.
 4. **Detector de rol de proyecto (HU-08):** tiene que dar `product` (la oferta lo dice explícitamente).

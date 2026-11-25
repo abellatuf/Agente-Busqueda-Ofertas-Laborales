@@ -10,12 +10,13 @@ export const criterios = {
     maxOfertasEnResumen: 10,
   },
 
-  /** HU-06 CA4: horario en el que Abel puede trabajar (hora local). */
+  /** HU-06 CA4: todo el horario exigido tiene que entrar en esta franja (hora local). */
   horario: {
     zonaHoraria: "America/Argentina/Buenos_Aires",
     desde: 8,
     hasta: 19,
-    minHorasDeSolapamiento: 4,
+    /** Una jornada que se pasa hasta esta cantidad de horas pasa con advertencia; más, se descarta. */
+    toleranciaConAdvertencia: 1,
   },
 
   /** HU-06 CA3: roles excluidos cuando son el rol principal. */

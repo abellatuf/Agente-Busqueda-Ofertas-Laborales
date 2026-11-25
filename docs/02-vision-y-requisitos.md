@@ -1,6 +1,6 @@
 # Fase 2 · Visión y requisitos
 
-_Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1 (caso testigo reconstruido); HU-06 CA1, CA2, CA4 y CA6 (híbridos flexibles, horario laboral 8–19 AR y modalidad contradictoria). Ver bitácora._
+_Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1 (caso testigo reconstruido); HU-06 CA1, CA2, CA4 y CA6 (híbridos flexibles, horario laboral 8–19 AR —endurecido el mismo día— y modalidad contradictoria). Ver bitácora._
 
 ## Visión
 
@@ -56,7 +56,11 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1
 - CA1: Se descartan las ofertas **presenciales** y las **híbridas con asistencia obligatoria** (días fijos de oficina, ej.: "3 días por semana en la oficina"). Las **híbridas flexibles** (la persona elige cuándo ir, "remote-friendly", encuentros ocasionales) y las híbridas sin detalle **pasan con la advertencia** ⚠️ "híbrido: confirmar si admite 100% remoto desde Tandil".
 - CA2: Se descartan las que exigen **residir o tener permiso de trabajo** en un país o región que no incluye a Argentina (ej.: "must be based in the US", "EU residents only"). El país de la empresa no importa.
 - CA3: Se descartan los roles de Project Manager, PMO, Delivery Manager y Scrum Master como rol principal.
-- CA4: Si la oferta exige un horario o un solapamiento con una zona horaria, ese horario tiene que tener **al menos 4 horas dentro de 8:00–19:00 hora Argentina**. Si la exigencia es ambigua (ej.: "substantial overlap" sin zona), la oferta pasa con una advertencia.
+- CA4: **Todo el horario que exige la oferta tiene que entrar en 8:00–19:00 hora Argentina.**
+  - Si exige una **jornada** en un huso (ej.: "9–5 PST", "must work CET hours"), se toma la jornada completa: si cae fuera de 8–19 AR, se descarta. Si se pasa por **1 hora como máximo**, pasa con advertencia ⚠️ "el horario termina después de las 19 (o empieza antes de las 8)".
+  - Si exige **N horas de solapamiento** con un huso (ej.: "4 h overlap with CET"), alcanza con que esas N horas entren en 8–19 AR dentro del horario laboral de ese huso.
+  - Si la exigencia es **ambigua** (ej.: "substantial overlap with MT", "overlap with US hours" sin cantidad), pasa con advertencia ⚠️ "confirmar horario".
+  - Sin exigencia de horario: pasa.
 - CA5: Las reglas son código determinístico (sin LLM) y cada descarte guarda su motivo, para poder auditarlo.
 - CA6: **La descripción manda sobre la etiqueta.** Si la etiqueta de modalidad de la fuente (ej.: "Remoto" en LinkedIn) contradice la descripción (ej.: "modelo híbrido"), se aplica la regla de CA1 según la descripción y la oferta muestra ⚠️ "modalidad contradictoria: la publicación dice remoto, la descripción dice híbrido".
 
@@ -110,21 +114,21 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1
 |---|---|
 | Modalidad | Remoto: pasa. Híbrido flexible o sin detalle: **pasa con advertencia**. Híbrido con días fijos de oficina o presencial: se descarta. **Se decide por la descripción**, no por la etiqueta de la fuente; si se contradicen, advertencia de modalidad contradictoria. |
 | Elegibilidad | No exige residir ni tener permiso de trabajo fuera de Argentina. El país de la empresa no importa. |
-| Horario | Si exige horario o solapamiento: ≥ 4 h dentro de 8:00–19:00 hora Argentina (UTC-3). Ambiguo → pasa con advertencia. |
+| Horario | Todo el horario exigido entra en 8:00–19:00 hora Argentina (UTC-3). Jornada que se pasa ≤ 1 h → pasa con advertencia. Solapamiento de N horas → alcanza con que esas N horas entren. Ambiguo → pasa con advertencia. |
 | Familia de rol | Producto: PM, PO, Product Analyst, Technical PM, AI PM, Group PM. **El título no alcanza**: el contenido se valida en el scoring. |
 | Exclusión | Project Manager, PMO, Delivery Manager, Scrum Master como rol principal. |
 
-Referencia rápida (jornada 9–17 en cada zona, expresada en hora Argentina):
+Referencia rápida (jornada 9–17 de cada zona, expresada en hora Argentina):
 
-| Zona | 9–17 local = hora AR | Horas dentro de 8–19 AR | Resultado |
+| Zona | 9–17 local = hora AR | Si exige la jornada completa | Si exige 4 h de solapamiento |
 |---|---|---|---|
-| US Eastern (UTC-5) | 11–19 | 8 | ✅ |
-| US Central (UTC-6) | 12–20 | 7 | ✅ |
-| US Mountain (UTC-7) | 13–21 | 6 | ✅ |
-| US Pacific (UTC-8) | 14–22 | 5 | ✅ |
-| UK (UTC+0) | 6–14 | 6 | ✅ |
-| Europa Central (UTC+1) | 5–13 | 5 | ✅ |
-| India (UTC+5:30) | 0:30–8:30 | 0,5 | ❌ |
+| US Eastern (UTC-5) | 11–19 | ✅ | ✅ |
+| US Central (UTC-6) | 12–20 | ⚠️ pasa con advertencia (1 h después de las 19) | ✅ |
+| US Mountain (UTC-7) | 13–21 | ❌ | ✅ (13–17 AR) |
+| US Pacific (UTC-8) | 14–22 | ❌ | ✅ (14–18 AR) |
+| UK (UTC+0) | 6–14 | ❌ | ✅ (8–12 AR) |
+| Europa Central (UTC+1) | 5–13 | ❌ | ✅ (8–12 AR) |
+| India (UTC+5:30) | 0:30–8:30 | ❌ | ❌ (solo 0,5 h) |
 
 _Valores sin horario de verano; el código usa la fecha real._
 
@@ -160,7 +164,7 @@ _Valores sin horario de verano; el código usa la fecha real._
 | Portugués deseable | Neutro (lo entiende, no lo habla) |
 | **Portugués excluyente** | ⛔ Tope de score 40: no llega al resumen |
 | **Trabajo regular los fines de semana** | ⛔ Tope de score 40: no llega al resumen |
-| Horario exigido que llega hasta el límite (ej.: hasta las 19–21 AR) | Neutro con advertencia |
+| Jornada exigida que se pasa ≤ 1 h de 8–19 AR | Neutro con advertencia (lo decide Abel) |
 | Híbrido flexible, sin detalle o contradictorio | Neutro con advertencia (no baja el score: lo decide Abel) |
 
 _Las señales con tope las evalúa el modelo (no son filtros duros, porque se expresan de muchas formas). Se guardan en `config/criterios.ts`._
