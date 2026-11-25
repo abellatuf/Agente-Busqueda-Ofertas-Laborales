@@ -1,6 +1,6 @@
 # Fase 3 · Diseño del agente
 
-_Estado: 🟡 Borrador adelantado — se revisa y aprueba después de la Fase 2._
+_Estado: 🟡 En revisión — 2026-11-25_
 
 ## Principios
 
@@ -8,6 +8,10 @@ _Estado: 🟡 Borrador adelantado — se revisa y aprueba después de la Fase 2.
 2. **Humano en el circuito.** El agente recomienda; nunca aplica.
 3. **Push, no pull.** Las ofertas llegan por email.
 4. **Costo $0.** Cada decisión se mide también en pedidos al modelo.
+
+## Rol del agente
+
+No es un chat: es un **pipeline batch** que corre una vez por día sin intervención. El único punto de contacto con Abel es el email. El LLM cumple un solo rol, **evaluador**, con salida estructurada.
 
 ## Fuentes (validadas el 2026-11-25)
 
@@ -42,6 +46,30 @@ _Estado: 🟡 Borrador adelantado — se revisa y aprueba después de la Fase 2.
 
 El estado se guarda en archivos JSON del propio repo (privado); la Action hace commit al final de cada corrida.
 
+### Módulos del código
+
+```
+src/
+  collectors/        # uno por fuente: linkedin-imap.ts, himalayas.ts, …
+  pipeline/
+    dedupe.ts        # id = hash(empresa + título normalizados)
+    hard-filters.ts  # reglas de HU-06, cada descarte con motivo
+    scoring.ts       # lotes, cola, presupuesto de pedidos
+  llm/               # capa de modelos: gemini.ts, openrouter.ts
+  email/
+    smtp.ts          # destinatario fijo = GMAIL_USER
+    templates.ts     # resumen semanal, alerta, error
+  state/store.ts     # data/seen.json, data/jobs.json
+  run.ts             # orquesta una corrida diaria
+config/
+  perfil.md          # perfil sin datos de contacto
+  criterios.ts       # umbrales, zonas horarias, keywords de exclusión
+evals/
+  dataset.json       # ~20 ofertas etiquetadas por Abel (HU-12)
+```
+
+Agregar una fuente = agregar un archivo en `collectors/` que devuelva `Job[]` (HU-04 CA2).
+
 ### Acceso a Gmail
 
 - **Autenticación:** usuario de Gmail + contraseña de aplicación ("Agente Ofertas"). Se descartó OAuth / Gmail API porque publicar la app exigía un dominio verificado propio (ver bitácora).
@@ -59,6 +87,7 @@ interface Job {
   company: string;
   description?: string;    // vacío en LinkedIn
   locationRestrictions: string[];
+  timezoneRestrictions?: string[];
   seniority?: string;
   salary?: { min?: number; max?: number; currency?: string; period?: string };
   publishedAt: string;
@@ -94,12 +123,13 @@ interface JobScore {
 - **Presupuesto diario:** ≤ 15 pedidos para scoring (≈ 150 ofertas) + 5 de reserva para reintentos.
 - **Cola:** lo que no entra hoy se evalúa mañana. La primera corrida (backlog de ~160 ofertas de Himalayas) puede tardar 1–2 días; después el volumen diario de ofertas nuevas es mucho menor.
 - **Contexto fijo** en cada pedido: perfil sin contacto + reglas de la Fase 2.
+- **Respuesta inválida** (JSON que no cumple el schema): se reintenta una vez; si vuelve a fallar, el lote queda en cola y se registra.
 
 ## Salida: email
 
 | Envío | Cuándo | Contenido |
 |---|---|---|
-| Resumen semanal | Lunes a la mañana | Top 10 con score ≥ 70 |
+| Resumen semanal | Lunes a la mañana (hora Argentina) | Top 10 con score ≥ 70 |
 | Alerta inmediata | Día en que aparece una oferta ≥ 90 (no preliminar) | Solo esa oferta |
 | Error | Si la corrida falla por completo | Motivo y link a la corrida |
 
@@ -120,6 +150,7 @@ Por qué aplicar: <1–2 líneas conectadas con el perfil>
 | Email | Gmail IMAP (lectura) + SMTP (envío) con contraseña de aplicación | Gratis |
 | LLM | Gemini capa gratuita + OpenRouter `:free` | Gratis |
 | Estado | JSON en el repo | Gratis |
+| Pruebas | Vitest + CI en cada push (RNF-07) | Gratis |
 | Secretos | GitHub Actions secrets | `GEMINI_API_KEY`, `OPENROUTER_API_KEY` (opcional), `GMAIL_USER`, `GMAIL_APP_PASSWORD` |
 
 ## Evaluaciones
@@ -127,8 +158,26 @@ Por qué aplicar: <1–2 líneas conectadas con el perfil>
 - Set de ~20 ofertas reales etiquetadas por Abel, con el caso testigo (HU-12).
 - Se corre con un comando (`npm run eval`) y en CI cuando cambian reglas o prompts.
 - Criterio de aprobación: cero falsos negativos; caso testigo = `project`.
+- Los filtros duros y el dedupe se prueban con tests unitarios (sin modelo).
+
+## Trazabilidad HU → diseño
+
+| HU | Componente |
+|---|---|
+| HU-01 | [Guía de setup](guia-setup.md) |
+| HU-02 | `collectors/linkedin-imap.ts` |
+| HU-03 | `collectors/himalayas.ts` |
+| HU-04 | `collectors/*` (corte 2) |
+| HU-05 | `pipeline/dedupe.ts` + `state/store.ts` |
+| HU-06 | `pipeline/hard-filters.ts` + `config/criterios.ts` |
+| HU-07, HU-08 | `pipeline/scoring.ts` + `llm/*` |
+| HU-09, HU-10 | `email/*` |
+| HU-11 | `.github/workflows/daily.yml` + email de error |
+| HU-12 | `evals/` + `npm run eval` |
+| HU-13 | Corte 2 (a diseñar) |
 
 ## Preguntas abiertas
 
 - [ ] Confirmar el límite real de la capa gratuita en AI Studio (H0).
 - [ ] Tamaño de lote óptimo (10 es la propuesta; se ajusta según la calidad en la evaluación).
+- [ ] Hora de la corrida diaria (propuesta: 8:00 hora Argentina).

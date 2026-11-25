@@ -1,6 +1,6 @@
 # Fase 2 · Visión y requisitos
 
-_Estado: 🟡 Borrador — 2026-11-25_
+_Estado: ✅ Aprobada (2026-11-25)_
 
 ## Visión
 
@@ -56,7 +56,8 @@ _Estado: 🟡 Borrador — 2026-11-25_
 - CA1: Se descartan las ofertas híbridas o presenciales.
 - CA2: Se descartan las no contratables desde Argentina/LATAM (ej.: "US only", "EU only").
 - CA3: Se descartan los roles de Project Manager, PMO, Delivery Manager y Scrum Master como rol principal.
-- CA4: Las reglas son código determinístico (sin LLM) y cada descarte guarda su motivo, para poder auditarlo.
+- CA4: Se descartan las que exigen trabajar en una zona horaria fuera de UTC-6 a UTC+1.
+- CA5: Las reglas son código determinístico (sin LLM) y cada descarte guarda su motivo, para poder auditarlo.
 
 ### HU-07 · Puntaje de ajuste
 **Como** Abel, **quiero** que cada oferta tenga un puntaje y una explicación breve, **para** decidir rápido a cuál aplicar.
@@ -107,6 +108,7 @@ _Estado: 🟡 Borrador — 2026-11-25_
 |---|---|
 | Modalidad | 100% remoto. |
 | Elegibilidad | Contratable desde Argentina o LATAM (o "anywhere"). |
+| Zona horaria | Si la oferta exige una zona horaria, tiene que solaparse con UTC-6 a UTC+1. Si no dice nada, pasa. |
 | Familia de rol | Producto: PM, PO, Product Analyst, Technical PM, AI PM, Group PM. **El título no alcanza**: el contenido se valida en el scoring. |
 | Exclusión | Project Manager, PMO, Delivery Manager, Scrum Master como rol principal. |
 
@@ -152,8 +154,8 @@ _Estado: 🟡 Borrador — 2026-11-25_
 | Entrevistas / mes | ~2,5 | ≥ 4 |
 | Ofertas descartadas en entrevista por "no es un rol de producto" | 1 de 1 | 0 |
 
-## Preguntas abiertas
+## Preguntas cerradas al aprobar
 
-- [ ] Zonas horarias aceptables para remoto internacional (propuesta: UTC-6 a UTC+1).
-- [ ] ¿HU-13 (seguimiento del embudo) se mantiene en el corte 2 o se descarta?
-- [ ] Umbrales 70 / 90: se confirman como iniciales y se calibran con HU-12.
+- [x] Zonas horarias aceptables: **UTC-6 a UTC+1** (agregado como criterio duro, HU-06 CA4).
+- [x] HU-13 (seguimiento del embudo) se mantiene en el **corte 2**.
+- [x] Umbrales **70 / 90** como valores iniciales; se calibran con HU-12.
