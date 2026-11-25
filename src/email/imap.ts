@@ -36,6 +36,52 @@ export interface ResumenAlertas {
   porRemitente: Record<string, number>;
 }
 
+export interface EmailAlerta {
+  uid: number;
+  fecha: string;
+  asunto: string;
+  /** Email completo (RFC 822). Se lee con BODY.PEEK: no se marca como leído. */
+  fuente: Buffer;
+}
+
+/**
+ * HU-02 · Trae los emails de alertas de LinkedIn recibidos desde `desde`, en solo lectura.
+ * `maximo` limita cuántos se traen (los más recientes), para no bajar meses de alertas de una vez.
+ */
+export async function leerAlertasLinkedIn(
+  cliente: ImapFlow,
+  desde: Date,
+  maximo = 50,
+): Promise<EmailAlerta[]> {
+  const carpeta = await buscarCarpetaTodos(cliente);
+  const lock = await cliente.getMailboxLock(carpeta, { readOnly: true });
+  try {
+    const uids = new Set<number>();
+    for (const remitente of REMITENTES_ALERTAS_LINKEDIN) {
+      for (const uid of (await cliente.search({ from: remitente, since: desde }, { uid: true })) || []) {
+        uids.add(uid);
+      }
+    }
+    const elegidos = [...uids].sort((a, b) => a - b).slice(-maximo);
+    if (elegidos.length === 0) return [];
+
+    const emails: EmailAlerta[] = [];
+    // imapflow pide el contenido con BODY.PEEK[], y además el buzón está abierto con EXAMINE.
+    for await (const m of cliente.fetch(elegidos, { uid: true, envelope: true, source: true }, { uid: true })) {
+      if (!m.source) continue;
+      emails.push({
+        uid: m.uid,
+        fecha: new Date(m.envelope?.date ?? Date.now()).toISOString(),
+        asunto: m.envelope?.subject ?? "",
+        fuente: m.source,
+      });
+    }
+    return emails;
+  } finally {
+    lock.release();
+  }
+}
+
 /** Cuenta (sin abrir ni modificar) los emails de alertas de LinkedIn. */
 export async function contarAlertasLinkedIn(cliente: ImapFlow): Promise<ResumenAlertas> {
   const carpeta = await buscarCarpetaTodos(cliente);
