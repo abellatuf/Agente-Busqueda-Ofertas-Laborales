@@ -12,7 +12,7 @@ Este repositorio documenta el diseño y la construcción del agente con **Spec D
 | 2 | [Visión y requisitos](docs/02-vision-y-requisitos.md) (historias, criterios de aceptación, RNF, métricas, reglas de filtrado y scoring) | ✅ Aprobada |
 | 3 | [Diseño del agente](docs/03-diseno-del-agente.md) (fuentes, arquitectura, módulos, modelos, presupuesto de pedidos, salida, evals, trazabilidad) | ✅ Aprobada |
 | 4 | [Plan de tareas por hitos](docs/04-plan-de-tareas.md) | ✅ Aprobada |
-| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 |
+| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, sigue H1 |
 
 Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md) · [Candidatos al set de evaluación](evals/candidatos/)
 
@@ -92,10 +92,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-25 | 3, 5 | Abel confirma que la clave de Gemini **se comparte con los otros agentes**, así que comparten los 20 RPD. Decisión: crear una **clave en un proyecto de Google Cloud propio** para este agente y reemplazar el Secret `GEMINI_API_KEY`. La guía de setup (paso 3) tiene el paso a paso. |
 | 2026-11-25 | 3, 5 | **Corrección:** Abel aclara que la clave de este agente **ya estaba en un proyecto propio**. El 24/20 que se vio en AI Studio corresponde a otro proyecto (el compartido por los otros agentes). No hace falta cambiar el Secret. Para ver el uso de este agente, hay que elegir su proyecto en la página de uso. |
 | 2026-11-25 | 3 | **Respaldo del modelo** (decisión de Abel): cadena **Gemini → GitHub Models → Groq**, todos en capa gratuita. Se descarta OpenRouter `:free` (solo 50 pedidos/día). Se pasa al siguiente ante un 429 o dos fallas seguidas; si fallan los tres, el lote queda en cola. Cada `JobScore` guarda qué modelo lo evaluó, y en el H4/H5 el set de evaluación también se corre con los respaldos. GitHub Models usa la cuenta de GitHub (en Actions, `GITHUB_TOKEN` con `models: read`, o un token personal si no alcanza). Groq necesita `GROQ_API_KEY` (guía, paso 3.1). `src/env.ts` lee las nuevas variables. |
+| 2026-11-25 | 5 | `GROQ_API_KEY` cargada. **Verificar conexiones dio OK** en GitHub Actions (Gmail IMAP, Gemini y SMTP). GitHub avisó que `actions/checkout@v4` y `actions/setup-node@v4` corren con Node 20, deprecado: se pasan a `@v5`. **H0 cerrado.** |
 
 ### Próximo paso
 
-H0: correr **Actions → Verificar conexiones** y confirmar en AI Studio, con el proyecto de este agente elegido, que el uso es bajo. Abel crea la clave de Groq (guía, paso 3.1). Abel revisa `config/perfil.md` y los criterios blandos actualizados de la Fase 2.
+H1 · Himalayas: recolector de la API pública de Himalayas (sin modelo), con tests. Arranca cuando Abel lo apruebe.
 
 ### Cómo retomar en otro chat
 

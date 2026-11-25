@@ -17,7 +17,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 
 | Hito | Estado | Notas |
 |---|---|---|
-| H0 · Esqueleto y conexiones | 🟡 Código listo, falta verificación real | Ver abajo |
+| H0 · Esqueleto y conexiones | ✅ Cerrado el 2026-11-25 | Verificación real OK en Actions |
 | H1 · Himalayas | ⏳ | |
 | H2 · LinkedIn | ⏳ | Necesita emails de alertas en el buzón |
 | H3 · Dedupe y filtros duros | ⏳ | |
@@ -49,7 +49,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 
 **Para cerrar el H0:**
 1. ~~Mergear `h0-esqueleto` a `main`~~ ✅
-2. GitHub → **Actions → Verificar conexiones → Run workflow**.
-3. Revisar: el log con ✅ en las tres conexiones y el email "Agente Ofertas: prueba de conexiones" en Gmail.
+2. ~~GitHub → **Actions → Verificar conexiones → Run workflow**~~ ✅ OK (2026-11-25).
+3. ~~Revisar el log con ✅ en las tres conexiones~~ ✅. GitHub avisó que `checkout@v4` y `setup-node@v4` usan Node 20 (deprecado): se pasan a `@v5`.
 4. ~~Anotar el límite de Gemini~~ ✅ 20 RPD, 5 RPM, 250K TPM.
-5. Abel revisa `config/perfil.md`.
+5. ~~Afinar `config/perfil.md`~~ ✅ con la entrevista de preferencias (Abel puede revisarlo cuando quiera).

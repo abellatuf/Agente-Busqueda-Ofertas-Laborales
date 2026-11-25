@@ -7,7 +7,7 @@ Cubre HU-01. Se usa en el H0 de la Fase 4. Nada de esto tiene costo ni pide medi
 | 1 | Alertas de empleo en LinkedIn | ~10 min | ✅ Configuradas |
 | 2 | Contraseña de aplicación de Gmail | ~3 min | ✅ Generada ("Agente Ofertas") |
 | 3 | API key de Gemini | ~3 min | ✅ Cargada (proyecto propio) |
-| 3.1 | API key de Groq (respaldo 2) | ~3 min | ⏳ Pendiente |
+| 3.1 | API key de Groq (respaldo 2) | ~3 min | ✅ Cargada |
 | 3.2 | GitHub Models (respaldo 1) | — | Nada que hacer por ahora (se prueba en el H5) |
 | 4 | Secrets en GitHub | ~5 min | ✅ `GMAIL_USER`, `GMAIL_APP_PASSWORD` y `GEMINI_API_KEY` cargados |
 
@@ -91,7 +91,7 @@ Límites verificados de `gemini-3.6-flash`: **20 RPD, 5 RPM, 250K TPM** (por pro
 
 ---
 
-### 3.1 Groq (respaldo 2) ⏳
+### 3.1 Groq (respaldo 2) ✅
 
 1. Entrar a https://console.groq.com y crear una cuenta (se puede entrar con Google o GitHub). **No cargar tarjeta.**
 2. Ir a https://console.groq.com/keys y tocar **"Create API Key"**. Ponerle de nombre `Agente Ofertas`.
@@ -114,7 +114,7 @@ https://github.com/abellatuf/Agente-Busqueda-Ofertas-Laborales/settings/secrets/
 | `GMAIL_USER` | La dirección de Gmail completa | ✅ |
 | `GMAIL_APP_PASSWORD` | La contraseña de aplicación del paso 2 | ✅ |
 | `GEMINI_API_KEY` | Paso 3 | ✅ |
-| `GROQ_API_KEY` | Paso 3.1 | ⏳ |
+| `GROQ_API_KEY` | Paso 3.1 | ✅ |
 | `GH_MODELS_TOKEN` | Paso 3.2, solo si el `GITHUB_TOKEN` no alcanza | — |
 
 Para correr en local, los mismos valores van en un archivo `.env` (está en `.gitignore`).
