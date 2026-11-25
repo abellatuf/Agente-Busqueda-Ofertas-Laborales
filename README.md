@@ -12,7 +12,7 @@ Este repositorio documenta el diseño y la construcción del agente con **Spec D
 | 2 | [Visión y requisitos](docs/02-vision-y-requisitos.md) (historias, criterios de aceptación, RNF, métricas, reglas de filtrado y scoring) | ✅ Aprobada |
 | 3 | [Diseño del agente](docs/03-diseno-del-agente.md) (fuentes, arquitectura, módulos, modelos, presupuesto de pedidos, salida, evals, trazabilidad) | ✅ Aprobada |
 | 4 | [Plan de tareas por hitos](docs/04-plan-de-tareas.md) | ✅ Aprobada |
-| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 por probar |
+| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, sigue H3 |
 
 Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md) · [Candidatos al set de evaluación](evals/candidatos/)
 
@@ -97,10 +97,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-25 | 5 | **H1 construido:** esquema `Job`, recolector de Himalayas (`country=AR`, pausa de 1 s entre pedidos, tope de páginas, tolera fallas), estado en `data/jobs.json` y `npm run collect`. 27 tests en verde. Corrida real: **165 ofertas distintas**, 92 PM, 9 PO y 64 de otros roles (Product Marketing, soporte, Director/VP), que el H3 tiene que filtrar. `timezoneRestrictions` pasa a `number[]` (husos respecto de UTC, como los da la API). |
 | 2026-11-25 | 5 | `h0-esqueleto` (H1) mergeada a `main`. Abel aprueba el H2 y descarga 3 emails de alertas como `.eml` (sin cargar credenciales en la compu). |
 | 2026-11-25 | 5 | **H2 construido:** lectura IMAP en solo lectura (EXAMINE + BODY.PEEK), parser del HTML de los emails (título, empresa, ubicación, **modalidad** y salario), anonimizador de casos de prueba y workflow manual "Probar recolección". 37 tests en verde. Hallazgo: los emails traen la etiqueta de modalidad ("En remoto", "Híbrido") → se agregan `location` y `workplace` al esquema `Job`. Las recomendaciones de LinkedIn traen ofertas de EE.UU. y de roles que no son de producto: el H3 las filtra. Falta probarlo con el buzón real. |
+| 2026-11-25 | 5 | H2 mergeado a `main`. **"Probar recolección" dio OK** con el buzón real. **H2 cerrado.** Abel va a tener más emails de ejemplo el 2026-11-26: sirven los de formato distinto (PO, híbrido o presencial, salario en pesos). |
 
 ### Próximo paso
 
-H2 · LinkedIn: mergear a `main`; Abel corre **Actions → Probar recolección** y confirma que ve ofertas de LinkedIn en el log y que las alertas sin leer siguen sin leer. Después, H3 (dedupe y filtros duros), con aprobación de Abel.
+H3 · Dedupe y filtros duros (HU-06): misma oferta en varias fuentes cuenta una vez; descarte por modalidad, elegibilidad, horario y familia de rol, cada uno con su motivo. Arranca cuando Abel lo apruebe. Abel tendrá más emails de ejemplo el 2026-11-26.
 
 ### Cómo retomar en otro chat
 

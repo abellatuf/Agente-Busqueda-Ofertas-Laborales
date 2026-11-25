@@ -20,7 +20,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 |---|---|---|
 | H0 · Esqueleto y conexiones | ✅ Cerrado el 2026-11-25 | Verificación real OK en Actions |
 | H1 · Himalayas | ✅ Construido el 2026-11-25 | 165 ofertas en la corrida real |
-| H2 · LinkedIn | 🟡 Construido, falta probarlo con el buzón real | Workflow "Probar recolección" |
+| H2 · LinkedIn | ✅ Cerrado el 2026-11-25 | "Probar recolección" OK con el buzón real |
 | H3 · Dedupe y filtros duros | ⏳ | |
 | H4 · Set de evaluación | ⏳ | Candidatos ya guardados en `evals/candidatos/` |
 | H5 · Scoring | ⏳ | |
@@ -96,6 +96,6 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 - Sin descripción, el puntaje de estas ofertas es **preliminar** (HU-07).
 
 **Para cerrar el H2:**
-1. Mergear a `main` (el workflow manual solo aparece desde `main`).
-2. Abel corre **Actions → Probar recolección → Run workflow** y revisa el log: la sección `## linkedin` con ofertas y sin ❌.
-3. Abel confirma que una alerta que estaba **sin leer** en Gmail sigue sin leer después de la corrida.
+1. ~~Mergear a `main`~~ ✅
+2. ~~Abel corre **Actions → Probar recolección**~~ ✅ OK (2026-11-25).
+3. Que las alertas sin leer sigan sin leer lo garantiza el código (EXAMINE + BODY.PEEK); Abel lo puede confirmar a simple vista en Gmail.
