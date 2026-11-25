@@ -4,7 +4,7 @@ Cubre HU-01. Se usa en el H0 de la Fase 4. Nada de esto tiene costo ni pide medi
 
 | # | Qué | Tiempo | Estado |
 |---|---|---|---|
-| 1 | Alertas de empleo en LinkedIn | ~10 min | |
+| 1 | Alertas de empleo en LinkedIn | ~10 min | ✅ Configuradas |
 | 2 | Contraseña de aplicación de Gmail | ~3 min | ✅ Generada ("Agente Ofertas") |
 | 3 | API key de Gemini | ~2 min (o reutilizar la de AgenteKPIs) | |
 | 4 | Secrets en GitHub | ~5 min | ✅ `GMAIL_USER` y `GMAIL_APP_PASSWORD` cargados · falta `GEMINI_API_KEY` |
@@ -13,57 +13,55 @@ Cubre HU-01. Se usa en el H0 de la Fase 4. Nada de esto tiene costo ni pide medi
 
 ---
 
-## 1. Alertas de LinkedIn
+## 1. Alertas de LinkedIn ✅
 
-Se configuran desde la cuenta de LinkedIn de Abel; el agente no opera esa cuenta, solo lee los emails que LinkedIn envía. Conviene hacerlo **desde la computadora** (la app del celular muestra las opciones de otra forma).
+Se configuran desde la cuenta de LinkedIn de Abel; el agente no opera esa cuenta, solo lee los emails que LinkedIn envía. Conviene hacerlo **desde la computadora**.
 
 ### 1.1 Antes de empezar: que los emails lleguen al Gmail correcto
 
 1. Entrar a https://www.linkedin.com/mypreferences/d/manage-email-addresses
-2. Verificar que la dirección **principal** ("Primary" / "Principal") sea **la misma Gmail que se cargó en `GMAIL_USER`**. Si no lo es, agregarla, confirmarla desde el email que manda LinkedIn y marcarla como principal.
+2. Verificar que la dirección **principal** sea **la misma Gmail que se cargó en `GMAIL_USER`**. Si no lo es, agregarla, confirmarla y marcarla como principal.
 
-### 1.2 Crear las 4 alertas
-
-Repetir estos pasos para cada link de la tabla:
+### 1.2 Crear las alertas
 
 | # | Búsqueda | Link |
 |---|---|---|
-| A | Product Manager · Argentina · Remoto | https://www.linkedin.com/jobs/search/?keywords=Product%20Manager&location=Argentina&f_WT=2 |
-| B | Product Owner · Argentina · Remoto | https://www.linkedin.com/jobs/search/?keywords=Product%20Owner&location=Argentina&f_WT=2 |
-| C | Product Manager · Latinoamérica · Remoto | https://www.linkedin.com/jobs/search/?keywords=Product%20Manager&location=Latin%20America&f_WT=2 |
-| D | Product Owner · Latinoamérica · Remoto | https://www.linkedin.com/jobs/search/?keywords=Product%20Owner&location=Latin%20America&f_WT=2 |
+| A | Product Manager · Argentina · Remoto | https://www.linkedin.com/jobs/search/?keywords=Product%20Manager&f_WT=2 |
+| B | Product Owner · Argentina · Remoto | https://www.linkedin.com/jobs/search/?keywords=Product%20Owner&f_WT=2 |
+| C | Product Manager · América Latina · Remoto (si LinkedIn ofrece la región) | mismo link que A |
+| D | Product Owner · América Latina · Remoto (si LinkedIn ofrece la región) | mismo link que B |
 
 1. **Abrir el link** con la sesión de LinkedIn iniciada.
-2. **Revisar la barra de búsqueda** (arriba):
-   - Caja de la izquierda: el cargo ("Product Manager" o "Product Owner").
-   - Caja de la derecha: la ubicación ("Argentina" o "América Latina" / "Latin America"). Si LinkedIn muestra sugerencias al hacer clic, elegir la opción que dice solo el país o la región.
-3. **Revisar los filtros** (la fila de botones debajo de la búsqueda):
-   - El botón **"En remoto"** (o **"Tipo de lugar de trabajo: En remoto"**) tiene que aparecer **resaltado** (relleno verde o con un número "1").
-   - Si no está resaltado: clic en **"Tipo de lugar de trabajo"** → tildar solo **"En remoto"** → **"Mostrar resultados"**.
-   - No agregar otros filtros (experiencia, fecha, empresa): del resto se encarga el agente, y un filtro de más puede esconder ofertas buenas.
-4. **Activar la alerta**: arriba de la lista de resultados (columna izquierda), junto al título de la búsqueda y la cantidad de resultados, hay un interruptor **"Activar alerta"** / **"Set alert"**. Hacer clic: pasa a verde/activado.
-   - Si aparece una ventana con opciones de frecuencia, elegir **"Diariamente"** y **"Correo electrónico y notificación"**, y guardar.
-5. Pasar al link siguiente.
+2. **Poner la ubicación a mano** (el link no la fija: LinkedIn completa su propia ubicación, por ejemplo "Estados Unidos"):
+   - Clic en la caja de ubicación (derecha) → borrar el texto → escribir `Argentina` (o `América Latina` / `Latin America` para C y D).
+   - **Elegir la opción de la lista de sugerencias** con un clic (si solo se escribe y se presiona Enter, a veces no la toma).
+   - Si para C y D no aparece una sugerencia de región, no crearlas: A y B ya cubren las ofertas remotas abiertas a Argentina, y las internacionales llegan por Himalayas.
+3. **Revisar los filtros**: el botón **"En remoto"** tiene que estar **resaltado** (se puede perder al cambiar la ubicación). Si no lo está: **"Tipo de lugar de trabajo"** → tildar solo **"En remoto"** → **"Mostrar resultados"**.
+4. No agregar otros filtros (experiencia, fecha, empresa): del resto se encarga el agente.
+5. **Activar la alerta**: interruptor **"Activar alerta"** arriba de la lista de resultados. Si aparece una ventana, elegir **"Diariamente"** y **"Correo electrónico y notificación"**.
 
-### 1.3 Revisar frecuencia y canal de las 4 alertas
+### 1.3 Revisar las alertas
 
-1. Entrar a https://www.linkedin.com/jobs/jam/ (**Empleos → Alertas de empleo**). Tienen que figurar las 4 búsquedas.
-2. En cada una, clic en **"Editar"** (ícono de lápiz):
-   - **Frecuencia:** "Diariamente".
-   - **Recibir notificaciones por:** "Correo electrónico y notificación" (lo importante es que incluya **correo electrónico**).
-   - **Guardar**.
+1. Entrar a https://www.linkedin.com/jobs/jam/ (**Empleos → Alertas de empleo**).
+2. Verificar que cada alerta diga la ubicación correcta (no "Estados Unidos").
+3. En cada una, **"Editar"** → Frecuencia **"Diariamente"** → notificación con **correo electrónico** → **Guardar**.
 
 ### 1.4 Verificar que LinkedIn tenga permitido enviar esos emails
 
-1. Entrar a https://www.linkedin.com/mypreferences/d/categories/email (**Configuración → Comunicaciones → Correo electrónico**).
-2. Buscar la sección **"Búsqueda de empleo"** / **"Job seeking"**.
-3. Verificar que **"Alertas de empleo"** / **"Job alerts"** esté **activado**.
+1. Entrar a https://www.linkedin.com/mypreferences/d/categories/email
+2. En **"Búsqueda de empleo"**, verificar que **"Alertas de empleo"** esté **activado**.
 
 ### 1.5 Después
 
-- Los primeros emails llegan en **1–2 días**, desde una dirección como `jobalerts-noreply@linkedin.com`. Pueden caer en la pestaña **Promociones** de Gmail: no importa, el agente los encuentra igual.
-- **No borrar** esos emails: el agente los lee una vez por día. Archivarlos o dejarlos sin leer no afecta.
-- Más adelante se pueden sumar búsquedas (ej.: "AI Product Manager", "Technical Product Manager") repitiendo el paso 1.2.
+- Los primeros emails llegan en **1–2 días**, desde una dirección como `jobalerts-noreply@linkedin.com`. Pueden caer en **Promociones**: el agente los encuentra igual.
+- **No borrar** esos emails. Archivarlos o dejarlos sin leer no afecta.
+- Alertas más amplias (ej.: "Product Owner" en todo el mundo) también sirven: los filtros duros descartan las que no son contratables desde Argentina/LATAM.
+
+### Alertas configuradas (2026-11-25)
+
+- Product Manager · Argentina · Remoto
+- Product Owner · Argentina · Remoto
+- Product Owner · Todo el mundo (preexistente, se mantiene)
 
 ---
 
