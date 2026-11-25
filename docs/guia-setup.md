@@ -6,7 +6,7 @@ Cubre HU-01. Se usa en el H0 de la Fase 4. Nada de esto tiene costo ni pide medi
 |---|---|---|---|
 | 1 | Alertas de empleo en LinkedIn | ~10 min | ✅ Configuradas |
 | 2 | Contraseña de aplicación de Gmail | ~3 min | ✅ Generada ("Agente Ofertas") |
-| 3 | API key de Gemini | ~3 min | 🔄 Crear una en un proyecto propio (la actual comparte cuota) |
+| 3 | API key de Gemini | ~3 min | ✅ Cargada (proyecto propio) |
 | 4 | Secrets en GitHub | ~5 min | ✅ `GMAIL_USER`, `GMAIL_APP_PASSWORD` y `GEMINI_API_KEY` cargados |
 
 > 🔒 Las claves se cargan directo en GitHub Secrets. Nunca se suben al repo ni se pegan en el chat.
@@ -77,17 +77,11 @@ Se configuran desde la cuenta de LinkedIn de Abel; el agente no opera esa cuenta
 
 ---
 
-## 3. Gemini (capa gratuita) 🔄 Clave en proyecto propio
+## 3. Gemini (capa gratuita) ✅
 
-La cuota gratuita (20 pedidos por día) es **por proyecto de Google Cloud**, no por clave. La clave que reutilizamos de AgenteKPIs comparte esa cuota con los otros agentes: el 2026-11-25 ya iba en 24/20. Por eso este agente necesita una clave en **un proyecto propio**.
-
-1. Entrar a https://aistudio.google.com/apikey con la misma cuenta de Google.
-2. Tocar **"Crear clave de API"** ("Create API key").
-3. En el diálogo, en vez de elegir el proyecto existente, crear uno **nuevo** (por ejemplo `agente-ofertas`). Si el diálogo solo deja elegir proyectos existentes, crearlo antes en https://console.cloud.google.com/projectcreate y volver al paso 2.
-4. **No activar facturación.** El proyecto queda en la capa gratuita.
-5. Copiar la clave nueva (empieza con `AIza…`). No pegarla en el chat ni en el repo.
-6. Reemplazar el Secret `GEMINI_API_KEY` (paso 4): abrir el Secret, tocar **Update** y pegar la clave nueva.
-7. Verificar en https://aistudio.google.com/usage, eligiendo el proyecto nuevo arriba: tiene que aparecer en 0/20 RPD.
+1. Crear la clave en https://aistudio.google.com/apikey ("Crear clave de API") en un **proyecto propio** para este agente (ej.: `agente-ofertas`), **sin** activar facturación. ✅ Abel ya la creó así.
+2. La cuota gratuita es **por proyecto de Google Cloud**, no por clave. Por eso conviene que el proyecto sea solo de este agente.
+3. Para ver el uso, entrar a https://aistudio.google.com/usage y **elegir arriba el proyecto de este agente**. Si se mira otro proyecto, se ve el consumo de los otros agentes.
 
 Límites verificados de `gemini-3.6-flash`: **20 RPD, 5 RPM, 250K TPM** (por proyecto).
 
@@ -103,7 +97,7 @@ https://github.com/abellatuf/Agente-Busqueda-Ofertas-Laborales/settings/secrets/
 |---|---|---|
 | `GMAIL_USER` | La dirección de Gmail completa | ✅ |
 | `GMAIL_APP_PASSWORD` | La contraseña de aplicación del paso 2 | ✅ |
-| `GEMINI_API_KEY` | Paso 3 | 🔄 Reemplazar por la clave del proyecto propio |
+| `GEMINI_API_KEY` | Paso 3 | ✅ |
 | `OPENROUTER_API_KEY` | Opcional (respaldo): https://openrouter.ai/keys | Opcional |
 
 Para correr en local, los mismos valores van en un archivo `.env` (está en `.gitignore`).
