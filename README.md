@@ -10,8 +10,8 @@ Este repositorio documenta el diseño y la construcción del agente con **Spec D
 |---|------|--------|
 | 1 | [Definición del problema](docs/01-definicion-del-problema.md) | ✅ Aprobada |
 | 2 | [Visión y requisitos](docs/02-vision-y-requisitos.md) (historias, criterios de aceptación, RNF, métricas, reglas de filtrado y scoring) | ✅ Aprobada |
-| 3 | [Diseño del agente](docs/03-diseno-del-agente.md) (fuentes, arquitectura, módulos, modelos, presupuesto de pedidos, salida, evals, trazabilidad) | 🟡 En revisión |
-| 4 | Plan de tareas por hitos | ⏳ Pendiente |
+| 3 | [Diseño del agente](docs/03-diseno-del-agente.md) (fuentes, arquitectura, módulos, modelos, presupuesto de pedidos, salida, evals, trazabilidad) | ✅ Aprobada |
+| 4 | [Plan de tareas por hitos](docs/04-plan-de-tareas.md) | 🟡 Borrador |
 | 5 | Implementación y validación | ⏳ Pendiente |
 
 Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md)
@@ -46,7 +46,7 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | Perfil | CV de Abel (EN). El agente usa una versión en texto **sin datos de contacto** (`config/perfil.md`). |
 | Caso testigo | Oferta de "PO" aceptada en el proceso y rechazada por Abel: en la práctica era un rol de Project Manager sin cultura de producto. El agente tiene que detectarla. |
 | Modelos | Gemini (`gemini-3.6-flash`, capa gratuita) como principal; OpenRouter (modelos `:free`) como respaldo, igual que en los otros agentes. |
-| Ejecución | GitHub Actions (cron diario). |
+| Ejecución | GitHub Actions (cron diario, 8:00 hora Argentina). |
 | Email | Gmail con **contraseña de aplicación** "Agente Ofertas": IMAP para leer las alertas de LinkedIn (solo lectura) y SMTP para enviarle los resúmenes a Abel. |
 
 ### Bitácora de decisiones
@@ -69,11 +69,13 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-25 | 3 | Setup de Gmail: publicar la app OAuth (Gmail API) exigía página principal, política de privacidad y un **dominio verificado propio**. Se recomienda y Abel elige la **contraseña de aplicación** (IMAP/SMTP): setup de 3 minutos, no vence. Contra: da acceso completo al buzón; se mitiga con IMAP en modo solo lectura, envío solo a Abel, contraseña solo en GitHub Secrets y revocable. Abel ya generó la contraseña "Agente Ofertas". El proyecto de Google Cloud deja de usarse. |
 | 2026-11-25 | 2 | **Se aprueba la Fase 2**, con las propuestas de las preguntas abiertas: zona horaria **UTC-6 a UTC+1** (pasa a criterio duro, HU-06 CA4), HU-13 en el **corte 2** y umbrales **70 / 90** iniciales. |
 | 2026-11-25 | 3 | La Fase 3 pasa a **revisión**. Se agregan el rol del agente (pipeline batch, el LLM solo evalúa), los módulos del código, el manejo de respuestas inválidas del modelo, Vitest + CI y la tabla de trazabilidad HU → componente. |
+| 2026-11-25 | 3 | **Se aprueba la Fase 3**, con la corrida diaria a las **8:00 hora Argentina**. |
+| 2026-11-25 | 4 | Borrador de la Fase 4: 9 hitos (H0 a H8). **Walking skeleton sin modelo** (H1–H3) antes de gastar cuota; set de evaluación (H4) antes del scoring (H5); pruebas y CI desde H0. Lo urgente para Abel: configurar las alertas de LinkedIn (H2 necesita emails reales) y buscar el texto de la oferta rechazada (caso testigo). Los talles los pone Abel. |
 
 ### Próximo paso
 
-- Abel carga `GMAIL_USER` y `GMAIL_APP_PASSWORD` en GitHub Secrets (ver [guía](docs/guia-setup.md#4-secrets-en-github)).
-- Fase 3: Abel revisa el diseño, responde la hora de la corrida diaria (propuesta 8:00 AR) y aprueba la fase.
+- Abel carga `GMAIL_USER` y `GMAIL_APP_PASSWORD` en GitHub Secrets (ver [guía](docs/guia-setup.md#4-secrets-en-github)) y configura las alertas de LinkedIn.
+- Fase 4: Abel pone los talles de H0 a H8, responde si tiene el texto de la oferta rechazada y aprueba la fase.
 
 ### Cómo retomar en otro chat
 
