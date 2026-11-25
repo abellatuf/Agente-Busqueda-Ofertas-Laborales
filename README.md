@@ -10,7 +10,7 @@ Agente que busca, filtra y puntúa ofertas de trabajo de Producto (PM / PO) **re
 |---|---|---|
 | 1. Problema | [docs/01-problema.md](docs/01-problema.md) | ✅ Definido |
 | 2. Criterios de búsqueda y scoring | [docs/02-criterios-de-busqueda.md](docs/02-criterios-de-busqueda.md) | 🟡 Borrador |
-| 3. Diseño técnico (fuentes, arquitectura, salida) | — | ⏳ Pendiente |
+| 3. Diseño técnico (fuentes, arquitectura, salida) | [docs/03-diseno-tecnico.md](docs/03-diseno-tecnico.md) | 🟡 Propuesta |
 | 4. Implementación | — | ⏳ Pendiente |
 
 Ideas y problemas fuera de alcance: [docs/backlog-futuro.md](docs/backlog-futuro.md)
