@@ -1,6 +1,6 @@
 # Fase 4 · Plan de tareas por hitos
 
-_Estado: 🟡 Borrador — 2026-11-25_
+_Estado: ✅ Aprobada (2026-11-25)_
 
 ## Criterios del plan
 

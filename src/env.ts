@@ -1,0 +1,48 @@
+/**
+ * Lectura y validación de variables de entorno.
+ * Nunca imprime valores secretos: los errores solo nombran la variable.
+ */
+export interface Env {
+  gmailUser: string;
+  gmailAppPassword: string;
+  geminiApiKey: string;
+  geminiModel: string;
+  openrouterApiKey?: string;
+}
+
+export const GEMINI_MODEL_POR_DEFECTO = "gemini-3.6-flash";
+
+export class EnvError extends Error {
+  readonly faltantes: string[];
+  constructor(faltantes: string[]) {
+    super(
+      `Faltan variables de entorno: ${faltantes.join(", ")}. ` +
+        "En local van en .env (ver .env.example); en GitHub Actions, en los Secrets del repo.",
+    );
+    this.name = "EnvError";
+    this.faltantes = faltantes;
+  }
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function leerEnv(fuente: Record<string, string | undefined> = process.env): Env {
+  const valor = (k: string) => fuente[k]?.trim() || undefined;
+  const requeridas = ["GMAIL_USER", "GMAIL_APP_PASSWORD", "GEMINI_API_KEY"] as const;
+  const faltantes = requeridas.filter((k) => !valor(k));
+  if (faltantes.length > 0) throw new EnvError([...faltantes]);
+
+  const gmailUser = valor("GMAIL_USER")!;
+  if (!EMAIL_RE.test(gmailUser)) {
+    throw new Error("GMAIL_USER no parece una dirección de email válida.");
+  }
+
+  return {
+    gmailUser,
+    // Google muestra la contraseña de aplicación en 4 grupos con espacios; IMAP/SMTP la quieren sin espacios.
+    gmailAppPassword: valor("GMAIL_APP_PASSWORD")!.replace(/\s+/g, ""),
+    geminiApiKey: valor("GEMINI_API_KEY")!,
+    geminiModel: valor("GEMINI_MODEL") ?? GEMINI_MODEL_POR_DEFECTO,
+    openrouterApiKey: valor("OPENROUTER_API_KEY"),
+  };
+}

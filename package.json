@@ -1,0 +1,29 @@
+{
+  "name": "agente-busqueda-ofertas-laborales",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agente que busca, filtra y puntúa ofertas de Producto remotas y las envía por email.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check:conexiones": "node --env-file-if-exists=.env src/check-conexiones.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abellatuf/Agente-Busqueda-Ofertas-Laborales.git"
+  },
+  "dependencies": {
+    "imapflow": "^2.12.2",
+    "nodemailer": "^10.6.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/nodemailer": "^8.0.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

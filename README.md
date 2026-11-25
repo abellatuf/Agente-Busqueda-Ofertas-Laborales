@@ -11,8 +11,8 @@ Este repositorio documenta el diseño y la construcción del agente con **Spec D
 | 1 | [Definición del problema](docs/01-definicion-del-problema.md) | ✅ Aprobada |
 | 2 | [Visión y requisitos](docs/02-vision-y-requisitos.md) (historias, criterios de aceptación, RNF, métricas, reglas de filtrado y scoring) | ✅ Aprobada |
 | 3 | [Diseño del agente](docs/03-diseno-del-agente.md) (fuentes, arquitectura, módulos, modelos, presupuesto de pedidos, salida, evals, trazabilidad) | ✅ Aprobada |
-| 4 | [Plan de tareas por hitos](docs/04-plan-de-tareas.md) | 🟡 Borrador |
-| 5 | Implementación y validación | ⏳ Pendiente |
+| 4 | [Plan de tareas por hitos](docs/04-plan-de-tareas.md) | ✅ Aprobada |
+| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 |
 
 Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md) · [Candidatos al set de evaluación](evals/candidatos/)
 
@@ -84,9 +84,12 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-25 | 2 | **Ajuste de HU-06 CA1** (decisión de Abel): los **híbridos flexibles** o sin detalle **pasan con advertencia** ("confirmar si admite 100% remoto desde Tandil"); se siguen descartando los presenciales y los híbridos con días fijos de oficina. |
 | 2026-11-25 | 2 | **Nuevo HU-06 CA6** (hallazgo de Abel): en Pomelo la etiqueta de LinkedIn decía **Remoto** y la descripción **híbrido**. La **descripción manda** sobre la etiqueta, y la oferta se marca con "modalidad contradictoria". Implica que en las ofertas de LinkedIn sin descripción (alertas por email) la modalidad remota no está confirmada. |
 
+| 2026-11-25 | 4 | **Se aprueba la Fase 4.** Abel pregunta por los otros portales: no requieren alertas ni cuentas; el agente consulta sus APIs/RSS públicos directamente. Solo LinkedIn usa alertas por email. |
+| 2026-11-25 | 5 | **H0 construido** en la rama `h0-esqueleto`: TypeScript ejecutado nativo por Node 24 (sin build), Vitest, CI en cada push, `.env.example`, `config/perfil.md` (sin contacto, con test que lo verifica), `config/criterios.ts`, módulos de Gmail IMAP (solo lectura), SMTP (destinatario fijo, con test) y Gemini (clave en header), y `npm run check:conexiones` + workflow manual "Verificar conexiones". 13 tests en verde en local. Falta correr la verificación con los Secrets reales. |
+
 ### Próximo paso
 
-Fase 4: Abel aprueba el plan de hitos. Después arranca la Fase 5 con el H0.
+H0: mergear `h0-esqueleto` a `main` (el botón "Run workflow" solo aparece para workflows que están en `main`), correr **Actions → Verificar conexiones** y anotar el límite de Gemini. Abel revisa `config/perfil.md`.
 
 ### Cómo retomar en otro chat
 
