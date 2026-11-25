@@ -86,10 +86,12 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 
 | 2026-11-25 | 4 | **Se aprueba la Fase 4.** Abel pregunta por los otros portales: no requieren alertas ni cuentas; el agente consulta sus APIs/RSS públicos directamente. Solo LinkedIn usa alertas por email. |
 | 2026-11-25 | 5 | **H0 construido** en la rama `h0-esqueleto`: TypeScript ejecutado nativo por Node 24 (sin build), Vitest, CI en cada push, `.env.example`, `config/perfil.md` (sin contacto, con test que lo verifica), `config/criterios.ts`, módulos de Gmail IMAP (solo lectura), SMTP (destinatario fijo, con test) y Gemini (clave en header), y `npm run check:conexiones` + workflow manual "Verificar conexiones". 13 tests en verde en local. Falta correr la verificación con los Secrets reales. |
+| 2026-11-25 | 5 | `h0-esqueleto` mergeada a `main`. |
+| 2026-11-25 | 2, 5 | **Entrevista de perfil** (pedido de Abel, para afinar el modelo más allá del CV). Objetivo: crecer como **PM**; PO también le sirve. Le tientan **AI PM y Technical PM**. Product/Business Analyst interesan, pero menos. Prefiere **startup**, **producto propio** y **usuario final**; consultora acepta, con menos preferencia; no quiere corporaciones grandes y burocráticas (sí bancos locales ágiles). Contrato indiferente; deseable que un contractor respete los feriados AR. Viajes hasta 1 por mes. Guardias según frecuencia (advertencia), QA no es problema. **Portugués excluyente y trabajo regular los fines de semana: tope de score 40.** Salario no publicado pasa sin advertencia. Head of Product deja de restar (lideró equipos de 8–20). Nueva señal de rol de proyecto: "Scrum híbrido"/waterfall con foco en indicadores de proyecto (su trabajo actual). Cambios en `config/perfil.md`, `config/criterios.ts` y los criterios blandos de la Fase 2. Quedó sin responder qué industrias evitar. |
 
 ### Próximo paso
 
-H0: mergear `h0-esqueleto` a `main` (el botón "Run workflow" solo aparece para workflows que están en `main`), correr **Actions → Verificar conexiones** y anotar el límite de Gemini. Abel revisa `config/perfil.md`.
+H0: correr **Actions → Verificar conexiones** y anotar el límite de Gemini. Abel revisa `config/perfil.md` y los criterios blandos actualizados de la Fase 2.
 
 ### Cómo retomar en otro chat
 

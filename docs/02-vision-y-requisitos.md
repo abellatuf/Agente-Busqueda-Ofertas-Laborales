@@ -132,17 +132,38 @@ _Valores sin horario de verano; el código usa la fecha real._
 
 | Señal | Efecto |
 |---|---|
-| Discovery, research con usuarios, outcomes, OKRs, experimentación | ➕ Cultura de producto |
-| Fintech / pagos / banca / regulado | ➕ Dominio fuerte |
-| AI / LLMs / agentes / producto técnico / APIs / plataforma | ➕ Diferencial (el perfil técnico es una fortaleza) |
-| Senior / Sr / Lead individual contributor | ➕ Calza |
+| Discovery, research con usuarios, outcomes, OKRs, KPIs, experimentación | ➕ Cultura de producto |
+| AI PM / Technical PM; AI, LLMs, agentes | ➕➕ Lo que más le tienta (el perfil técnico es una fortaleza) |
+| Product Manager | ➕ Objetivo de carrera (PO también calza) |
+| Product Analyst / Business Analyst | ➖ Rol secundario: le interesa, pero menos que PM o PO |
+| Startup / scale-up | ➕➕ Lo que busca |
+| Producto propio | ➕ Preferido |
+| Consultora / staffing con cliente final | ➖ leve (no se descarta) |
+| Corporación grande y burocrática (ej.: banco global multinacional) | ➖ No la quiere (los bancos locales ágiles no restan) |
+| Producto de usuario final | ➕ Preferido |
+| APIs / plataformas / producto técnico | ➕ Experiencia fuerte |
+| Fintech / pagos / finanzas corporativas | ➕ Dominio fuerte |
+| Banca tradicional | Neutro (no es lo que prioriza) |
+| Senior / Sr / Lead, con o sin gente a cargo | ➕ Calza (lideró equipos de 8 a 20 personas) |
+| Head of Product | ➕ Calza (experiencia liderando equipos) |
+| Director / VP | Neutro con advertencia |
 | Junior / Trainee | ➖ Sobrecalificado |
-| Head of Product / Director / VP | ➖ Se muestra con advertencia |
+| Contractor que respeta feriados de Argentina | ➕ Deseable |
+| Relación de dependencia o contractor | Neutro (indiferente) |
 | Salario publicado ≥ USD 2.500 / ARS 4.700.000 brutos mensuales | ➕ |
 | Salario publicado un poco por debajo | Neutro con advertencia (no se descarta) |
-| Salario no publicado | Neutro (es lo más común) |
+| Salario no publicado | Neutro, sin advertencia (es lo más común) |
+| Viajes hasta 1 vez por mes | Neutro |
+| Viajes más frecuentes | ➖ con advertencia |
+| Guardias (on-call) | Neutro con advertencia que muestre la frecuencia |
+| Tareas de QA dentro del rol | Neutro |
+| Portugués deseable | Neutro (lo entiende, no lo habla) |
+| **Portugués excluyente** | ⛔ Tope de score 40: no llega al resumen |
+| **Trabajo regular los fines de semana** | ⛔ Tope de score 40: no llega al resumen |
 | Horario exigido que llega hasta el límite (ej.: hasta las 19–21 AR) | Neutro con advertencia |
 | Híbrido flexible, sin detalle o contradictorio | Neutro con advertencia (no baja el score: lo decide Abel) |
+
+_Las señales con tope las evalúa el modelo (no son filtros duros, porque se expresan de muchas formas). Se guardan en `config/criterios.ts`._
 
 ### Señales de rol de proyecto (HU-08)
 
@@ -150,6 +171,7 @@ _Valores sin horario de verano; el código usa la fecha real._
 - "Asegurar la entrega en tiempo y forma" como responsabilidad principal.
 - Ausencia de discovery, problema, usuario, métricas de producto, outcomes, hipótesis.
 - Requisitos tipo PMP, PMBOK, gestión de presupuestos de proyecto.
+- "Scrum híbrido", "metodología mixta" o waterfall; foco en indicadores de proyecto (alcance, tiempo, costo / triple restricción). _Caso real: el trabajo actual de Abel._
 
 ## Requisitos no funcionales
 

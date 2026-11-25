@@ -36,6 +36,42 @@ export const criterios = {
     "group product manager",
   ],
 
+  /** HU-07: roles secundarios. Pasan los filtros, pero puntúan menos que PM/PO. */
+  rolesSecundarios: ["product analyst", "business analyst"],
+
+  /**
+   * HU-07: señales de preferencia (entrevista del 2026-11-25).
+   * El modelo las aplica al puntuar; "tope" deja la oferta por debajo del umbral del resumen.
+   */
+  senales: {
+    suman: [
+      "AI Product Manager / Technical Product Manager",
+      "startup o scale-up",
+      "producto propio",
+      "producto de usuario final",
+      "APIs / plataformas (experiencia fuerte)",
+      "fintech / finanzas corporativas",
+      "contractor que respeta los feriados de Argentina",
+    ],
+    restan: [
+      "rol secundario (Product Analyst / Business Analyst)",
+      "consultora o staffing con cliente final",
+      "corporación grande y burocrática (ej.: banco global multinacional)",
+    ],
+    advierten: [
+      "guardias (on-call): mostrar la frecuencia",
+      "viajes de más de 1 vez por mes",
+      "Director / VP of Product",
+    ],
+    tope: [
+      "portugués excluyente",
+      "trabajo regular los fines de semana",
+    ],
+  },
+
+  /** HU-07: tope de score para las señales de "tope" (no llegan al resumen semanal). */
+  scoreMaximoConTope: 40,
+
   /** HU-07: salario mínimo de referencia (bruto mensual). Por debajo no se descarta: solo advierte. */
   salarioMinimo: {
     USD: 2500,
