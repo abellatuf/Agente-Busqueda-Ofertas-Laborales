@@ -89,10 +89,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-25 | 5 | `h0-esqueleto` mergeada a `main`. |
 | 2026-11-25 | 2, 5 | **Entrevista de perfil** (pedido de Abel, para afinar el modelo más allá del CV). Objetivo: crecer como **PM**; PO también le sirve. Le tientan **AI PM y Technical PM**. Product/Business Analyst interesan, pero menos. Prefiere **startup**, **producto propio** y **usuario final**; consultora acepta, con menos preferencia; no quiere corporaciones grandes y burocráticas (sí bancos locales ágiles). Contrato indiferente; deseable que un contractor respete los feriados AR. Viajes hasta 1 por mes. Guardias según frecuencia (advertencia), QA no es problema. **Portugués excluyente y trabajo regular los fines de semana: tope de score 40.** Salario no publicado pasa sin advertencia. Head of Product deja de restar (lideró equipos de 8–20). Nueva señal de rol de proyecto: "Scrum híbrido"/waterfall con foco en indicadores de proyecto (su trabajo actual). Cambios en `config/perfil.md`, `config/criterios.ts` y los criterios blandos de la Fase 2. Quedó sin responder qué industrias evitar. |
 | 2026-11-25 | 2, 3, 5 | **Límites de Gemini verificados** en AI Studio: `gemini-3.6-flash` admite **20 RPD, 5 RPM y 250K TPM**. Se confirma el presupuesto (15 pedidos de scoring + 5 de reserva) y se agrega un ritmo de 1 pedido cada 15 s. Hallazgo: el uso del día ya iba en **24/20 RPD** y 4/5 RPM. La cuota es por proyecto de Google Cloud, así que otro agente o una prueba con la misma clave la consume. Para la corrida diaria conviene una clave en un **proyecto propio**. |
+| 2026-11-25 | 3, 5 | Abel confirma que la clave de Gemini **se comparte con los otros agentes**, así que comparten los 20 RPD. Decisión: crear una **clave en un proyecto de Google Cloud propio** para este agente y reemplazar el Secret `GEMINI_API_KEY`. La guía de setup (paso 3) tiene el paso a paso. |
 
 ### Próximo paso
 
-H0: correr **Actions → Verificar conexiones** (si la cuota de Gemini del día está agotada, la conexión da 429: correrlo al día siguiente o con una clave de un proyecto propio). Abel revisa `config/perfil.md` y los criterios blandos actualizados de la Fase 2.
+H0: Abel crea la clave de Gemini en un proyecto propio y reemplaza el Secret (guía, paso 3); después corre **Actions → Verificar conexiones**. Abel revisa `config/perfil.md` y los criterios blandos actualizados de la Fase 2.
 
 ### Cómo retomar en otro chat
 
