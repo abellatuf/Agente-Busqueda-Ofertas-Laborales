@@ -6,8 +6,8 @@ Cubre HU-01. Se usa en el H0 de la Fase 4. Nada de esto tiene costo ni pide medi
 |---|---|---|---|
 | 1 | Alertas de empleo en LinkedIn | ~10 min | ✅ Configuradas |
 | 2 | Contraseña de aplicación de Gmail | ~3 min | ✅ Generada ("Agente Ofertas") |
-| 3 | API key de Gemini | ~2 min (o reutilizar la de AgenteKPIs) | |
-| 4 | Secrets en GitHub | ~5 min | ✅ `GMAIL_USER` y `GMAIL_APP_PASSWORD` cargados · falta `GEMINI_API_KEY` |
+| 3 | API key de Gemini | ~2 min (o reutilizar la de AgenteKPIs) | ✅ Cargada |
+| 4 | Secrets en GitHub | ~5 min | ✅ `GMAIL_USER`, `GMAIL_APP_PASSWORD` y `GEMINI_API_KEY` cargados |
 
 > 🔒 Las claves se cargan directo en GitHub Secrets. Nunca se suben al repo ni se pegan en el chat.
 
@@ -34,11 +34,11 @@ Se configuran desde la cuenta de LinkedIn de Abel; el agente no opera esa cuenta
 1. **Abrir el link** con la sesión de LinkedIn iniciada.
 2. **Poner la ubicación a mano** (el link no la fija: LinkedIn completa su propia ubicación, por ejemplo "Estados Unidos"):
    - Clic en la caja de ubicación (derecha) → borrar el texto → escribir `Argentina` (o `América Latina` / `Latin America` para C y D).
-   - **Elegir la opción de la lista de sugerencias** con un clic (si solo se escribe y se presiona Enter, a veces no la toma).
-   - Si para C y D no aparece una sugerencia de región, no crearlas: A y B ya cubren las ofertas remotas abiertas a Argentina, y las internacionales llegan por Himalayas.
-3. **Revisar los filtros**: el botón **"En remoto"** tiene que estar **resaltado** (se puede perder al cambiar la ubicación). Si no lo está: **"Tipo de lugar de trabajo"** → tildar solo **"En remoto"** → **"Mostrar resultados"**.
-4. No agregar otros filtros (experiencia, fecha, empresa): del resto se encarga el agente.
-5. **Activar la alerta**: interruptor **"Activar alerta"** arriba de la lista de resultados. Si aparece una ventana, elegir **"Diariamente"** y **"Correo electrónico y notificación"**.
+   - **Elegir la opción de la lista de sugerencias** con un clic.
+   - Si para C y D no aparece una sugerencia de región, no crearlas.
+3. **Revisar los filtros**: el botón **"En remoto"** tiene que estar **resaltado**. Si no lo está: **"Tipo de lugar de trabajo"** → tildar solo **"En remoto"** → **"Mostrar resultados"**.
+4. No agregar otros filtros: del resto se encarga el agente.
+5. **Activar la alerta**: interruptor **"Activar alerta"** arriba de la lista. Si aparece una ventana, elegir **"Diariamente"** y **"Correo electrónico y notificación"**.
 
 ### 1.3 Revisar las alertas
 
@@ -55,7 +55,7 @@ Se configuran desde la cuenta de LinkedIn de Abel; el agente no opera esa cuenta
 
 - Los primeros emails llegan en **1–2 días**, desde una dirección como `jobalerts-noreply@linkedin.com`. Pueden caer en **Promociones**: el agente los encuentra igual.
 - **No borrar** esos emails. Archivarlos o dejarlos sin leer no afecta.
-- Alertas más amplias (ej.: "Product Owner" en todo el mundo) también sirven: los filtros duros descartan las que no son contratables desde Argentina/LATAM.
+- Alertas más amplias (ej.: "Product Owner" en todo el mundo) también sirven: los filtros duros descartan las que no aplican.
 
 ### Alertas configuradas (2026-11-25)
 
@@ -69,32 +69,32 @@ Se configuran desde la cuenta de LinkedIn de Abel; el agente no opera esa cuenta
 
 1. Tener activada la verificación en 2 pasos: https://myaccount.google.com/signinoptions/twosv
 2. Ir a https://myaccount.google.com/apppasswords → nombre `Agente Ofertas` → **Crear**.
-3. Google muestra una contraseña de 16 letras (en 4 grupos). Copiarla directo al secret `GMAIL_APP_PASSWORD` (paso 4).
+3. Copiar la contraseña de 16 letras directo al secret `GMAIL_APP_PASSWORD`.
 
-**Revocar:** en el mismo link, ícono de papelera junto a "Agente Ofertas". El agente deja de acceder al instante.
+**Revocar:** en el mismo link, ícono de papelera junto a "Agente Ofertas".
 
 > El proyecto `agente-ofertas` de Google Cloud ya no se usa. Se puede borrar desde https://console.cloud.google.com/iam-admin/settings → **Shut down**.
 
 ---
 
-## 3. Gemini (capa gratuita)
+## 3. Gemini (capa gratuita) ✅
 
-1. Reutilizar la `GEMINI_API_KEY` de AgenteKPIs, o crear una en https://aistudio.google.com/apikey.
-2. Revisar los límites vigentes de `gemini-3.6-flash` en https://aistudio.google.com/usage y anotarlos en la bitácora (define el presupuesto de pedidos).
+1. Reutilizar la `GEMINI_API_KEY` de AgenteKPIs, o crear una en https://aistudio.google.com/apikey ("Create API key"; **sin** activar facturación).
+2. Los límites vigentes de `gemini-3.6-flash` se ven en https://aistudio.google.com/usage; el H0 los verifica y los anota en la bitácora.
 
 > **Privacidad:** en la capa gratuita, Google puede usar el contenido enviado para mejorar sus productos. Por eso el agente envía un perfil sin datos de contacto.
 
 ---
 
-## 4. Secrets en GitHub
+## 4. Secrets en GitHub ✅
 
-https://github.com/abellatuf/Agente-Busqueda-Ofertas-Laborales/settings/secrets/actions → **New repository secret**:
+https://github.com/abellatuf/Agente-Busqueda-Ofertas-Laborales/settings/secrets/actions
 
 | Secret | Valor | Estado |
 |---|---|---|
 | `GMAIL_USER` | La dirección de Gmail completa | ✅ |
 | `GMAIL_APP_PASSWORD` | La contraseña de aplicación del paso 2 | ✅ |
-| `GEMINI_API_KEY` | Paso 3 | Pendiente |
+| `GEMINI_API_KEY` | Paso 3 | ✅ |
 | `OPENROUTER_API_KEY` | Opcional (respaldo): https://openrouter.ai/keys | Opcional |
 
 Para correr en local, los mismos valores van en un archivo `.env` (está en `.gitignore`).
