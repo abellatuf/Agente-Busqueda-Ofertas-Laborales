@@ -1,12 +1,12 @@
 # Fase 2 · Visión y requisitos
 
-_Estado: ✅ Aprobada (2026-11-25) · Ajuste posterior: HU-08 CA2 y HU-12 CA1 (caso testigo reconstruido, ver bitácora)._
+_Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1 (caso testigo reconstruido); HU-06 CA2 y CA4 (horario laboral 8–19 AR). Ver bitácora._
 
 ## Visión
 
 > **Que Abel dedique sus pocas horas semanales a aplicar bien, no a buscar.** Cada lunes recibe un email con las mejores ofertas de producto remotas para las que realmente encaja, con el porqué de cada una, y las señales de alerta ya marcadas.
 
-**Usuario:** Abel (único usuario). PM/PO con 6+ años, perfil técnico y de Applied AI, inglés C1, en Tandil (UTC-3).
+**Usuario:** Abel (único usuario). PM/PO con 6+ años, perfil técnico y de Applied AI, inglés C1, en Tandil (UTC-3). Abierto a empresas de cualquier país si puede trabajar en horario local (8:00–19:00).
 
 ## Recorrido del agente (story map)
 
@@ -54,9 +54,9 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajuste posterior: HU-08 CA2 y HU-12 CA1 (c
 ### HU-06 · Filtros duros
 **Como** Abel, **quiero** que se descarten automáticamente las ofertas que no cumplen mis no-negociables, **para** no verlas nunca.
 - CA1: Se descartan las ofertas híbridas o presenciales.
-- CA2: Se descartan las no contratables desde Argentina/LATAM (ej.: "US only", "EU only").
+- CA2: Se descartan las que exigen **residir o tener permiso de trabajo** en un país o región que no incluye a Argentina (ej.: "must be based in the US", "EU residents only"). El país de la empresa no importa.
 - CA3: Se descartan los roles de Project Manager, PMO, Delivery Manager y Scrum Master como rol principal.
-- CA4: Se descartan las que exigen trabajar en una zona horaria fuera de UTC-6 a UTC+1.
+- CA4: Si la oferta exige un horario o un solapamiento con una zona horaria, ese horario tiene que tener **al menos 4 horas dentro de 8:00–19:00 hora Argentina**. Si la exigencia es ambigua (ej.: "substantial overlap" sin zona), la oferta pasa con una advertencia.
 - CA5: Las reglas son código determinístico (sin LLM) y cada descarte guarda su motivo, para poder auditarlo.
 
 ### HU-07 · Puntaje de ajuste
@@ -108,10 +108,24 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajuste posterior: HU-08 CA2 y HU-12 CA1 (c
 | Criterio | Regla |
 |---|---|
 | Modalidad | 100% remoto. |
-| Elegibilidad | Contratable desde Argentina o LATAM (o "anywhere"). |
-| Zona horaria | Si la oferta exige una zona horaria, tiene que solaparse con UTC-6 a UTC+1. Si no dice nada, pasa. |
+| Elegibilidad | No exige residir ni tener permiso de trabajo fuera de Argentina. El país de la empresa no importa. |
+| Horario | Si exige horario o solapamiento: ≥ 4 h dentro de 8:00–19:00 hora Argentina (UTC-3). Ambiguo → pasa con advertencia. |
 | Familia de rol | Producto: PM, PO, Product Analyst, Technical PM, AI PM, Group PM. **El título no alcanza**: el contenido se valida en el scoring. |
 | Exclusión | Project Manager, PMO, Delivery Manager, Scrum Master como rol principal. |
+
+Referencia rápida (jornada 9–17 en cada zona, expresada en hora Argentina):
+
+| Zona | 9–17 local = hora AR | Horas dentro de 8–19 AR | Resultado |
+|---|---|---|---|
+| US Eastern (UTC-5) | 11–19 | 8 | ✅ |
+| US Central (UTC-6) | 12–20 | 7 | ✅ |
+| US Mountain (UTC-7) | 13–21 | 6 | ✅ |
+| US Pacific (UTC-8) | 14–22 | 5 | ✅ |
+| UK (UTC+0) | 6–14 | 6 | ✅ |
+| Europa Central (UTC+1) | 5–13 | 5 | ✅ |
+| India (UTC+5:30) | 0:30–8:30 | 0,5 | ❌ |
+
+_Valores sin horario de verano; el código usa la fecha real._
 
 ### Criterios blandos (HU-07)
 
@@ -126,6 +140,7 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajuste posterior: HU-08 CA2 y HU-12 CA1 (c
 | Salario publicado ≥ USD 2.500 / ARS 4.700.000 brutos mensuales | ➕ |
 | Salario publicado un poco por debajo | Neutro con advertencia (no se descarta) |
 | Salario no publicado | Neutro (es lo más común) |
+| Horario exigido que llega hasta el límite (ej.: hasta las 19–21 AR) | Neutro con advertencia |
 
 ### Señales de rol de proyecto (HU-08)
 
@@ -157,6 +172,6 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajuste posterior: HU-08 CA2 y HU-12 CA1 (c
 
 ## Preguntas cerradas al aprobar
 
-- [x] Zonas horarias aceptables: **UTC-6 a UTC+1** (agregado como criterio duro, HU-06 CA4).
+- [x] Zonas horarias: reemplazado el 2026-11-25 por la regla de horario 8:00–19:00 AR (HU-06 CA4).
 - [x] HU-13 (seguimiento del embudo) se mantiene en el **corte 2**.
 - [x] Umbrales **70 / 90** como valores iniciales; se calibran con HU-12.
