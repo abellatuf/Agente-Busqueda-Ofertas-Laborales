@@ -23,6 +23,8 @@ export interface Job {
   salary?: { min?: number; max?: number; currency?: string; period?: string };
   /** ISO 8601. */
   publishedAt: string;
+  /** Links de la misma oferta en otras fuentes (HU-05). */
+  alsoAt?: string[];
 }
 
 /** Minúsculas, sin acentos y sin signos: "Sr. Product Manager – Pagos" → "sr product manager pagos". */

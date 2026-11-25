@@ -27,15 +27,52 @@ export const criterios = {
     "scrum master",
   ],
 
-  /** HU-06: familia de roles de producto (el título no alcanza: el contenido se valida en el scoring). */
-  rolesDeProducto: [
-    "product manager",
-    "product owner",
-    "product analyst",
-    "technical product manager",
-    "ai product manager",
-    "group product manager",
-  ],
+  /**
+   * HU-06 · Familia de rol por título (texto normalizado: minúsculas, sin acentos ni signos).
+   * Pasa si el título contiene algo de `incluye` y nada de `excluye`. El contenido real del rol
+   * (producto vs. proyecto) lo evalúa el modelo en el H5.
+   */
+  familiaDeRol: {
+    incluye: [
+      "product manager",
+      "product owner",
+      "product analyst",
+      "business analyst",
+      "product lead",
+      "lead product",
+      "head of product",
+      "director of product",
+      "product director",
+      "vp of product",
+      "vp product",
+      "vice president of product",
+      "chief product officer",
+      "product management",
+      "product development manager",
+      "product discovery",
+      "product associate",
+      "po",
+      "director of products",
+      "head of products",
+      "vp products",
+      "vice president products",
+      "gerente de producto",
+      "dueno de producto",
+      "analista de producto",
+      "analista de negocio",
+      "lider de producto",
+      "responsable de producto",
+    ],
+    excluye: [
+      "product marketing",
+      "product designer",
+      "product design",
+      "product support",
+      "product engineer",
+      "product specialist",
+      "product control",
+    ],
+  },
 
   /** HU-07: roles secundarios. Pasan los filtros, pero puntúan menos que PM/PO. */
   rolesSecundarios: ["product analyst", "business analyst"],

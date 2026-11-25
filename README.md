@@ -12,7 +12,7 @@ Este repositorio documenta el diseño y la construcción del agente con **Spec D
 | 2 | [Visión y requisitos](docs/02-vision-y-requisitos.md) (historias, criterios de aceptación, RNF, métricas, reglas de filtrado y scoring) | ✅ Aprobada |
 | 3 | [Diseño del agente](docs/03-diseno-del-agente.md) (fuentes, arquitectura, módulos, modelos, presupuesto de pedidos, salida, evals, trazabilidad) | ✅ Aprobada |
 | 4 | [Plan de tareas por hitos](docs/04-plan-de-tareas.md) | ✅ Aprobada |
-| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, sigue H3 |
+| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 por revisar |
 
 Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md) · [Candidatos al set de evaluación](evals/candidatos/)
 
@@ -99,10 +99,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-25 | 5 | **H2 construido:** lectura IMAP en solo lectura (EXAMINE + BODY.PEEK), parser del HTML de los emails (título, empresa, ubicación, **modalidad** y salario), anonimizador de casos de prueba y workflow manual "Probar recolección". 37 tests en verde. Hallazgo: los emails traen la etiqueta de modalidad ("En remoto", "Híbrido") → se agregan `location` y `workplace` al esquema `Job`. Las recomendaciones de LinkedIn traen ofertas de EE.UU. y de roles que no son de producto: el H3 las filtra. Falta probarlo con el buzón real. |
 | 2026-11-25 | 5 | H2 mergeado a `main`. **"Probar recolección" dio OK** con el buzón real. **H2 cerrado.** Abel va a tener más emails de ejemplo el 2026-11-26: sirven los de formato distinto (PO, híbrido o presencial, salario en pesos). |
 | 2026-11-25 | 2 | **Se endurece HU-06 CA4** (decisión de Abel): la regla de "≥ 4 h dentro de 8–19 AR" dejaba pasar jornadas completas de EE.UU. Pacífico o Europa Central que lo obligaban a trabajar de noche o de madrugada. Nueva regla: **todo el horario exigido entra en 8–19 AR**; una jornada que se pasa ≤ 1 h pasa con advertencia; un solapamiento de N horas alcanza con que esas N horas entren; lo ambiguo pasa con advertencia. OneClick Code ("solapamiento sustancial con MT") sigue pasando, ahora con advertencia. Abel pregunta por otras fuentes: Get on Board, Remotive, We Work Remotely, Remote OK y Working Nomads siguen en el H9 (corte 2). |
+| 2026-11-25 | 5 | Abel aprueba el H3. **H3 construido:** dedupe entre fuentes (versión más completa + `alsoAt`) y filtros duros de rol, modalidad, elegibilidad y horario, cada descarte con motivo. Criterio: solo descartar ante evidencia clara; preferencias, horarios ocasionales y lo ambiguo pasan con advertencia. Corrida real en Himalayas: **59 de 165 pasan**; 103 descartes por no ser de producto y 3 por Project Manager. Se corrigieron 2 descartes injustos de la primera pasada (Avam: horario ocasional con dos zonas; OKX: preferencia por Singapur, no exigencia). 83 tests en verde. Pendiente: revisión de Abel y decidir qué hacer con las ofertas de LinkedIn remotas publicadas para otro país. |
 
 ### Próximo paso
 
-H3 · Dedupe y filtros duros (HU-06): misma oferta en varias fuentes cuenta una vez; descarte por modalidad, elegibilidad, horario y familia de rol, cada uno con su motivo. Arranca cuando Abel lo apruebe. Abel tendrá más emails de ejemplo el 2026-11-26.
+H3: Abel corre **Actions → Probar recolección**, revisa pasan / descartadas y marca descartes injustos. Decide si las ofertas de LinkedIn remotas publicadas para otro país siguen pasando con advertencia. Después, H4 (set de evaluación). Abel tendrá más emails de ejemplo el 2026-11-26.
 
 ### Cómo retomar en otro chat
 

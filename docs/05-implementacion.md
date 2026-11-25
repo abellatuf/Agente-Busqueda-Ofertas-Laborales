@@ -21,7 +21,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H0 · Esqueleto y conexiones | ✅ Cerrado el 2026-11-25 | Verificación real OK en Actions |
 | H1 · Himalayas | ✅ Construido el 2026-11-25 | 165 ofertas en la corrida real |
 | H2 · LinkedIn | ✅ Cerrado el 2026-11-25 | "Probar recolección" OK con el buzón real |
-| H3 · Dedupe y filtros duros | ⏳ | |
+| H3 · Dedupe y filtros duros | 🟡 Construido, falta la revisión de Abel | 59 de 165 pasan |
 | H4 · Set de evaluación | ⏳ | Candidatos ya guardados en `evals/candidatos/` |
 | H5 · Scoring | ⏳ | |
 | H6 · Emails | ⏳ | |
@@ -99,3 +99,33 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 1. ~~Mergear a `main`~~ ✅
 2. ~~Abel corre **Actions → Probar recolección**~~ ✅ OK (2026-11-25).
 3. Que las alertas sin leer sigan sin leer lo garantiza el código (EXAMINE + BODY.PEEK); Abel lo puede confirmar a simple vista en Gmail.
+
+## H3 · Dedupe y filtros duros
+
+**Construido:**
+
+| Archivo | Qué hace | HU / RNF |
+|---|---|---|
+| `src/pipeline/dedupe.ts` | Une la misma oferta de distintas fuentes (empresa + título normalizados). Se queda con la versión más completa (la que trae descripción), completa los campos que falten y guarda los otros links en `alsoAt` | HU-05 CA1 |
+| `src/pipeline/hard-filters.ts` | Filtros duros determinísticos. Cada descarte guarda su motivo y cada advertencia su texto. **Solo descarta ante evidencia clara**: lo dudoso pasa con advertencia | HU-06, RNF-06 |
+| `config/criterios.ts` → `familiaDeRol` | Títulos que cuentan como producto (`incluye`) y los que no (`excluye`: Product Marketing, Designer, Support, Engineer, Specialist, Control) | HU-06 CA3 |
+| `src/collect.ts` | Recolecta todo, unifica, filtra y lista **pasan** (con advertencias) y **descartadas** (con motivo), más un resumen por motivo. El resultado queda en `data/jobs.json` | HU-05, HU-06 |
+
+**Reglas:**
+
+| Regla | Descarta | Pasa con advertencia |
+|---|---|---|
+| Familia de rol | Título sin rol de producto; Project Manager, PMO, Delivery Manager o Scrum Master como rol principal | Título mixto (ej.: "Product Owner / Scrum Master") |
+| Modalidad | Días fijos de oficina; presencial (en la descripción o en la etiqueta) | Híbrido flexible o sin detalle; etiqueta remoto contra descripción híbrida (caso Pomelo); LinkedIn sin modalidad publicada |
+| Elegibilidad | Exige residir o trabajar legalmente en un país que no es Argentina ni LATAM; ciudadanía de EE.UU.; restricciones de país o de huso de la fuente sin Argentina; híbrido o presencial en otro país | Solo lo **prefiere** (caso OKX); LinkedIn remoto publicado para otro país |
+| Horario | Jornada fuera de 8–19 AR por más de 1 h; N horas de solapamiento que no entran | Jornada que se pasa ≤ 1 h; horario **ocasional** o preferido; varias zonas ("EST/MST", vale la mejor); solapamiento sin cantidad (caso OneClick Code) |
+
+Los husos se calculan con la fecha real de la oferta, así que el horario de verano de EE.UU. y Europa se tiene en cuenta.
+
+**Tests (83, sin red):** cada regla con casos que pasan y que se descartan, incluidos Pomelo, OneClick Code, OKX y Avam.
+
+**Corrida real (2026-11-25, Himalayas):** 165 ofertas → **59 pasan** (5 con advertencias) y **106 se descartan**: 103 por no ser de producto (la búsqueda de Himalayas trae marketing, ventas, soporte, ingeniería) y 3 por ser de Project Manager.
+- Primera pasada: 2 descartes injustos que se corrigieron: **Avam** ("EST/MST hours if needed": ocasional y con dos zonas) y **OKX** ("prioritising applicants with right to work in Singapore": preferencia, no exigencia). También se sumaron títulos que quedaban afuera: Product Discovery Manager, "PO …", Director/VP of Products, Product Associate.
+- **Emails de LinkedIn (3 casos de prueba):** de 18 ofertas pasan 12. 9 pasan con "publicada para <otro país>: confirmar si contrata desde Argentina" (Brasil, Colombia, EE.UU.).
+
+**Para cerrar el H3:** Abel revisa la lista (Actions → **Probar recolección**) y marca descartes injustos. Decisión pendiente: si las ofertas de LinkedIn remotas publicadas para otro país (sobre todo EE.UU.) siguen pasando con advertencia o se descartan para ahorrar cuota.

@@ -6,11 +6,14 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Job } from "../job.ts";
+import type { ResultadoFiltro } from "../pipeline/hard-filters.ts";
 
 export interface OfertaGuardada {
   job: Job;
   firstSeenAt: string;
   lastSeenAt: string;
+  /** Resultado de los filtros duros de la última corrida (RNF-06). */
+  filtro?: ResultadoFiltro;
 }
 
 export interface Estado {

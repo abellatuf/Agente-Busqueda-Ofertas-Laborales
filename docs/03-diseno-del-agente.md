@@ -93,6 +93,7 @@ interface Job {
   workplace?: "remoto" | "hibrido" | "presencial"; // etiqueta de la fuente; la descripción manda (HU-06 CA6)
   salary?: { min?: number; max?: number; currency?: string; period?: string };
   publishedAt: string;
+  alsoAt?: string[];       // links de la misma oferta en otras fuentes (HU-05)
 }
 ```
 

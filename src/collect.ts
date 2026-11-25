@@ -1,6 +1,6 @@
 /**
- * H1–H2 · `npm run collect`: trae las ofertas de las fuentes, las suma al estado y las muestra en consola.
- * Todavía sin filtros duros (H3) ni modelo (H5).
+ * H1–H3 · `npm run collect`: trae las ofertas de las fuentes, saca las repetidas, aplica los filtros duros
+ * y lista las que pasan (con advertencias) y las descartadas (con motivo). Todavía sin modelo (H5).
  */
 import { criterios } from "../config/criterios.ts";
 import { recolectarHimalayas } from "./collectors/himalayas.ts";
@@ -9,6 +9,8 @@ import { crearClienteImap } from "./email/imap.ts";
 import { leerEnv } from "./env.ts";
 import type { ResultadoRecoleccion } from "./collectors/tipos.ts";
 import type { Job } from "./job.ts";
+import { unificar } from "./pipeline/dedupe.ts";
+import { aplicarFiltrosDuros, type ResultadoFiltro } from "./pipeline/hard-filters.ts";
 import { cargarEstado, guardarEstado, registrarOfertas, type Estado } from "./state/store.ts";
 
 const DIA = 24 * 60 * 60 * 1000;
@@ -52,10 +54,16 @@ function lugares(j: Job): string {
   return l.length > 4 ? `${l.slice(0, 4).join(", ")} y ${l.length - 4} más` : l.join(", ");
 }
 
+function linea(j: Job): string {
+  const donde = j.location ? `${j.location}${j.workplace ? ` (${j.workplace})` : ""}` : lugares(j);
+  return `${j.title} — ${j.company} · ${j.seniority ?? "?"}${salario(j)} · ${donde} · ${j.source}`;
+}
+
 async function main() {
   const estado = await cargarEstado();
   const ahora = new Date();
   let huboErrores = false;
+  const recolectadas: Job[] = [];
 
   for (const { fuente, correr } of recolectores(estado, ahora)) {
     let resultado: ResultadoRecoleccion;
@@ -67,16 +75,8 @@ async function main() {
       huboErrores = true;
       continue;
     }
-
-    const nuevas = registrarOfertas(estado, resultado.ofertas);
-    const idsNuevas = new Set(nuevas.map((j) => j.id));
-    console.log(`\n## ${fuente}: ${resultado.ofertas.length} ofertas (${nuevas.length} nuevas)\n`);
-    for (const j of resultado.ofertas) {
-      const marca = idsNuevas.has(j.id) ? "🆕" : "  ";
-      const donde = j.location ? `${j.location}${j.workplace ? ` (${j.workplace})` : ""}` : lugares(j);
-      console.log(`${marca} ${j.title} — ${j.company} · ${j.seniority ?? "?"}${salario(j)} · ${donde}`);
-      console.log(`   ${j.url}`);
-    }
+    console.log(`${fuente}: ${resultado.ofertas.length} ofertas`);
+    recolectadas.push(...resultado.ofertas);
     for (const err of resultado.errores) {
       console.error(`⚠️  ${err}`);
       huboErrores = true;
@@ -85,6 +85,42 @@ async function main() {
       estado.ultimaLectura = { ...estado.ultimaLectura, [fuente]: ahora.toISOString() };
     }
   }
+
+  // HU-05: la misma oferta en varias fuentes cuenta una vez.
+  const unicas = unificar(recolectadas);
+  const nuevas = new Set(registrarOfertas(estado, unicas, ahora).map((j) => j.id));
+  console.log(`\nTotal: ${recolectadas.length} recolectadas → ${unicas.length} distintas (${nuevas.size} nuevas)`);
+
+  // HU-06: filtros duros, cada descarte con su motivo.
+  const pasan: Array<[Job, ResultadoFiltro]> = [];
+  const descartadas: Array<[Job, ResultadoFiltro]> = [];
+  for (const job of unicas) {
+    const r = aplicarFiltrosDuros(job);
+    estado.jobs[job.id]!.filtro = r;
+    (r.pasa ? pasan : descartadas).push([job, r]);
+  }
+
+  const marca = (j: Job) => (nuevas.has(j.id) ? "🆕" : "  ");
+  console.log(`\n## ✅ Pasan: ${pasan.length}\n`);
+  for (const [j, r] of pasan) {
+    console.log(`${marca(j)} ${linea(j)}`);
+    for (const a of r.advertencias) console.log(`     ⚠️ ${a}`);
+    console.log(`     ${j.url}`);
+  }
+
+  console.log(`\n## ❌ Descartadas: ${descartadas.length}\n`);
+  for (const [j, r] of descartadas) {
+    console.log(`${marca(j)} ${linea(j)}`);
+    for (const d of r.descartes) console.log(`     ✗ ${d}`);
+  }
+
+  const porMotivo = new Map<string, number>();
+  for (const [, r] of descartadas) {
+    const motivo = r.descartes[0]!.replace(/\s*[("].*$/, "").replace(/: .*$/, "");
+    porMotivo.set(motivo, (porMotivo.get(motivo) ?? 0) + 1);
+  }
+  console.log("\nMotivos de descarte (el primero de cada oferta):");
+  for (const [m, n] of [...porMotivo].sort((a, b) => b[1] - a[1])) console.log(`  ${n} · ${m}`);
 
   await guardarEstado(estado);
   console.log(`\nEstado guardado: ${Object.keys(estado.jobs).length} ofertas vistas en total (data/jobs.json).`);
