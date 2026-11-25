@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   parsearEmailLinkedIn,
   parsearSalario,
-  separarEmpresaYUbicacion,
+  modalidadDelTitulo, separarEmpresaYUbicacion,
 } from "../src/collectors/linkedin.ts";
 import { anonimizarHtml } from "../scripts/anonimizar-alerta.ts";
 
@@ -33,6 +33,9 @@ describe("parsearEmailLinkedIn (emails reales anonimizados)", () => {
     const ofertas = await parsearEmailLinkedIn(leer("alerta-creada-pm-latam.eml"));
     expect(ofertas.map((j) => j.company)).toEqual(["BRQ Digital Solutions", "Cashea", "Optive", "NielsenIQ", "Keppri", "CookUnity"]);
     expect(ofertas.find((j) => j.company === "NielsenIQ")!.location).toBe("Bogotá, Distrito Capital, Colombia");
+    // Este formato no publica la modalidad aparte: se toma del título si la dice, si no queda sin definir.
+    const modalidad = Object.fromEntries(ofertas.map((j) => [j.company, j.workplace]));
+    expect(modalidad).toMatchObject({ Optive: "remoto", Keppri: "remoto", Cashea: undefined, NielsenIQ: undefined });
   });
 
   it("recomendaciones (jobs-noreply, HTML distinto): modalidad híbrida y salario", async () => {
@@ -67,6 +70,14 @@ describe("helpers", () => {
       location: "Córdoba (Capital)",
       workplace: undefined,
     });
+  });
+
+  it("toma la modalidad del título solo cuando la dice", () => {
+    expect(modalidadDelTitulo("Product Owner for Health tech SaaS | 100% Remote")).toBe("remoto");
+    expect(modalidadDelTitulo("Product Owner para Banco (Remoto) K526")).toBe("remoto");
+    expect(modalidadDelTitulo("Product Manager - Hybrid")).toBe("hibrido");
+    expect(modalidadDelTitulo("Senior Product Manager - Compras")).toBeUndefined();
+    expect(modalidadDelTitulo("Remotely Product Manager")).toBeUndefined();
   });
 
   it("interpreta los salarios del email", () => {

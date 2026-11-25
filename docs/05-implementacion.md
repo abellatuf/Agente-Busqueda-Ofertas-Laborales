@@ -21,7 +21,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H0 · Esqueleto y conexiones | ✅ Cerrado el 2026-11-25 | Verificación real OK en Actions |
 | H1 · Himalayas | ✅ Construido el 2026-11-25 | 165 ofertas en la corrida real |
 | H2 · LinkedIn | ✅ Cerrado el 2026-11-25 | "Probar recolección" OK con el buzón real |
-| H3 · Dedupe y filtros duros | 🟡 Construido, falta la revisión de Abel | 59 de 165 pasan |
+| H3 · Dedupe y filtros duros | 🟡 En revisión con Abel | 66 de 172 pasan (corrida con LinkedIn) |
 | H4 · Set de evaluación | ⏳ | Candidatos ya guardados en `evals/candidatos/` |
 | H5 · Scoring | ⏳ | |
 | H6 · Emails | ⏳ | |
@@ -127,5 +127,13 @@ Los husos se calculan con la fecha real de la oferta, así que el horario de ver
 **Corrida real (2026-11-25, Himalayas):** 165 ofertas → **59 pasan** (5 con advertencias) y **106 se descartan**: 103 por no ser de producto (la búsqueda de Himalayas trae marketing, ventas, soporte, ingeniería) y 3 por ser de Project Manager.
 - Primera pasada: 2 descartes injustos que se corrigieron: **Avam** ("EST/MST hours if needed": ocasional y con dos zonas) y **OKX** ("prioritising applicants with right to work in Singapore": preferencia, no exigencia). También se sumaron títulos que quedaban afuera: Product Discovery Manager, "PO …", Director/VP of Products, Product Associate.
 - **Emails de LinkedIn (3 casos de prueba):** de 18 ofertas pasan 12. 9 pasan con "publicada para <otro país>: confirmar si contrata desde Argentina" (Brasil, Colombia, EE.UU.).
+
+**Revisión de Abel, corrida del 2026-11-25 (Himalayas + LinkedIn):** 172 ofertas (166 + 6) → **66 pasan** y 106 se descartan (103 por no ser de producto, 3 por Project Manager). No aparecieron descartes injustos claros. Ajustes:
+- LinkedIn: las 6 ofertas salían "modalidad no publicada" aunque el título dijera "100% Remote" o "(Remoto)". Ahora la modalidad se toma **del título** cuando la tarjeta no la trae (`modalidadDelTitulo`).
+- El log muestra cuántos emails de alertas se leyeron. Solo salieron 6 ofertas de LinkedIn, menos de las que había en los emails de ejemplo: hay que ver si se leyeron todos.
+- El resumen de motivos agrupa bien "rol excluido (project manager)" y "horario fuera de 8–19".
+- Casos para que decida Abel: "Product Engineer (PM)" y "Product Operations Manager" (hoy se descartan); pasantías ("Product Manager Intern") e idioma ruso excluyente (hoy pasan y las puntuaría el modelo).
+
+**Tests:** 84.
 
 **Para cerrar el H3:** Abel revisa la lista (Actions → **Probar recolección**) y marca descartes injustos. Decisión pendiente: si las ofertas de LinkedIn remotas publicadas para otro país (sobre todo EE.UU.) siguen pasando con advertencia o se descartan para ahorrar cuota.

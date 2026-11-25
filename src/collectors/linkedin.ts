@@ -36,6 +36,16 @@ const MODALIDADES: Record<string, Job["workplace"]> = {
   "in-person": "presencial",
 };
 
+/**
+ * Modalidad que dice el propio título ("100% Remote", "(Remoto)", "Hybrid"…), para las alertas que no la publican aparte.
+ * Solo se usa si la tarjeta no trae modalidad.
+ */
+export function modalidadDelTitulo(titulo: string): Job["workplace"] {
+  if (/\b(?:h[ií]brid[oa]|hybrid)\b/i.test(titulo)) return "hibrido";
+  if (/\b(?:remote|remoto|remota|home ?office|teletrabajo)\b/i.test(titulo)) return "remoto";
+  return undefined;
+}
+
 /** "Cashea · Argentina (En remoto)" → empresa, ubicación y modalidad. */
 export function separarEmpresaYUbicacion(linea: string): {
   company: string;
@@ -103,7 +113,7 @@ export function parsearAlertaLinkedIn(html: string, fecha: string): Job[] {
       company,
       locationRestrictions: [],
       location,
-      workplace,
+      workplace: workplace ?? modalidadDelTitulo(titulo),
       salary,
       publishedAt: fecha,
     });
@@ -128,9 +138,11 @@ export async function recolectarLinkedIn(opciones: OpcionesLinkedIn): Promise<Re
   const errores: string[] = [];
   const porId = new Map<string, Job>();
   let cliente: ImapFlow | undefined;
+  let leidos = 0;
   try {
     cliente = await opciones.conectar();
     const emails = await leerAlertasLinkedIn(cliente, opciones.desde, opciones.maximoEmails);
+    leidos = emails.length;
     for (const email of emails) {
       try {
         for (const job of await parsearEmailLinkedIn(email.fuente, email.fecha)) {
@@ -145,5 +157,6 @@ export async function recolectarLinkedIn(opciones: OpcionesLinkedIn): Promise<Re
   } finally {
     await cliente?.logout().catch(() => {});
   }
-  return { fuente: "linkedin", ofertas: [...porId.values()], errores };
+  const desde = opciones.desde.toISOString().slice(0, 10);
+  return { fuente: "linkedin", ofertas: [...porId.values()], errores, detalle: `${leidos} emails de alertas desde el ${desde}` };
 }

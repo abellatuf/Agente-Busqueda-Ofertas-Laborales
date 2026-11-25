@@ -54,6 +54,14 @@ function lugares(j: Job): string {
   return l.length > 4 ? `${l.slice(0, 4).join(", ")} y ${l.length - 4} más` : l.join(", ");
 }
 
+/** "rol excluido: \"IT Project Manager\" es de project manager" → "rol excluido (project manager)", para agrupar. */
+function motivoCorto(descarte: string): string {
+  if (descarte.startsWith("horario")) return "horario fuera de 8–19";
+  const excluido = descarte.match(/^rol excluido: .* es de (.+)$/);
+  if (excluido) return `rol excluido (${excluido[1]})`;
+  return descarte.replace(/:\s.*$/, "").replace(/\s*[("].*$/, "");
+}
+
 function linea(j: Job): string {
   const donde = j.location ? `${j.location}${j.workplace ? ` (${j.workplace})` : ""}` : lugares(j);
   return `${j.title} — ${j.company} · ${j.seniority ?? "?"}${salario(j)} · ${donde} · ${j.source}`;
@@ -75,7 +83,7 @@ async function main() {
       huboErrores = true;
       continue;
     }
-    console.log(`${fuente}: ${resultado.ofertas.length} ofertas`);
+    console.log(`${fuente}: ${resultado.ofertas.length} ofertas${resultado.detalle ? ` (${resultado.detalle})` : ""}`);
     recolectadas.push(...resultado.ofertas);
     for (const err of resultado.errores) {
       console.error(`⚠️  ${err}`);
@@ -116,7 +124,7 @@ async function main() {
 
   const porMotivo = new Map<string, number>();
   for (const [, r] of descartadas) {
-    const motivo = r.descartes[0]!.replace(/\s*[("].*$/, "").replace(/: .*$/, "");
+    const motivo = motivoCorto(r.descartes[0]!);
     porMotivo.set(motivo, (porMotivo.get(motivo) ?? 0) + 1);
   }
   console.log("\nMotivos de descarte (el primero de cada oferta):");

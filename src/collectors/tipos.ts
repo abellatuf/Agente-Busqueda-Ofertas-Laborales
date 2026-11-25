@@ -5,6 +5,8 @@ export interface ResultadoRecoleccion {
   fuente: string;
   ofertas: Job[];
   errores: string[];
+  /** Dato extra para el log (ej.: cuántos emails se leyeron). */
+  detalle?: string;
 }
 
 export type Fetch = typeof fetch;
