@@ -13,7 +13,7 @@ _Estado: 🟡 Borrador adelantado — se revisa y aprueba después de la Fase 2.
 
 | Fuente | Corte | Acceso | Resultado de la prueba | Notas / términos |
 |---|---|---|---|---|
-| **LinkedIn** | 1 | Alertas de empleo en Gmail → Gmail API | — | Sin descripción → puntaje preliminar. |
+| **LinkedIn** | 1 | Alertas de empleo en Gmail → IMAP (solo lectura) | — | Sin descripción → puntaje preliminar. |
 | **Himalayas** | 1 | API JSON (`/jobs/api/search?q=...&country=AR`) | ✅ **159 ofertas de producto elegibles desde Argentina** | Trae `locationRestrictions` y `seniority` estructurados. |
 | Get on Board | 2 | API JSON (`/api/v0/search/jobs`) | ✅ Responde | Foco LATAM. Categoría `innovation-agile`. |
 | Remotive | 2 | API JSON (`?category=product`) | ✅ 15 ofertas (6 "Worldwide") | Uso personal OK; no redistribuir; linkear al original. |
@@ -27,7 +27,7 @@ _Estado: 🟡 Borrador adelantado — se revisa y aprueba después de la Fase 2.
             GitHub Actions (cron diario)
                        │
    ┌───────────────────┴────────────────────┐
-   │ 1. Collectors (LinkedIn/Gmail,          │
+   │ 1. Collectors (LinkedIn vía IMAP,       │
    │    Himalayas, …) → esquema `Job`       │
    │ 2. Dedupe + ya vistas (data/seen.json)  │
    │ 3. Filtros duros (código)               │
@@ -37,10 +37,16 @@ _Estado: 🟡 Borrador adelantado — se revisa y aprueba después de la Fase 2.
    │ 6. Email: alerta (≥90) / resumen lunes  │
    └───────────────────────────────────────┘
                        │
-               Gmail API (envía a Abel)
+           Gmail SMTP (envía solo a Abel)
 ```
 
 El estado se guarda en archivos JSON del propio repo (privado); la Action hace commit al final de cada corrida.
+
+### Acceso a Gmail
+
+- **Autenticación:** usuario de Gmail + contraseña de aplicación ("Agente Ofertas"). Se descartó OAuth / Gmail API porque publicar la app exigía un dominio verificado propio (ver bitácora).
+- **Lectura (IMAP, `imap.gmail.com:993`):** el buzón se abre en modo **solo lectura** (`EXAMINE`, `BODY.PEEK`), filtrando por remitente de alertas de LinkedIn y fecha posterior a la última corrida.
+- **Envío (SMTP, `smtp.gmail.com:465`):** el destinatario es siempre `GMAIL_USER`; el código no acepta otros destinatarios.
 
 ### Esquema `Job`
 
@@ -111,10 +117,10 @@ Por qué aplicar: <1–2 líneas conectadas con el perfil>
 |---|---|---|
 | Lenguaje | TypeScript (Node 24), como AgenteKPIs | — |
 | Ejecución | GitHub Actions, cron diario | Gratis |
-| Email | Gmail API (`gmail.readonly`, `gmail.send`) | Gratis |
+| Email | Gmail IMAP (lectura) + SMTP (envío) con contraseña de aplicación | Gratis |
 | LLM | Gemini capa gratuita + OpenRouter `:free` | Gratis |
 | Estado | JSON en el repo | Gratis |
-| Secretos | GitHub Actions secrets | `GEMINI_API_KEY`, `OPENROUTER_API_KEY` (opcional), `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` |
+| Secretos | GitHub Actions secrets | `GEMINI_API_KEY`, `OPENROUTER_API_KEY` (opcional), `GMAIL_USER`, `GMAIL_APP_PASSWORD` |
 
 ## Evaluaciones
 

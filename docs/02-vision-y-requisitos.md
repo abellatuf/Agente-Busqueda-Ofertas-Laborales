@@ -23,16 +23,16 @@ _Estado: 🟡 Borrador — 2026-11-25_
 
 ### HU-01 · Setup de cuentas
 **Como** Abel, **quiero** una guía paso a paso para configurar LinkedIn, Gmail y Gemini, **para** dejar el agente funcionando sin costo y sin exponer credenciales.
-- CA1: La guía cubre alertas de LinkedIn, Google Cloud (Gmail API) y la API key de Gemini, con links directos.
+- CA1: La guía cubre alertas de LinkedIn, contraseña de aplicación de Gmail y la API key de Gemini, con links directos.
 - CA2: Ningún paso requiere medios de pago.
-- CA3: Las credenciales quedan solo en GitHub Secrets o en archivos locales en `.gitignore`.
-- CA4: La app de Google queda en estado "In production" (el refresh token no vence a los 7 días).
+- CA3: Las credenciales quedan solo en GitHub Secrets o en un `.env` local que está en `.gitignore`.
+- CA4: El acceso a Gmail no vence solo y se puede revocar en cualquier momento.
 
 ### HU-02 · Ofertas de LinkedIn
 **Como** Abel, **quiero** que el agente lea mis alertas de empleo de LinkedIn en Gmail, **para** no revisarlas a mano.
 - CA1: Lee solo los emails del remitente de alertas de LinkedIn, posteriores a la última corrida.
 - CA2: Extrae título, empresa, ubicación y link de cada oferta del email.
-- CA3: No modifica, borra ni marca como leído ningún email (permiso de solo lectura).
+- CA3: Abre el buzón en **modo solo lectura**: no modifica, borra, mueve ni marca como leído ningún email.
 - CA4: Las ofertas de LinkedIn quedan marcadas como `preliminar` porque el email no trae la descripción.
 
 ### HU-03 · Ofertas de Himalayas
@@ -137,7 +137,7 @@ _Estado: 🟡 Borrador — 2026-11-25_
 |---|---|
 | RNF-01 | **Costo $0**: solo capas gratuitas y servicios sin cargo. |
 | RNF-02 | **Presupuesto de pedidos al modelo** compatible con la capa gratuita de Gemini (~20 pedidos/día para `gemini-3.6-flash`, según User-Persona Agente; verificar en AI Studio). Respaldo: OpenRouter `:free`. |
-| RNF-03 | **Privacidad**: perfil sin datos de contacto; credenciales fuera del repo y del chat; Gmail con permisos mínimos (`gmail.readonly` y `gmail.send`). |
+| RNF-03 | **Privacidad y seguridad**: perfil sin datos de contacto al modelo; credenciales fuera del repo y del chat. La contraseña de aplicación de Gmail da acceso completo al buzón, por eso: (a) vive solo en GitHub Secrets / `.env` local, (b) el código abre el buzón en **solo lectura** y busca solo emails de LinkedIn, (c) solo envía emails a la propia cuenta de Abel, (d) se revoca desde https://myaccount.google.com/apppasswords. |
 | RNF-04 | **Legalidad**: sin scraping; se respetan los términos de cada fuente. |
 | RNF-05 | **Confiabilidad**: una fuente caída no corta la corrida; la cuota agotada no pierde ofertas. |
 | RNF-06 | **Trazabilidad**: cada oferta guarda fuente, link original y motivo de descarte o puntaje. |

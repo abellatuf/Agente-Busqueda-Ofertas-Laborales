@@ -2,12 +2,12 @@
 
 Cubre HU-01. Se usa en el H0 de la Fase 4. Nada de esto tiene costo ni pide medios de pago.
 
-| # | Qué | Tiempo |
-|---|---|---|
-| 1 | Alertas de empleo en LinkedIn | ~5 min |
-| 2 | Acceso a Gmail (Google Cloud) | ~15 min |
-| 3 | API key de Gemini | ~2 min (o reutilizar la de AgenteKPIs) |
-| 4 | Secrets en GitHub | ~5 min |
+| # | Qué | Tiempo | Estado |
+|---|---|---|---|
+| 1 | Alertas de empleo en LinkedIn | ~5 min | |
+| 2 | Contraseña de aplicación de Gmail | ~3 min | ✅ Generada ("Agente Ofertas") |
+| 3 | API key de Gemini | ~2 min (o reutilizar la de AgenteKPIs) | |
+| 4 | Secrets en GitHub | ~5 min | |
 
 > 🔒 Las claves se cargan directo en GitHub Secrets. Nunca se suben al repo ni se pegan en el chat.
 
@@ -35,41 +35,15 @@ Verificación: https://www.linkedin.com/jobs/jam/ (Alertas de empleo). Los prime
 
 ---
 
-## 2. Gmail (Google Cloud)
+## 2. Contraseña de aplicación de Gmail
 
-Crear un proyecto y usar la Gmail API **no tiene costo y no requiere cuenta de facturación**. Si Google ofrece una "prueba gratuita" o pide una tarjeta, no hace falta aceptarla.
+1. Tener activada la verificación en 2 pasos: https://myaccount.google.com/signinoptions/twosv
+2. Ir a https://myaccount.google.com/apppasswords → nombre `Agente Ofertas` → **Crear**.
+3. Google muestra una contraseña de 16 letras (en 4 grupos). Copiarla directo al secret `GMAIL_APP_PASSWORD` (paso 4). No hace falta guardarla en otro lado: si se pierde, se genera otra.
 
-### 2.1 Proyecto y API
+**Revocar:** en el mismo link, ícono de papelera junto a "Agente Ofertas". El agente deja de acceder al instante.
 
-1. Crear el proyecto: https://console.cloud.google.com/projectcreate → nombre `agente-ofertas` → **Create**.
-2. Verificar que `agente-ofertas` quede seleccionado arriba a la izquierda.
-3. Habilitar la Gmail API: https://console.cloud.google.com/apis/library/gmail.googleapis.com → **Enable**.
-
-### 2.2 Pantalla de consentimiento (Google Auth Platform)
-
-4. https://console.cloud.google.com/auth/overview → **Get started**:
-   - App name: `Agente Ofertas`
-   - User support email: el propio Gmail
-   - Audience: **External**
-   - Contact information: el propio Gmail
-   - Aceptar la política → **Create**.
-5. Permisos: https://console.cloud.google.com/auth/scopes → **Add or remove scopes** → tildar:
-   - `https://www.googleapis.com/auth/gmail.readonly`
-   - `https://www.googleapis.com/auth/gmail.send`
-   - Si no aparecen en la lista, pegarlos en **Manually add scopes** → **Add to table** → **Update** → **Save**.
-6. Publicar: https://console.cloud.google.com/auth/audience → **Publish app** → **Confirm**. Tiene que decir **"In production"**.
-   > ⚠️ **Paso crítico.** En "Testing" la autorización vence a los 7 días y el agente deja de funcionar sin avisar. No hace falta pedir la verificación de Google: es de uso personal.
-
-### 2.3 Credenciales
-
-7. https://console.cloud.google.com/auth/clients → **Create client** → Application type: **Desktop app** → nombre `agente-ofertas-local` → **Create**.
-8. **Download JSON** → guardarlo como `credentials.json` en la raíz del proyecto local (está en `.gitignore`).
-
-### 2.4 Refresh token (cuando exista el código, en el H0)
-
-9. Correr `npm run auth:gmail`. Abre el navegador para autorizar.
-10. Google muestra **"Google hasn't verified this app"**: es esperado porque la app es propia. **Advanced → Go to Agente Ofertas (unsafe)** → tildar los permisos → **Continue**.
-11. El script imprime el refresh token → cargarlo en GitHub (paso 4).
+> El proyecto `agente-ofertas` de Google Cloud ya no se usa. Se puede borrar desde https://console.cloud.google.com/iam-admin/settings → **Shut down**.
 
 ---
 
@@ -86,10 +60,11 @@ Crear un proyecto y usar la Gmail API **no tiene costo y no requiere cuenta de f
 
 https://github.com/abellatuf/Agente-Busqueda-Ofertas-Laborales/settings/secrets/actions → **New repository secret**:
 
-| Secret | De dónde sale |
+| Secret | Valor |
 |---|---|
+| `GMAIL_USER` | La dirección de Gmail completa |
+| `GMAIL_APP_PASSWORD` | La contraseña de aplicación del paso 2 (con o sin espacios) |
 | `GEMINI_API_KEY` | Paso 3 |
 | `OPENROUTER_API_KEY` | Opcional (respaldo): https://openrouter.ai/keys |
-| `GMAIL_CLIENT_ID` | `credentials.json` → `client_id` |
-| `GMAIL_CLIENT_SECRET` | `credentials.json` → `client_secret` |
-| `GMAIL_REFRESH_TOKEN` | Paso 2.4 |
+
+Para correr en local, los mismos valores van en un archivo `.env` (está en `.gitignore`).

@@ -18,7 +18,7 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 
 ## Premisas fijas
 
-- **Costo $0.** Capa gratuita de Gemini, GitHub Actions, Gmail API y fuentes públicas. Cada decisión se evalúa también por cuántos pedidos al modelo consume.
+- **Costo $0.** Capa gratuita de Gemini, GitHub Actions, Gmail y fuentes públicas. Cada decisión se evalúa también por cuántos pedidos al modelo consume.
 - **Humano en el circuito:** el agente recomienda; Abel decide y aplica. El agente nunca aplica a una oferta.
 - **Push, no pull:** con 1–2 h/semana, las ofertas llegan por email; no hay que ir a revisar ninguna herramienta.
 - **Legal:** solo APIs, RSS y emails propios. Nada de scraping de LinkedIn.
@@ -47,7 +47,7 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | Caso testigo | Oferta de "PO" aceptada en el proceso y rechazada por Abel: en la práctica era un rol de Project Manager sin cultura de producto. El agente tiene que detectarla. |
 | Modelos | Gemini (`gemini-3.6-flash`, capa gratuita) como principal; OpenRouter (modelos `:free`) como respaldo, igual que en los otros agentes. |
 | Ejecución | GitHub Actions (cron diario). |
-| Email | Gmail API: lee alertas de LinkedIn y envía los resúmenes a Abel. |
+| Email | Gmail con **contraseña de aplicación** "Agente Ofertas": IMAP para leer las alertas de LinkedIn (solo lectura) y SMTP para enviarle los resúmenes a Abel. |
 
 ### Bitácora de decisiones
 
@@ -62,14 +62,16 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-25 | — | Revisión del CV: se actualiza el inglés a C1 (antes "Upper Intermediate"). La seniority **no** se pone en el título (decisión de Abel: varía por empresa); se comunica con impacto. |
 | 2026-11-25 | 3 | Fuentes validadas con pedidos reales: Himalayas (159 ofertas de producto elegibles desde Argentina), Get on Board, Remotive, We Work Remotely, Remote OK, Working Nomads. |
 | 2026-11-25 | 3 | Abel descarta Notion como salida: obligaría a ir a revisar. Se elige **email** (push): resumen semanal + alerta inmediata. |
-| 2026-11-25 | 3 | Abel pide **LinkedIn desde el primer corte**, vía alertas por email + Gmail API. Las ofertas de LinkedIn reciben puntaje preliminar (el email no trae la descripción). |
+| 2026-11-25 | 3 | Abel pide **LinkedIn desde el primer corte**, vía alertas por email. Las ofertas de LinkedIn reciben puntaje preliminar (el email no trae la descripción). |
 | 2026-11-25 | 3 | Abel elige la **capa gratuita de Gemini**. Por privacidad, al modelo se le envía el perfil sin datos de contacto. |
 | 2026-11-25 | — | Abel pide trabajar con **SDD**, como en sus otros agentes. Se reestructura la spec en 5 fases (mismo formato que Story-Map Agente). Las decisiones de diseño tomadas quedan como **borrador adelantado** de la Fase 3, a aprobar después de la Fase 2. |
 | 2026-11-25 | 3 | Restricción detectada en User-Persona Agente: `gemini-3.6-flash` admite ~20 pedidos/día en la capa gratuita. Se propone **evaluar ofertas en lotes** (hasta 10 por pedido) y OpenRouter `:free` como respaldo. |
+| 2026-11-25 | 3 | Setup de Gmail: publicar la app OAuth (Gmail API) exigía página principal, política de privacidad y un **dominio verificado propio**. Se recomienda y Abel elige la **contraseña de aplicación** (IMAP/SMTP): setup de 3 minutos, no vence. Contra: da acceso completo al buzón; se mitiga con IMAP en modo solo lectura, envío solo a Abel, contraseña solo en GitHub Secrets y revocable. Abel ya generó la contraseña "Agente Ofertas". El proyecto de Google Cloud deja de usarse. |
 
 ### Próximo paso
 
-Fase 2: Abel revisa las historias, los criterios de aceptación y los cortes, y aprueba la fase.
+- Abel carga `GMAIL_USER` y `GMAIL_APP_PASSWORD` en GitHub Secrets (ver [guía](docs/guia-setup.md#4-secrets-en-github)).
+- Fase 2: Abel revisa las historias, los criterios de aceptación y los cortes, y aprueba la fase.
 
 ### Cómo retomar en otro chat
 
