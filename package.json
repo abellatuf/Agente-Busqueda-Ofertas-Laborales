@@ -10,7 +10,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check:conexiones": "node --env-file-if-exists=.env src/check-conexiones.ts"
+    "check:conexiones": "node --env-file-if-exists=.env src/check-conexiones.ts",
+    "collect": "node src/collect.ts"
   },
   "repository": {
     "type": "git",

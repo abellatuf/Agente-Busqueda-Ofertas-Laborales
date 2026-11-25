@@ -1,0 +1,83 @@
+{
+  "comments": "Respuesta grabada de /jobs/api/search (recortada) el 2026-11-25",
+  "offset": 0,
+  "limit": 20,
+  "totalCount": 2,
+  "jobs": [
+    {
+      "title": "Product Manager",
+      "excerpt": "Avam is an applied and materials sciences company developing products across biology, chemistry, and materials science for testing, research, manufacturing, and cleaner energy applications.",
+      "companyName": "Avam",
+      "companySlug": "avam",
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Mid-level"
+      ],
+      "currency": null,
+      "locationRestrictions": [
+        "Argentina"
+      ],
+      "timezoneRestrictions": [
+        -3
+      ],
+      "parentCategories": [
+        "Product"
+      ],
+      "description": "<p><a href=\"https://himalayas.app/companies/avam\">Avam</a> is an applied and materials sciences company developing products across biology, chemistry, and materials science for testing, research, manufacturing, and cleaner energy applications. Working at the intersection of science and product devel</p>",
+      "pubDate": 1795106425,
+      "expiryDate": 1800148692,
+      "applicationLink": "https://himalayas.app/companies/avam/jobs/product-manager?utm_source=api",
+      "guid": "https://himalayas.app/companies/avam/jobs/product-manager"
+    },
+    {
+      "title": "E-commerce Product Manager",
+      "excerpt": "Join Hire Hangar and work with fast-growing global companies while building a long-term career.",
+      "companyName": "Hire Hangar",
+      "companySlug": "hire-hangar",
+      "employmentType": "Contractor",
+      "minSalary": 2800,
+      "maxSalary": 3500,
+      "salaryPeriod": "monthly",
+      "seniority": [
+        "Manager"
+      ],
+      "currency": "USD",
+      "locationRestrictions": [
+        "Argentina",
+        "Chile",
+        "Colombia",
+        "Ecuador",
+        "Egypt",
+        "Honduras",
+        "Jamaica",
+        "Mexico",
+        "Nicaragua",
+        "Panama",
+        "Paraguay",
+        "Peru",
+        "South Africa",
+        "Uruguay"
+      ],
+      "timezoneRestrictions": [
+        -8,
+        -7,
+        -6,
+        -5,
+        -4,
+        -3,
+        2
+      ],
+      "parentCategories": [
+        "Product"
+      ],
+      "description": "<p>Join <a href=\"https://himalayas.app/companies/hire-hangar\">Hire Hangar</a> and work with fast-growing global companies while building a long-term career.</p><h3>Job Title: E-commerce Product Manager</h3><h3>Location: Remote</h3><h3>Time Zone: US Time Zones (EST–PST)</h3><h3>Key Responsibilities</</p>",
+      "pubDate": 1795144642,
+      "expiryDate": 1800328642,
+      "applicationLink": "https://himalayas.app/companies/hire-hangar/jobs/e-commerce-product-manager-1276459446?utm_source=api",
+      "guid": "https://himalayas.app/companies/hire-hangar/jobs/e-commerce-product-manager-1276459446"
+    }
+  ]
+}

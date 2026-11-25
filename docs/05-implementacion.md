@@ -9,6 +9,7 @@ npm ci
 npm run typecheck   # tipos
 npm test            # tests (no usan red ni cuota)
 npm run check:conexiones   # prueba Gmail y Gemini (necesita .env o Secrets)
+npm run collect            # trae ofertas de las fuentes, las guarda en data/jobs.json y las lista
 ```
 
 Node 24 ejecuta TypeScript directamente (sin paso de build).
@@ -18,7 +19,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | Hito | Estado | Notas |
 |---|---|---|
 | H0 · Esqueleto y conexiones | ✅ Cerrado el 2026-11-25 | Verificación real OK en Actions |
-| H1 · Himalayas | ⏳ | |
+| H1 · Himalayas | ✅ Construido el 2026-11-25 | 165 ofertas en la corrida real |
 | H2 · LinkedIn | ⏳ | Necesita emails de alertas en el buzón |
 | H3 · Dedupe y filtros duros | ⏳ | |
 | H4 · Set de evaluación | ⏳ | Candidatos ya guardados en `evals/candidatos/` |
@@ -53,3 +54,22 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 3. ~~Revisar el log con ✅ en las tres conexiones~~ ✅. GitHub avisó que `checkout@v4` y `setup-node@v4` usan Node 20 (deprecado): se pasan a `@v5`.
 4. ~~Anotar el límite de Gemini~~ ✅ 20 RPD, 5 RPM, 250K TPM.
 5. ~~Afinar `config/perfil.md`~~ ✅ con la entrevista de preferencias (Abel puede revisarlo cuando quiera).
+
+## H1 · Himalayas
+
+**Construido:**
+
+| Archivo | Qué hace | HU / RNF |
+|---|---|---|
+| `src/job.ts` | Esquema `Job`; id = hash(empresa + título normalizados); HTML de la descripción → texto plano | Fase 3 |
+| `src/collectors/himalayas.ts` | API pública de búsqueda (`country=AR`, solo ofertas elegibles desde Argentina), una búsqueda por cada término de `criterios.busquedas`, de a 20 por página, tope de 10 páginas, 1 s de pausa entre pedidos. Si un pedido falla, informa el error y sigue con lo ya traído | HU-03, RNF-05 |
+| `src/state/store.ts` | `data/jobs.json`: cada oferta con `firstSeenAt` / `lastSeenAt`; escritura atómica (archivo temporal + renombrar); si el archivo está corrupto, falla en lugar de pisarlo | HU-11 CA3, RNF-06 |
+| `src/collect.ts` | `npm run collect`: corre las fuentes, suma al estado y lista las ofertas (🆕 = nueva) | HU-03 |
+
+**Tests (27, sin red):** conversión de la respuesta grabada (`test/fixtures/himalayas-busqueda.json`), paginación y tope, sin duplicados entre búsquedas, API caída o error de red sin cortar la corrida, pausa entre pedidos, id estable ante acentos y mayúsculas, estado nuevo/visto, guardado y carga, archivo corrupto.
+
+**Corrida real (2026-11-25):** 166 resultados, **165 ofertas distintas** (una estaba publicada dos veces), en 10 pedidos.
+- Por título: 92 de PM, 9 de PO y 64 "otros" (Product Marketing, Product Support Engineer, Director/VP de Producto, pasantías…). **El H3 tiene que filtrar por familia de rol.**
+- Seniority: 67 Senior, 38 Mid-level, 30 Manager, 8 Director, 5 Entry-level, resto combinados.
+- 32 publican salario; 16 no tienen restricción de país.
+- `data/jobs.json` no se sube todavía: se versiona desde el H7, cuando corra en Actions.

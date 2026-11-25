@@ -87,7 +87,7 @@ interface Job {
   company: string;
   description?: string;    // vacío en LinkedIn
   locationRestrictions: string[];
-  timezoneRestrictions?: string[];
+  timezoneRestrictions?: number[]; // husos en horas respecto de UTC (ej.: -3)
   seniority?: string;
   salary?: { min?: number; max?: number; currency?: string; period?: string };
   publishedAt: string;

@@ -1,0 +1,64 @@
+/**
+ * HU-11 CA3 · Estado entre corridas: las ofertas vistas, guardadas como JSON en el repo.
+ * Cada oferta guarda cuándo se vio por primera y última vez (RNF-06).
+ */
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { Job } from "../job.ts";
+
+export interface OfertaGuardada {
+  job: Job;
+  firstSeenAt: string;
+  lastSeenAt: string;
+}
+
+export interface Estado {
+  version: 1;
+  jobs: Record<string, OfertaGuardada>;
+}
+
+export const RUTA_POR_DEFECTO = new URL("../../data/jobs.json", import.meta.url);
+
+export function estadoVacio(): Estado {
+  return { version: 1, jobs: {} };
+}
+
+export async function cargarEstado(ruta: URL | string = RUTA_POR_DEFECTO): Promise<Estado> {
+  try {
+    const datos = JSON.parse(await readFile(ruta, "utf8")) as Estado;
+    if (datos.version !== 1 || typeof datos.jobs !== "object") {
+      throw new Error("formato desconocido");
+    }
+    return datos;
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return estadoVacio();
+    throw new Error(`No se pudo leer el estado (${String(ruta)}): ${(e as Error).message}`);
+  }
+}
+
+/** Escribe en un archivo temporal y lo renombra: una corrida cortada no deja el JSON a medias. */
+export async function guardarEstado(estado: Estado, ruta: URL | string = RUTA_POR_DEFECTO): Promise<void> {
+  const destino = typeof ruta === "string" ? ruta : fileURLToPath(ruta);
+  await mkdir(dirname(destino), { recursive: true });
+  const tmp = `${destino}.tmp`;
+  await writeFile(tmp, JSON.stringify(estado, null, 2) + "\n", "utf8");
+  await rename(tmp, destino);
+}
+
+/** Suma las ofertas al estado. Devuelve las que no se habían visto nunca. */
+export function registrarOfertas(estado: Estado, ofertas: Job[], ahora = new Date()): Job[] {
+  const cuando = ahora.toISOString();
+  const nuevas: Job[] = [];
+  for (const job of ofertas) {
+    const previa = estado.jobs[job.id];
+    if (previa) {
+      previa.job = job;
+      previa.lastSeenAt = cuando;
+    } else {
+      estado.jobs[job.id] = { job, firstSeenAt: cuando, lastSeenAt: cuando };
+      nuevas.push(job);
+    }
+  }
+  return nuevas;
+}
