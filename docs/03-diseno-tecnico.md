@@ -1,13 +1,13 @@
 # 03 · Diseño técnico (MVP)
 
-_Estado: propuesta para aprobar — 2026-11-25_
+_Estado: aprobado — 2026-11-25_
 
 ## Principios
 
 1. **El código determinístico filtra; el LLM interpreta.** Los criterios duros (remoto, elegibilidad, exclusiones) son reglas en código, baratas y auditables. El LLM solo evalúa lo que necesita juicio: cultura de producto, ajuste con el CV, "PO de nombre, Project Manager de hecho". Mismo principio que [AgenteKPIs](https://github.com/abellatuf/AgenteKPIs).
 2. **Humano en el loop.** El agente recomienda; nunca aplica.
 3. **Push, no pull.** Con 1–2 h/semana, el usuario no debería tener que ir a revisar nada: las ofertas le llegan por email.
-4. **Gratis y legal.** Solo APIs, RSS y emails propios. Nada de scraping de LinkedIn. Sin servicios pagos salvo el consumo del LLM.
+4. **Gratis y legal.** Solo APIs, RSS y emails propios. Nada de scraping de LinkedIn. Costo total: $0 (capa gratuita de Gemini).
 
 ## Fuentes (validadas el 2026-11-25)
 
@@ -25,9 +25,9 @@ _Estado: propuesta para aprobar — 2026-11-25_
 
 ### LinkedIn (vía alertas por email)
 
-- El usuario configura en LinkedIn alertas con los filtros nativos: **Remoto**, ubicación Argentina / LATAM, palabras clave (Product Manager, Product Owner, etc.). LinkedIn ya hace un primer filtro.
-- El agente lee esos emails con la **Gmail API** (scope de solo lectura, filtrando por remitente de alertas de LinkedIn) y extrae título, empresa, ubicación y link.
-- **Limitación:** los emails de alerta no traen la descripción completa, y abrir automáticamente la página de LinkedIn sería scraping. Por eso estas ofertas reciben un **puntaje preliminar** (basado en título, empresa y ubicación) y se marcan como "🔎 revisar descripción" en el email.
+- El usuario configura alertas en LinkedIn con los filtros nativos (ver [04-setup.md](04-setup.md)). LinkedIn ya hace un primer filtro.
+- El agente lee esos emails con la **Gmail API** (solo lectura, filtrando por remitente de alertas de LinkedIn) y extrae título, empresa, ubicación y link.
+- **Limitación:** los emails de alerta no traen la descripción completa, y abrir automáticamente la página de LinkedIn sería scraping. Por eso estas ofertas reciben un **puntaje preliminar** y se marcan como "🔎 revisar descripción".
 
 ## Arquitectura
 
@@ -82,20 +82,16 @@ interface JobScore {
 }
 ```
 
-El perfil (versión en texto del CV, sin datos de contacto, en `config/perfil.md`) y los criterios de [02-criterios-de-busqueda.md](02-criterios-de-busqueda.md) se pasan como contexto fijo en cada llamada.
+El perfil (versión en texto del CV, **sin datos de contacto**, en `config/perfil.md`) y los criterios de [02-criterios-de-busqueda.md](02-criterios-de-busqueda.md) se pasan como contexto fijo en cada llamada.
 
 ## Salida: email
 
-**Dos tipos de envío:**
-
 | Envío | Cuándo | Contenido |
 |---|---|---|
-| **Resumen semanal** | Lunes a la mañana | Top 10 de la semana con score ≥ umbral, ordenado por score |
-| **Alerta inmediata** | El día que aparece una oferta con score ≥ 90 | Solo esa oferta. Las ofertas buenas se llenan rápido y aplicar temprano aumenta las chances. |
+| **Resumen semanal** | Lunes a la mañana | Top 10 de la semana con score ≥ 70, ordenado por score |
+| **Alerta inmediata** | El día que aparece una oferta con score ≥ 90 | Solo esa oferta. Aplicar temprano aumenta las chances. |
 
-Si no hay nada que valga la pena, **no se envía nada** (sin ruido).
-
-Formato de cada oferta en el email:
+Si no hay nada que valga la pena, **no se envía nada**.
 
 ```
 [87] Senior Product Manager — Empresa X · Remote LATAM · Himalayas
@@ -105,31 +101,28 @@ Por qué aplicar: <1–2 líneas conectadas con el CV>
 → Ver oferta
 ```
 
-**Por qué email y no Notion:** el email llega solo (push) y no obliga a entrar a otra herramienta. Es gratis, y reutiliza la misma conexión a Gmail que ya hace falta para leer las alertas de LinkedIn.
-
-**Qué se pierde:** el seguimiento del embudo (Aplicada → Entrevista → Oferta). Queda en el backlog como mejora opcional (ej.: una Google Sheet o responder el email con una etiqueta).
+**Por qué email y no Notion:** llega solo (push), es gratis y reutiliza la conexión a Gmail que ya hace falta para LinkedIn. **Qué se pierde:** el seguimiento del embudo; queda en el [backlog](backlog-futuro.md).
 
 ## Stack
 
 | Pieza | Elección | Costo |
 |---|---|---|
 | Lenguaje | TypeScript (Node 24), mismo stack que AgenteKPIs | — |
-| Ejecución | GitHub Actions, cron diario | Gratis (dentro de los minutos incluidos para repos privados) |
+| Ejecución | GitHub Actions, cron diario | Gratis (minutos incluidos para repos privados) |
 | Email (leer y enviar) | Gmail API | Gratis |
-| LLM | Configurable por proveedor; por defecto Claude | Pago por uso; volumen bajo porque solo puntúa lo que pasó los filtros duros |
+| LLM | **Gemini, capa gratuita** (`gemini-3.6-flash`, el mismo que AgenteKPIs). Proveedor configurable. | Gratis |
 | Estado | Archivos JSON en el repo | Gratis |
-| Secretos | GitHub Actions secrets | `ANTHROPIC_API_KEY`, `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` |
+| Secretos | GitHub Actions secrets | `GEMINI_API_KEY`, `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` |
 
-### Setup de Gmail (una sola vez, ~15 min)
+### Consideraciones de la capa gratuita de Gemini
 
-1. Crear un proyecto en Google Cloud Console y habilitar la Gmail API.
-2. Crear credenciales OAuth (tipo "Desktop app") con scopes `gmail.readonly` y `gmail.send`.
-3. Pasar la app a estado **"In production"** (aunque no esté verificada). En estado "Testing", el refresh token vence a los 7 días y el agente dejaría de funcionar.
-4. Correr un script local que genera el refresh token y cargarlo como secret en GitHub.
+- **Límites de uso:** el código procesa en lotes con pausas y reintentos ante errores de cuota. Si un día no alcanza la cuota, las ofertas pendientes quedan para la corrida siguiente (no se pierden).
+- **Privacidad:** en la capa gratuita Google puede usar el contenido para mejorar sus productos → se envía el perfil sin datos de contacto.
+
+Setup paso a paso: [04-setup.md](04-setup.md).
 
 ## Evaluación
 
-Antes de confiar en el scoring:
 - **Set de prueba** con ~20 ofertas reales etiquetadas a mano (aplicaría / no aplicaría / es project), incluyendo la oferta rechazada como caso testigo.
 - Métrica: coincidencia del agente con el etiquetado manual, y **cero falsos negativos** en las que sí aplicarías.
 
@@ -137,8 +130,8 @@ Antes de confiar en el scoring:
 
 | Iteración | Alcance | Valor |
 |---|---|---|
-| **0** | Collectors de Himalayas y **LinkedIn (Gmail)** + filtros duros → lista en consola | Validar volumen real sin LLM |
-| **1** | Scoring LLM + set de evaluación | Validar calidad del juicio |
+| **0** | Collectors de Himalayas y LinkedIn (Gmail) + filtros duros → lista en consola | Validar volumen real sin LLM |
+| **1** | Scoring con Gemini + set de evaluación | Validar calidad del juicio |
 | **2** | Email (resumen semanal + alerta inmediata) + cron en GitHub Actions | Primer uso real |
 | **3** | Resto de fuentes (Get on Board, Remotive, WWR, Remote OK, Working Nomads) | Más cobertura |
 
@@ -146,5 +139,5 @@ Antes de confiar en el scoring:
 
 - [x] Salida por email (push), no Notion.
 - [x] LinkedIn incluido desde la iteración 0.
-- [ ] Confirmar proveedor de LLM por defecto (propuesta: Claude).
-- [ ] Umbral de score para el resumen (propuesta inicial: 70; alerta inmediata: 90).
+- [x] LLM: Gemini, capa gratuita.
+- [x] Umbrales iniciales: 70 (resumen) y 90 (alerta inmediata). Se calibran con el set de evaluación.
