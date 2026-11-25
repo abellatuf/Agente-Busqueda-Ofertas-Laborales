@@ -44,7 +44,7 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 |---------|---------|
 | Repositorio | [abellatuf/Agente-Busqueda-Ofertas-Laborales](https://github.com/abellatuf/Agente-Busqueda-Ofertas-Laborales) (privado) |
 | Perfil | CV de Abel (EN). El agente usa una versión en texto **sin datos de contacto** (`config/perfil.md`). |
-| Caso testigo | Oferta de "PO" aceptada en el proceso y rechazada por Abel: en la práctica era un rol de Project Manager sin cultura de producto. El agente tiene que detectarla. |
+| Caso testigo | Oferta de "PO" aceptada en el proceso y rechazada por Abel: en la práctica era un rol de Project Manager sin cultura de producto. **No se guardó el texto**: se reconstruye con Abel en el H4. |
 | Modelos | Gemini (`gemini-3.6-flash`, capa gratuita) como principal; OpenRouter (modelos `:free`) como respaldo, igual que en los otros agentes. |
 | Ejecución | GitHub Actions (cron diario, 8:00 hora Argentina). |
 | Email | Gmail con **contraseña de aplicación** "Agente Ofertas": IMAP para leer las alertas de LinkedIn (solo lectura) y SMTP para enviarle los resúmenes a Abel. |
@@ -70,12 +70,14 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-25 | 2 | **Se aprueba la Fase 2**, con las propuestas de las preguntas abiertas: zona horaria **UTC-6 a UTC+1** (pasa a criterio duro, HU-06 CA4), HU-13 en el **corte 2** y umbrales **70 / 90** iniciales. |
 | 2026-11-25 | 3 | La Fase 3 pasa a **revisión**. Se agregan el rol del agente (pipeline batch, el LLM solo evalúa), los módulos del código, el manejo de respuestas inválidas del modelo, Vitest + CI y la tabla de trazabilidad HU → componente. |
 | 2026-11-25 | 3 | **Se aprueba la Fase 3**, con la corrida diaria a las **8:00 hora Argentina**. |
-| 2026-11-25 | 4 | Borrador de la Fase 4: 9 hitos (H0 a H8). **Walking skeleton sin modelo** (H1–H3) antes de gastar cuota; set de evaluación (H4) antes del scoring (H5); pruebas y CI desde H0. Lo urgente para Abel: configurar las alertas de LinkedIn (H2 necesita emails reales) y buscar el texto de la oferta rechazada (caso testigo). Los talles los pone Abel. |
+| 2026-11-25 | 4 | Borrador de la Fase 4: 9 hitos (H0 a H8). **Walking skeleton sin modelo** (H1–H3) antes de gastar cuota; set de evaluación (H4) antes del scoring (H5); pruebas y CI desde H0. |
+| 2026-11-25 | 4 | Abel decide **no usar talles** en los hitos. Carga `GMAIL_USER` y `GMAIL_APP_PASSWORD` en GitHub Secrets. Pide un paso a paso detallado de las alertas de LinkedIn (agregado a la guía, con la verificación del email principal de LinkedIn). |
+| 2026-11-25 | 2, 4 | **No se guardó el texto de la oferta rechazada.** Se ajustan HU-08 CA2 y HU-12 CA1: el caso testigo se **reconstruye** con Abel en el H4 y se suman al menos 3 ofertas reales etiquetadas `project`. Límite conocido: el caso real se detectó en la segunda entrevista, no en el texto; las preguntas de entrevista para detectar cultura de producto quedan en el backlog (Problema B). |
 
 ### Próximo paso
 
-- Abel carga `GMAIL_USER` y `GMAIL_APP_PASSWORD` en GitHub Secrets (ver [guía](docs/guia-setup.md#4-secrets-en-github)) y configura las alertas de LinkedIn.
-- Fase 4: Abel pone los talles de H0 a H8, responde si tiene el texto de la oferta rechazada y aprueba la fase.
+- Abel configura las alertas de LinkedIn ([guía, sección 1](docs/guia-setup.md#1-alertas-de-linkedin)) y carga `GEMINI_API_KEY` en GitHub Secrets.
+- Fase 4: Abel aprueba el plan de hitos. Después arranca la Fase 5 con el H0.
 
 ### Cómo retomar en otro chat
 

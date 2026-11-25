@@ -1,6 +1,6 @@
 # Fase 2 · Visión y requisitos
 
-_Estado: ✅ Aprobada (2026-11-25)_
+_Estado: ✅ Aprobada (2026-11-25) · Ajuste posterior: HU-08 CA2 y HU-12 CA1 (caso testigo reconstruido, ver bitácora)._
 
 ## Visión
 
@@ -69,8 +69,9 @@ _Estado: ✅ Aprobada (2026-11-25)_
 ### HU-08 · Detector "PO de nombre, Project Manager de hecho"
 **Como** Abel, **quiero** que el agente me avise cuando un rol de "producto" es en realidad de gestión de proyectos, **para** no repetir la experiencia de la oferta rechazada.
 - CA1: Cada oferta se clasifica como `product`, `project` o `mixed`.
-- CA2: El caso testigo (oferta rechazada) se clasifica como `project`.
+- CA2: En el set de evaluación, el **caso testigo reconstruido** y las ofertas reales que Abel etiquetó como `project` (mínimo 3) se clasifican como `project`.
 - CA3: Las ofertas `project` bajan de puntaje y se muestran con ⚠️ "posible rol de proyecto".
+- _Límite conocido:_ el detector solo ve el texto de la oferta. Un rol de proyecto que no se nota en el texto (como el caso real, detectado en la segunda entrevista) puede pasar.
 
 ### HU-09 · Resumen semanal
 **Como** Abel, **quiero** recibir los lunes un email con las mejores ofertas de la semana, **para** planificar mis horas de aplicación.
@@ -92,7 +93,7 @@ _Estado: ✅ Aprobada (2026-11-25)_
 
 ### HU-12 · Set de evaluación
 **Como** Abel, **quiero** comprobar que el puntaje coincide con mi criterio antes de confiar en él, **para** no perder ofertas buenas.
-- CA1: Existe un set de ~20 ofertas reales etiquetadas por Abel (aplicaría / no aplicaría / es project), con el caso testigo incluido.
+- CA1: Existe un set de ~20 ofertas reales etiquetadas por Abel (aplicaría / no aplicaría / es project), con al menos 3 `project` y el caso testigo reconstruido (marcado como reconstruido).
 - CA2: El agente no tiene **falsos negativos** en las que Abel sí aplicaría (todas quedan ≥ 70).
 - CA3: La evaluación se puede volver a correr con un comando cuando cambian las reglas o el modelo.
 
