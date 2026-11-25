@@ -1,21 +1,78 @@
 # Agente de Búsqueda de Ofertas Laborales
 
-Agente que busca, filtra y puntúa ofertas de trabajo de Producto (PM / PO) **remotas**, contra el perfil real del candidato, y entrega un resumen corto por email con las mejores oportunidades.
+Agente de IA que busca, filtra y puntúa ofertas de trabajo de **Producto (PM / PO) remotas** contra el perfil real de Abel, y le envía por email solo las que valen la pena.
 
-> El objetivo no es ver *más* ofertas, sino que las pocas horas semanales disponibles se usen en **aplicar bien** y no en filtrar.
+Este repositorio documenta el diseño y la construcción del agente con **Spec Driven Development (SDD)**. Cada fase produce una especificación que funciona como contrato para la siguiente. No se pasa a una fase sin aprobar la anterior.
 
-## Estado
+## Estado del proceso
 
-| Fase | Documento | Estado |
-|---|---|---|
-| 1. Problema | [docs/01-problema.md](docs/01-problema.md) | ✅ Definido |
-| 2. Criterios de búsqueda y scoring | [docs/02-criterios-de-busqueda.md](docs/02-criterios-de-busqueda.md) | 🟡 Borrador |
-| 3. Diseño técnico (fuentes, arquitectura, salida) | [docs/03-diseno-tecnico.md](docs/03-diseno-tecnico.md) | ✅ Aprobado |
-| 4. Setup (LinkedIn, Gmail, Gemini) | [docs/04-setup.md](docs/04-setup.md) | 📋 Para hacer |
-| 5. Implementación | — | ⏳ Pendiente |
+| # | Fase | Estado |
+|---|------|--------|
+| 1 | [Definición del problema](docs/01-definicion-del-problema.md) | ✅ Aprobada |
+| 2 | [Visión y requisitos](docs/02-vision-y-requisitos.md) (historias, criterios de aceptación, RNF, métricas, reglas de filtrado y scoring) | 🟡 Borrador |
+| 3 | [Diseño del agente](docs/03-diseno-del-agente.md) (fuentes, arquitectura, modelos, presupuesto de pedidos, salida, evals) | 🟡 Borrador adelantado |
+| 4 | Plan de tareas por hitos | ⏳ Pendiente |
+| 5 | Implementación y validación | ⏳ Pendiente |
 
-Ideas y problemas fuera de alcance: [docs/backlog-futuro.md](docs/backlog-futuro.md)
+Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md)
 
-## Enfoque
+## Premisas fijas
 
-El proyecto sigue **Spec Driven Development**: primero se valida el problema con datos, después se especifica, y recién después se codea.
+- **Costo $0.** Capa gratuita de Gemini, GitHub Actions, Gmail API y fuentes públicas. Cada decisión se evalúa también por cuántos pedidos al modelo consume.
+- **Humano en el circuito:** el agente recomienda; Abel decide y aplica. El agente nunca aplica a una oferta.
+- **Push, no pull:** con 1–2 h/semana, las ofertas llegan por email; no hay que ir a revisar ninguna herramienta.
+- **Legal:** solo APIs, RSS y emails propios. Nada de scraping de LinkedIn.
+- **Privacidad:** al modelo se le envía un perfil sin datos de contacto. Las credenciales nunca se suben al repo ni se pegan en el chat.
+- **El código filtra, el LLM interpreta** (aprendizaje de [AgenteKPIs](https://github.com/abellatuf/AgenteKPIs)).
+
+> 🔁 **¿Retomás el trabajo en otro chat?** Empezá por la [bitácora del proyecto](#caso-de-estudio-bitácora-del-proyecto).
+
+---
+
+## Caso de estudio: bitácora del proyecto
+
+### Cómo trabajamos
+
+- **Spec Driven Development** fase por fase. No se avanza sin la aprobación explícita de Abel.
+- Todo en español: el README tiene el índice y la bitácora, y cada fase vive en su archivo de `docs/`.
+- Abel define y decide. El asistente propone, cuestiona y redacta.
+- Se reutiliza lo aprendido en AgenteKPIs, User-Persona Agente y Story-Map Agente (reglas en código, capa de modelos con Gemini + respaldo, evaluaciones, humano en el circuito).
+
+### Recursos
+
+| Recurso | Detalle |
+|---------|---------|
+| Repositorio | [abellatuf/Agente-Busqueda-Ofertas-Laborales](https://github.com/abellatuf/Agente-Busqueda-Ofertas-Laborales) (privado) |
+| Perfil | CV de Abel (EN). El agente usa una versión en texto **sin datos de contacto** (`config/perfil.md`). |
+| Caso testigo | Oferta de "PO" aceptada en el proceso y rechazada por Abel: en la práctica era un rol de Project Manager sin cultura de producto. El agente tiene que detectarla. |
+| Modelos | Gemini (`gemini-3.6-flash`, capa gratuita) como principal; OpenRouter (modelos `:free`) como respaldo, igual que en los otros agentes. |
+| Ejecución | GitHub Actions (cron diario). |
+| Email | Gmail API: lee alertas de LinkedIn y envía los resúmenes a Abel. |
+
+### Bitácora de decisiones
+
+| Fecha | Fase | Decisión |
+|-------|------|----------|
+| 2026-11-25 | 1 | Arranca el proyecto. Hipótesis inicial: "Abel no consigue posiciones que se ajusten a sus necesidades"; solución candidata: agente que busque en LinkedIn. Antes de codear se valida en qué etapa del embudo está el problema. |
+| 2026-11-25 | 1 | Datos de 2 meses: 30+ aplicaciones → 5 entrevistas (~15%) → 1 RR.HH., 3 técnica/caso, 1 oferta rechazada. 1–2 h/semana disponibles. Solo LinkedIn. |
+| 2026-11-25 | 1 | Diagnóstico: la parte alta del embudo funciona; el cuello de botella es el **tiempo** consumido en filtrar, una **fuente única** y un **alcance geográfico autolimitado**. El drop-off en la etapa técnica es un **problema B**, fuera de alcance. |
+| 2026-11-25 | 1 | La oferta rechazada enseña que **el título no sirve como filtro**: PO/PM/PA dependen de la metodología; importa el contenido y la cultura de producto. |
+| 2026-11-25 | 1 | Inglés C1 validado → se habilita el remoto internacional para LATAM. El feedback de inglés se toma como ruido. |
+| 2026-11-25 | 1 | **Abel aprueba el problema y el MVP** ("perfecto") y pide pasar al diseño. |
+| 2026-11-25 | — | Revisión del CV: se actualiza el inglés a C1 (antes "Upper Intermediate"). La seniority **no** se pone en el título (decisión de Abel: varía por empresa); se comunica con impacto. |
+| 2026-11-25 | 3 | Fuentes validadas con pedidos reales: Himalayas (159 ofertas de producto elegibles desde Argentina), Get on Board, Remotive, We Work Remotely, Remote OK, Working Nomads. |
+| 2026-11-25 | 3 | Abel descarta Notion como salida: obligaría a ir a revisar. Se elige **email** (push): resumen semanal + alerta inmediata. |
+| 2026-11-25 | 3 | Abel pide **LinkedIn desde el primer corte**, vía alertas por email + Gmail API. Las ofertas de LinkedIn reciben puntaje preliminar (el email no trae la descripción). |
+| 2026-11-25 | 3 | Abel elige la **capa gratuita de Gemini**. Por privacidad, al modelo se le envía el perfil sin datos de contacto. |
+| 2026-11-25 | — | Abel pide trabajar con **SDD**, como en sus otros agentes. Se reestructura la spec en 5 fases (mismo formato que Story-Map Agente). Las decisiones de diseño tomadas quedan como **borrador adelantado** de la Fase 3, a aprobar después de la Fase 2. |
+| 2026-11-25 | 3 | Restricción detectada en User-Persona Agente: `gemini-3.6-flash` admite ~20 pedidos/día en la capa gratuita. Se propone **evaluar ofertas en lotes** (hasta 10 por pedido) y OpenRouter `:free` como respaldo. |
+
+### Próximo paso
+
+Fase 2: Abel revisa las historias, los criterios de aceptación y los cortes, y aprueba la fase.
+
+### Cómo retomar en otro chat
+
+Si el contexto de un chat se agota, abrí uno nuevo y pegá este mensaje:
+
+> Estoy construyendo un agente con Spec Driven Development. Toda la spec y las decisiones están en https://github.com/abellatuf/Agente-Busqueda-Ofertas-Laborales. Leé el README (índice y bitácora) y los archivos de `docs/`, y seguí desde el **Próximo paso** de la bitácora. Trabajamos fase por fase, en español, y no se avanza sin mi aprobación.

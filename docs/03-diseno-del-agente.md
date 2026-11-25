@@ -1,0 +1,128 @@
+# Fase 3 · Diseño del agente
+
+_Estado: 🟡 Borrador adelantado — se revisa y aprueba después de la Fase 2._
+
+## Principios
+
+1. **El código determinístico filtra; el LLM interpreta.** Los criterios duros son reglas en código. El LLM solo evalúa lo que necesita juicio: cultura de producto, ajuste con el perfil y detector de rol de proyecto.
+2. **Humano en el circuito.** El agente recomienda; nunca aplica.
+3. **Push, no pull.** Las ofertas llegan por email.
+4. **Costo $0.** Cada decisión se mide también en pedidos al modelo.
+
+## Fuentes (validadas el 2026-11-25)
+
+| Fuente | Corte | Acceso | Resultado de la prueba | Notas / términos |
+|---|---|---|---|---|
+| **LinkedIn** | 1 | Alertas de empleo en Gmail → Gmail API | — | Sin descripción → puntaje preliminar. |
+| **Himalayas** | 1 | API JSON (`/jobs/api/search?q=...&country=AR`) | ✅ **159 ofertas de producto elegibles desde Argentina** | Trae `locationRestrictions` y `seniority` estructurados. |
+| Get on Board | 2 | API JSON (`/api/v0/search/jobs`) | ✅ Responde | Foco LATAM. Categoría `innovation-agile`. |
+| Remotive | 2 | API JSON (`?category=product`) | ✅ 15 ofertas (6 "Worldwide") | Uso personal OK; no redistribuir; linkear al original. |
+| We Work Remotely | 2 | RSS categoría Product | ✅ Responde | Mayormente EE.UU. |
+| Remote OK | 2 | API JSON | ✅ Responde | Exige mencionar y linkear a Remote OK. |
+| Working Nomads | 2 | API JSON | ✅ Responde | Mezcla de categorías. |
+
+## Arquitectura
+
+```
+            GitHub Actions (cron diario)
+                       │
+   ┌───────────────────┴────────────────────┐
+   │ 1. Collectors (LinkedIn/Gmail,          │
+   │    Himalayas, …) → esquema `Job`       │
+   │ 2. Dedupe + ya vistas (data/seen.json)  │
+   │ 3. Filtros duros (código)               │
+   │ 4. Scoring LLM en lotes                 │
+   │    (cola: pendientes si no hay cuota)   │
+   │ 5. Guarda resultados (data/jobs.json)   │
+   │ 6. Email: alerta (≥90) / resumen lunes  │
+   └───────────────────────────────────────┘
+                       │
+               Gmail API (envía a Abel)
+```
+
+El estado se guarda en archivos JSON del propio repo (privado); la Action hace commit al final de cada corrida.
+
+### Esquema `Job`
+
+```ts
+interface Job {
+  id: string;              // hash(empresa + título normalizados)
+  source: string;          // linkedin | himalayas | ...
+  url: string;
+  title: string;
+  company: string;
+  description?: string;    // vacío en LinkedIn
+  locationRestrictions: string[];
+  seniority?: string;
+  salary?: { min?: number; max?: number; currency?: string; period?: string };
+  publishedAt: string;
+}
+```
+
+### Salida del scoring
+
+```ts
+interface JobScore {
+  jobId: string;
+  score: number;                  // 0–100
+  preliminary: boolean;
+  roleType: "product" | "project" | "mixed";
+  productCultureSignals: string[];
+  redFlags: string[];
+  seniorityFit: "under" | "fit" | "over";
+  whyApply: string;
+}
+```
+
+## Modelos y presupuesto de pedidos
+
+| Pieza | Elección |
+|---|---|
+| Principal | Gemini `gemini-3.6-flash`, capa gratuita, salida estructurada (JSON schema) |
+| Respaldo | OpenRouter, modelos `:free` (misma capa de modelos que los otros agentes) |
+
+**Restricción:** ~20 pedidos/día en la capa gratuita (dato de User-Persona Agente; se verifica en AI Studio en el H0).
+
+**Estrategia:**
+- **Lotes:** hasta 10 ofertas por pedido → un pedido devuelve un array de `JobScore`.
+- **Presupuesto diario:** ≤ 15 pedidos para scoring (≈ 150 ofertas) + 5 de reserva para reintentos.
+- **Cola:** lo que no entra hoy se evalúa mañana. La primera corrida (backlog de ~160 ofertas de Himalayas) puede tardar 1–2 días; después el volumen diario de ofertas nuevas es mucho menor.
+- **Contexto fijo** en cada pedido: perfil sin contacto + reglas de la Fase 2.
+
+## Salida: email
+
+| Envío | Cuándo | Contenido |
+|---|---|---|
+| Resumen semanal | Lunes a la mañana | Top 10 con score ≥ 70 |
+| Alerta inmediata | Día en que aparece una oferta ≥ 90 (no preliminar) | Solo esa oferta |
+| Error | Si la corrida falla por completo | Motivo y link a la corrida |
+
+```
+[87] Senior Product Manager — Empresa X · Remote LATAM · Himalayas
+✅ Fintech/pagos · ✅ Discovery y OKRs · ✅ AI
+⚠️ Salario no publicado
+Por qué aplicar: <1–2 líneas conectadas con el perfil>
+→ Ver oferta
+```
+
+## Stack
+
+| Pieza | Elección | Costo |
+|---|---|---|
+| Lenguaje | TypeScript (Node 24), como AgenteKPIs | — |
+| Ejecución | GitHub Actions, cron diario | Gratis |
+| Email | Gmail API (`gmail.readonly`, `gmail.send`) | Gratis |
+| LLM | Gemini capa gratuita + OpenRouter `:free` | Gratis |
+| Estado | JSON en el repo | Gratis |
+| Secretos | GitHub Actions secrets | `GEMINI_API_KEY`, `OPENROUTER_API_KEY` (opcional), `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` |
+
+## Evaluaciones
+
+- Set de ~20 ofertas reales etiquetadas por Abel, con el caso testigo (HU-12).
+- Se corre con un comando (`npm run eval`) y en CI cuando cambian reglas o prompts.
+- Criterio de aprobación: cero falsos negativos; caso testigo = `project`.
+
+## Preguntas abiertas
+
+- [ ] Confirmar el límite real de la capa gratuita en AI Studio (H0).
+- [ ] Tamaño de lote óptimo (10 es la propuesta; se ajusta según la calidad en la evaluación).
