@@ -8,6 +8,16 @@ Ideas surgidas durante el discovery que quedan **fuera del alcance** del agente 
 - Feedback recurrente (genérico): "más senior", "más técnico".
 - Idea: **agente de entrenamiento de entrevistas** (simulación de casos de producto, storytelling de decisiones e impacto, feedback estructurado). Proyecto aparte.
 
+### Preguntas para detectar cultura de producto en la entrevista
+
+El caso de la oferta rechazada mostró que un rol de proyecto puede no notarse en el texto de la oferta, y sí en la entrevista. Abel lo detectó dando vuelta la entrevista. Preguntas para tener siempre a mano (insumo para el agente de entrenamiento):
+
+- ¿Cómo deciden qué construir? ¿Quién identifica los problemas?
+- ¿Cómo es su proceso de discovery? ¿Hablan con usuarios? ¿Cada cuánto?
+- ¿Cómo miden si algo funcionó después de lanzarlo?
+- ¿El roadmap es de fechas y features, o de problemas y outcomes?
+- ¿Qué decisión tomó el último PO/PM que haya cambiado la dirección del producto?
+
 ## Seguimiento del embudo
 
 - Con la salida por email se pierde el tracking Aplicada → Entrevista → Oferta.
