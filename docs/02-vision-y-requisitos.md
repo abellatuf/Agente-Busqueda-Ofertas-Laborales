@@ -1,6 +1,6 @@
 # Fase 2 · Visión y requisitos
 
-_Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1 (caso testigo reconstruido); HU-06 CA1, CA2 y CA4 (híbridos flexibles y horario laboral 8–19 AR). Ver bitácora._
+_Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1 (caso testigo reconstruido); HU-06 CA1, CA2, CA4 y CA6 (híbridos flexibles, horario laboral 8–19 AR y modalidad contradictoria). Ver bitácora._
 
 ## Visión
 
@@ -33,7 +33,7 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1
 - CA1: Lee solo los emails del remitente de alertas de LinkedIn, posteriores a la última corrida.
 - CA2: Extrae título, empresa, ubicación y link de cada oferta del email.
 - CA3: Abre el buzón en **modo solo lectura**: no modifica, borra, mueve ni marca como leído ningún email.
-- CA4: Las ofertas de LinkedIn quedan marcadas como `preliminar` porque el email no trae la descripción.
+- CA4: Las ofertas de LinkedIn quedan marcadas como `preliminar` porque el email no trae la descripción (la modalidad "remoto" de la etiqueta no está confirmada, ver HU-06 CA6).
 
 ### HU-03 · Ofertas de Himalayas
 **Como** Abel, **quiero** que el agente traiga las ofertas de producto de Himalayas elegibles desde Argentina, **para** ampliar el universo más allá de LinkedIn.
@@ -58,6 +58,7 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1
 - CA3: Se descartan los roles de Project Manager, PMO, Delivery Manager y Scrum Master como rol principal.
 - CA4: Si la oferta exige un horario o un solapamiento con una zona horaria, ese horario tiene que tener **al menos 4 horas dentro de 8:00–19:00 hora Argentina**. Si la exigencia es ambigua (ej.: "substantial overlap" sin zona), la oferta pasa con una advertencia.
 - CA5: Las reglas son código determinístico (sin LLM) y cada descarte guarda su motivo, para poder auditarlo.
+- CA6: **La descripción manda sobre la etiqueta.** Si la etiqueta de modalidad de la fuente (ej.: "Remoto" en LinkedIn) contradice la descripción (ej.: "modelo híbrido"), se aplica la regla de CA1 según la descripción y la oferta muestra ⚠️ "modalidad contradictoria: la publicación dice remoto, la descripción dice híbrido".
 
 ### HU-07 · Puntaje de ajuste
 **Como** Abel, **quiero** que cada oferta tenga un puntaje y una explicación breve, **para** decidir rápido a cuál aplicar.
@@ -107,7 +108,7 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1
 
 | Criterio | Regla |
 |---|---|
-| Modalidad | Remoto: pasa. Híbrido flexible o sin detalle: **pasa con advertencia**. Híbrido con días fijos de oficina o presencial: se descarta. |
+| Modalidad | Remoto: pasa. Híbrido flexible o sin detalle: **pasa con advertencia**. Híbrido con días fijos de oficina o presencial: se descarta. **Se decide por la descripción**, no por la etiqueta de la fuente; si se contradicen, advertencia de modalidad contradictoria. |
 | Elegibilidad | No exige residir ni tener permiso de trabajo fuera de Argentina. El país de la empresa no importa. |
 | Horario | Si exige horario o solapamiento: ≥ 4 h dentro de 8:00–19:00 hora Argentina (UTC-3). Ambiguo → pasa con advertencia. |
 | Familia de rol | Producto: PM, PO, Product Analyst, Technical PM, AI PM, Group PM. **El título no alcanza**: el contenido se valida en el scoring. |
@@ -141,7 +142,7 @@ _Valores sin horario de verano; el código usa la fecha real._
 | Salario publicado un poco por debajo | Neutro con advertencia (no se descarta) |
 | Salario no publicado | Neutro (es lo más común) |
 | Horario exigido que llega hasta el límite (ej.: hasta las 19–21 AR) | Neutro con advertencia |
-| Híbrido flexible o sin detalle | Neutro con advertencia (no baja el score: lo decide Abel) |
+| Híbrido flexible, sin detalle o contradictorio | Neutro con advertencia (no baja el score: lo decide Abel) |
 
 ### Señales de rol de proyecto (HU-08)
 
