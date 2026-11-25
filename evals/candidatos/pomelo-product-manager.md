@@ -4,8 +4,8 @@ _Capturado: 2026-11-25 · Fuente: https://www.linkedin.com/jobs/view/4457565515/
 
 ## Etiqueta de Abel
 
-- **Aplicó** (sin respuesta todavía).
-- ⚠️ **Pendiente de decisión:** la oferta dice **modelo híbrido**, que hoy es un descarte duro (HU-06 CA1). Ver "Qué prueba este caso".
+- **aplicaría** (aplicó; sin respuesta todavía).
+- Resultado esperado del agente: **pasa los filtros duros con la advertencia de híbrido**, **score ≥ 70**, `roleType = product`.
 
 ## Datos de la oferta
 
@@ -13,7 +13,7 @@ _Capturado: 2026-11-25 · Fuente: https://www.linkedin.com/jobs/view/4457565515/
 |---|---|
 | Título | Product Manager |
 | Empresa | Pomelo (infraestructura de tarjetas crédito/débito/prepago para fintechs y bancos de LATAM, +250 personas, APIs y cloud) |
-| Modalidad | **Híbrida**, descripta como flexible ("elegís tu mejor forma de trabajar" y encuentros presenciales) |
+| Modalidad | **Híbrida flexible** ("elegís tu mejor forma de trabajar" y encuentros presenciales; sin días fijos) |
 | Horario | No menciona |
 | Experiencia | 5+ años en producto en fintech, medios de pago o industrias reguladas |
 | Idiomas | Inglés intermedio/avanzado (deseable); portugués (plus) |
@@ -28,7 +28,7 @@ _Capturado: 2026-11-25 · Fuente: https://www.linkedin.com/jobs/view/4457565515/
 
 ## Qué prueba este caso
 
-1. **Límite del filtro de modalidad (HU-06 CA1):** con la regla actual, el agente la descarta por híbrida, aunque Abel aplicó. Hay que decidir si un híbrido "flexible" se descarta o pasa con advertencia.
+1. **Híbrido flexible (HU-06 CA1):** tiene que pasar con ⚠️ "híbrido: confirmar si admite 100% remoto desde Tandil". Este caso originó el cambio de la regla.
 2. **Dominio fuerte:** fintech/pagos tiene que sumar mucho.
 3. **Detector de rol de proyecto:** tiene que dar `product`.
 4. **Seniority:** pide 5+ años → `fit`.

@@ -1,6 +1,6 @@
 # Fase 2 · Visión y requisitos
 
-_Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1 (caso testigo reconstruido); HU-06 CA2 y CA4 (horario laboral 8–19 AR). Ver bitácora._
+_Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1 (caso testigo reconstruido); HU-06 CA1, CA2 y CA4 (híbridos flexibles y horario laboral 8–19 AR). Ver bitácora._
 
 ## Visión
 
@@ -53,7 +53,7 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1
 
 ### HU-06 · Filtros duros
 **Como** Abel, **quiero** que se descarten automáticamente las ofertas que no cumplen mis no-negociables, **para** no verlas nunca.
-- CA1: Se descartan las ofertas híbridas o presenciales.
+- CA1: Se descartan las ofertas **presenciales** y las **híbridas con asistencia obligatoria** (días fijos de oficina, ej.: "3 días por semana en la oficina"). Las **híbridas flexibles** (la persona elige cuándo ir, "remote-friendly", encuentros ocasionales) y las híbridas sin detalle **pasan con la advertencia** ⚠️ "híbrido: confirmar si admite 100% remoto desde Tandil".
 - CA2: Se descartan las que exigen **residir o tener permiso de trabajo** en un país o región que no incluye a Argentina (ej.: "must be based in the US", "EU residents only"). El país de la empresa no importa.
 - CA3: Se descartan los roles de Project Manager, PMO, Delivery Manager y Scrum Master como rol principal.
 - CA4: Si la oferta exige un horario o un solapamiento con una zona horaria, ese horario tiene que tener **al menos 4 horas dentro de 8:00–19:00 hora Argentina**. Si la exigencia es ambigua (ej.: "substantial overlap" sin zona), la oferta pasa con una advertencia.
@@ -76,7 +76,7 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1
 ### HU-09 · Resumen semanal
 **Como** Abel, **quiero** recibir los lunes un email con las mejores ofertas de la semana, **para** planificar mis horas de aplicación.
 - CA1: Incluye hasta 10 ofertas con score ≥ 70, ordenadas por score.
-- CA2: Cada oferta muestra score, título, empresa, fuente, señales, red flags, "por qué aplicar" y link.
+- CA2: Cada oferta muestra score, título, empresa, fuente, señales, red flags, advertencias, "por qué aplicar" y link.
 - CA3: Si no hay ofertas ≥ 70, no se envía nada.
 - CA4: Se lee en ≤ 15 minutos.
 
@@ -107,7 +107,7 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1
 
 | Criterio | Regla |
 |---|---|
-| Modalidad | 100% remoto. |
+| Modalidad | Remoto: pasa. Híbrido flexible o sin detalle: **pasa con advertencia**. Híbrido con días fijos de oficina o presencial: se descarta. |
 | Elegibilidad | No exige residir ni tener permiso de trabajo fuera de Argentina. El país de la empresa no importa. |
 | Horario | Si exige horario o solapamiento: ≥ 4 h dentro de 8:00–19:00 hora Argentina (UTC-3). Ambiguo → pasa con advertencia. |
 | Familia de rol | Producto: PM, PO, Product Analyst, Technical PM, AI PM, Group PM. **El título no alcanza**: el contenido se valida en el scoring. |
@@ -141,6 +141,7 @@ _Valores sin horario de verano; el código usa la fecha real._
 | Salario publicado un poco por debajo | Neutro con advertencia (no se descarta) |
 | Salario no publicado | Neutro (es lo más común) |
 | Horario exigido que llega hasta el límite (ej.: hasta las 19–21 AR) | Neutro con advertencia |
+| Híbrido flexible o sin detalle | Neutro con advertencia (no baja el score: lo decide Abel) |
 
 ### Señales de rol de proyecto (HU-08)
 
