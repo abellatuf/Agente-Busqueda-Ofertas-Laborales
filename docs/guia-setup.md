@@ -7,6 +7,8 @@ Cubre HU-01. Se usa en el H0 de la Fase 4. Nada de esto tiene costo ni pide medi
 | 1 | Alertas de empleo en LinkedIn | ~10 min | ✅ Configuradas |
 | 2 | Contraseña de aplicación de Gmail | ~3 min | ✅ Generada ("Agente Ofertas") |
 | 3 | API key de Gemini | ~3 min | ✅ Cargada (proyecto propio) |
+| 3.1 | API key de Groq (respaldo 2) | ~3 min | ⏳ Pendiente |
+| 3.2 | GitHub Models (respaldo 1) | — | Nada que hacer por ahora (se prueba en el H5) |
 | 4 | Secrets en GitHub | ~5 min | ✅ `GMAIL_USER`, `GMAIL_APP_PASSWORD` y `GEMINI_API_KEY` cargados |
 
 > 🔒 Las claves se cargan directo en GitHub Secrets. Nunca se suben al repo ni se pegan en el chat.
@@ -89,6 +91,20 @@ Límites verificados de `gemini-3.6-flash`: **20 RPD, 5 RPM, 250K TPM** (por pro
 
 ---
 
+### 3.1 Groq (respaldo 2) ⏳
+
+1. Entrar a https://console.groq.com y crear una cuenta (se puede entrar con Google o GitHub). **No cargar tarjeta.**
+2. Ir a https://console.groq.com/keys y tocar **"Create API Key"**. Ponerle de nombre `Agente Ofertas`.
+3. Copiar la clave (empieza con `gsk_`). Solo se muestra una vez. No pegarla en el chat ni en el repo.
+4. Cargarla como Secret `GROQ_API_KEY` (paso 4).
+5. Los límites gratuitos de cada modelo se ven en https://console.groq.com/settings/limits.
+
+### 3.2 GitHub Models (respaldo 1)
+
+No requiere cuenta nueva: usa tu cuenta de GitHub. En el H5 se prueba si alcanza con el token propio de Actions (`GITHUB_TOKEN` con permiso `models: read`). Si no alcanza, se crea un token personal fine-grained con permiso **Models: read** en https://github.com/settings/personal-access-tokens y se carga como Secret `GH_MODELS_TOKEN`.
+
+---
+
 ## 4. Secrets en GitHub ✅
 
 https://github.com/abellatuf/Agente-Busqueda-Ofertas-Laborales/settings/secrets/actions
@@ -98,6 +114,7 @@ https://github.com/abellatuf/Agente-Busqueda-Ofertas-Laborales/settings/secrets/
 | `GMAIL_USER` | La dirección de Gmail completa | ✅ |
 | `GMAIL_APP_PASSWORD` | La contraseña de aplicación del paso 2 | ✅ |
 | `GEMINI_API_KEY` | Paso 3 | ✅ |
-| `OPENROUTER_API_KEY` | Opcional (respaldo): https://openrouter.ai/keys | Opcional |
+| `GROQ_API_KEY` | Paso 3.1 | ⏳ |
+| `GH_MODELS_TOKEN` | Paso 3.2, solo si el `GITHUB_TOKEN` no alcanza | — |
 
 Para correr en local, los mismos valores van en un archivo `.env` (está en `.gitignore`).

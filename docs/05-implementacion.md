@@ -45,7 +45,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | `src/llm/gemini.ts` | Cliente mínimo de Gemini; clave en header, 429 explicado como cuota | RNF-02 |
 | `src/check-conexiones.ts` | Prueba IMAP, Gemini (1 pedido) y SMTP (email de prueba a sí mismo) | HU-01 |
 
-**Tests (13, sin red):** validación de variables; SMTP siempre a la propia cuenta; Gemini (header, 429, respuesta vacía); el perfil no tiene emails, teléfonos ni links.
+**Tests (14, sin red):** validación de variables; SMTP siempre a la propia cuenta; Gemini (header, 429, respuesta vacía); el perfil no tiene emails, teléfonos ni links.
 
 **Para cerrar el H0:**
 1. ~~Mergear `h0-esqueleto` a `main`~~ ✅

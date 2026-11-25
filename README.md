@@ -46,7 +46,7 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | Perfil | CV de Abel (EN). El agente usa una versión en texto **sin datos de contacto** (`config/perfil.md`). |
 | Caso testigo | Oferta de "PO" aceptada en el proceso y rechazada por Abel: en la práctica era un rol de Project Manager sin cultura de producto. **No se guardó el texto**: se reconstruye con Abel en el H4. |
 | Set de evaluación | Candidatos: [OneClick Code · Platform PO](evals/candidatos/oneclick-code-platform-po.md) y [Pomelo · PM](evals/candidatos/pomelo-product-manager.md) (ambos positivos). |
-| Modelos | Gemini (`gemini-3.6-flash`, capa gratuita) como principal; OpenRouter (modelos `:free`) como respaldo, igual que en los otros agentes. |
+| Modelos | Gemini (`gemini-3.6-flash`, capa gratuita) como principal; respaldo en cadena con **GitHub Models** y **Groq** (capas gratuitas). |
 | Ejecución | GitHub Actions (cron diario, 8:00 hora Argentina). |
 | Email | Gmail con **contraseña de aplicación** "Agente Ofertas": IMAP para leer las alertas de LinkedIn (solo lectura) y SMTP para enviarle los resúmenes a Abel. |
 | Alertas de LinkedIn | PM · Argentina · Remoto; PO · Argentina · Remoto; PO · Todo el mundo (preexistente). |
@@ -91,10 +91,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-25 | 2, 3, 5 | **Límites de Gemini verificados** en AI Studio: `gemini-3.6-flash` admite **20 RPD, 5 RPM y 250K TPM**. Se confirma el presupuesto (15 pedidos de scoring + 5 de reserva) y se agrega un ritmo de 1 pedido cada 15 s. Hallazgo: el uso del día ya iba en **24/20 RPD** y 4/5 RPM. La cuota es por proyecto de Google Cloud, así que otro agente o una prueba con la misma clave la consume. Para la corrida diaria conviene una clave en un **proyecto propio**. |
 | 2026-11-25 | 3, 5 | Abel confirma que la clave de Gemini **se comparte con los otros agentes**, así que comparten los 20 RPD. Decisión: crear una **clave en un proyecto de Google Cloud propio** para este agente y reemplazar el Secret `GEMINI_API_KEY`. La guía de setup (paso 3) tiene el paso a paso. |
 | 2026-11-25 | 3, 5 | **Corrección:** Abel aclara que la clave de este agente **ya estaba en un proyecto propio**. El 24/20 que se vio en AI Studio corresponde a otro proyecto (el compartido por los otros agentes). No hace falta cambiar el Secret. Para ver el uso de este agente, hay que elegir su proyecto en la página de uso. |
+| 2026-11-25 | 3 | **Respaldo del modelo** (decisión de Abel): cadena **Gemini → GitHub Models → Groq**, todos en capa gratuita. Se descarta OpenRouter `:free` (solo 50 pedidos/día). Se pasa al siguiente ante un 429 o dos fallas seguidas; si fallan los tres, el lote queda en cola. Cada `JobScore` guarda qué modelo lo evaluó, y en el H4/H5 el set de evaluación también se corre con los respaldos. GitHub Models usa la cuenta de GitHub (en Actions, `GITHUB_TOKEN` con `models: read`, o un token personal si no alcanza). Groq necesita `GROQ_API_KEY` (guía, paso 3.1). `src/env.ts` lee las nuevas variables. |
 
 ### Próximo paso
 
-H0: correr **Actions → Verificar conexiones** y confirmar en AI Studio, con el proyecto de este agente elegido, que el uso es bajo. Abel elige el modelo de respaldo gratuito. Abel revisa `config/perfil.md` y los criterios blandos actualizados de la Fase 2.
+H0: correr **Actions → Verificar conexiones** y confirmar en AI Studio, con el proyecto de este agente elegido, que el uso es bajo. Abel crea la clave de Groq (guía, paso 3.1). Abel revisa `config/perfil.md` y los criterios blandos actualizados de la Fase 2.
 
 ### Cómo retomar en otro chat
 

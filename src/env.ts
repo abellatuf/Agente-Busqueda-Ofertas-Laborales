@@ -7,7 +7,10 @@ export interface Env {
   gmailAppPassword: string;
   geminiApiKey: string;
   geminiModel: string;
-  openrouterApiKey?: string;
+  /** Respaldo 1 (GitHub Models). En Actions puede ser el GITHUB_TOKEN. */
+  githubModelsToken?: string;
+  /** Respaldo 2 (Groq). */
+  groqApiKey?: string;
 }
 
 export const GEMINI_MODEL_POR_DEFECTO = "gemini-3.6-flash";
@@ -43,6 +46,7 @@ export function leerEnv(fuente: Record<string, string | undefined> = process.env
     gmailAppPassword: valor("GMAIL_APP_PASSWORD")!.replace(/\s+/g, ""),
     geminiApiKey: valor("GEMINI_API_KEY")!,
     geminiModel: valor("GEMINI_MODEL") ?? GEMINI_MODEL_POR_DEFECTO,
-    openrouterApiKey: valor("OPENROUTER_API_KEY"),
+    githubModelsToken: valor("GH_MODELS_TOKEN") ?? valor("GITHUB_TOKEN"),
+    groqApiKey: valor("GROQ_API_KEY"),
   };
 }

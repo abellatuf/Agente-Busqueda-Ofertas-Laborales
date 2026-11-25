@@ -13,7 +13,15 @@ describe("leerEnv", () => {
     expect(env.gmailUser).toBe("persona@example.com");
     expect(env.gmailAppPassword).toBe("abcdefghijklmnop");
     expect(env.geminiModel).toBe(GEMINI_MODEL_POR_DEFECTO);
-    expect(env.openrouterApiKey).toBeUndefined();
+    expect(env.githubModelsToken).toBeUndefined();
+    expect(env.groqApiKey).toBeUndefined();
+  });
+
+  it("lee los respaldos; el token propio de GitHub Models gana sobre el GITHUB_TOKEN", () => {
+    const env = leerEnv({ ...completo, GITHUB_TOKEN: "de-actions", GROQ_API_KEY: "groq" });
+    expect(env.githubModelsToken).toBe("de-actions");
+    expect(env.groqApiKey).toBe("groq");
+    expect(leerEnv({ ...completo, GITHUB_TOKEN: "de-actions", GH_MODELS_TOKEN: "propio" }).githubModelsToken).toBe("propio");
   });
 
   it("permite elegir otro modelo de Gemini", () => {

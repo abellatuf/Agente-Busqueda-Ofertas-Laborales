@@ -55,7 +55,7 @@ src/
     dedupe.ts        # id = hash(empresa + título normalizados)
     hard-filters.ts  # reglas de HU-06, cada descarte con motivo
     scoring.ts       # lotes, cola, presupuesto de pedidos
-  llm/               # capa de modelos: gemini.ts, openrouter.ts
+  llm/               # capa de modelos: gemini.ts, openai-compatible.ts (GitHub Models y Groq), cadena.ts
   email/
     smtp.ts          # destinatario fijo = GMAIL_USER
     templates.ts     # resumen semanal, alerta, error
@@ -114,7 +114,11 @@ interface JobScore {
 | Pieza | Elección |
 |---|---|
 | Principal | Gemini `gemini-3.6-flash`, capa gratuita, salida estructurada (JSON schema) |
-| Respaldo | OpenRouter, modelos `:free` (misma capa de modelos que los otros agentes) |
+| Respaldo 1 | **GitHub Models** (capa gratuita: ~150 pedidos/día en modelos chicos, ~50 en grandes). Usa la cuenta de GitHub; en Actions se prueba primero el `GITHUB_TOKEN` con permiso `models: read` y, si no alcanza, un token personal con ese permiso. |
+| Respaldo 2 | **Groq** (capa gratuita: ~1.000 pedidos/día por modelo, tope de ~200K tokens/día; ej.: `gpt-oss-120b`). Necesita `GROQ_API_KEY`. |
+| Descartado | OpenRouter `:free`: solo 50 pedidos/día y modelos saturados. |
+
+**Cadena de respaldo:** Gemini → GitHub Models → Groq. Se pasa al siguiente cuando el anterior responde 429 (cuota) o falla dos veces seguidas. Si fallan los tres, el lote queda en cola. Ambos respaldos exponen una API compatible con OpenAI, así que comparten un solo cliente. Los modelos concretos de cada respaldo se eligen en el H5 con el set de evaluación. Los límites son de noviembre de 2026 y se confirman en cada proveedor al implementar.
 
 **Restricción (verificada en AI Studio el 2026-11-25):** 20 pedidos por día (RPD), 5 por minuto (RPM) y 250K tokens por minuto (TPM). La cuota es **por proyecto de Google Cloud**: si otros agentes usan una clave del mismo proyecto, la comparten.
 
@@ -124,6 +128,7 @@ interface JobScore {
 - **Cola:** lo que no entra hoy se evalúa mañana. La primera corrida (backlog de ~160 ofertas de Himalayas) puede tardar 1–2 días; después el volumen diario de ofertas nuevas es mucho menor.
 - **Contexto fijo** en cada pedido: perfil sin contacto + reglas de la Fase 2.
 - **Ritmo:** como máximo 1 pedido cada 15 s (4 por minuto), para no llegar al límite de 5 RPM.
+- **Trazabilidad del modelo:** cada `JobScore` guarda qué proveedor y modelo lo evaluó, porque cada modelo puede puntuar distinto.
 - **Respuesta inválida** (JSON que no cumple el schema): se reintenta una vez; si vuelve a fallar, el lote queda en cola y se registra.
 
 ## Salida: email
@@ -149,10 +154,10 @@ Por qué aplicar: <1–2 líneas conectadas con el perfil>
 | Lenguaje | TypeScript (Node 24), como AgenteKPIs | — |
 | Ejecución | GitHub Actions, cron diario | Gratis |
 | Email | Gmail IMAP (lectura) + SMTP (envío) con contraseña de aplicación | Gratis |
-| LLM | Gemini capa gratuita + OpenRouter `:free` | Gratis |
+| LLM | Gemini capa gratuita → GitHub Models → Groq (capas gratuitas) | Gratis |
 | Estado | JSON en el repo | Gratis |
 | Pruebas | Vitest + CI en cada push (RNF-07) | Gratis |
-| Secretos | GitHub Actions secrets | `GEMINI_API_KEY`, `OPENROUTER_API_KEY` (opcional), `GMAIL_USER`, `GMAIL_APP_PASSWORD` |
+| Secretos | GitHub Actions secrets | `GEMINI_API_KEY`, `GROQ_API_KEY`, `GH_MODELS_TOKEN` (solo si el `GITHUB_TOKEN` no alcanza), `GMAIL_USER`, `GMAIL_APP_PASSWORD` |
 
 ## Evaluaciones
 
