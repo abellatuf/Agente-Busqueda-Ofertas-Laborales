@@ -14,7 +14,7 @@ Este repositorio documenta el diseño y la construcción del agente con **Spec D
 | 4 | [Plan de tareas por hitos](docs/04-plan-de-tareas.md) | 🟡 Borrador |
 | 5 | Implementación y validación | ⏳ Pendiente |
 
-Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md)
+Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md) · [Candidatos al set de evaluación](evals/candidatos/)
 
 ## Premisas fijas
 
@@ -45,9 +45,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | Repositorio | [abellatuf/Agente-Busqueda-Ofertas-Laborales](https://github.com/abellatuf/Agente-Busqueda-Ofertas-Laborales) (privado) |
 | Perfil | CV de Abel (EN). El agente usa una versión en texto **sin datos de contacto** (`config/perfil.md`). |
 | Caso testigo | Oferta de "PO" aceptada en el proceso y rechazada por Abel: en la práctica era un rol de Project Manager sin cultura de producto. **No se guardó el texto**: se reconstruye con Abel en el H4. |
+| Set de evaluación | Primer candidato: [OneClick Code · Platform Product Owner](evals/candidatos/oneclick-code-platform-po.md) (positivo). |
 | Modelos | Gemini (`gemini-3.6-flash`, capa gratuita) como principal; OpenRouter (modelos `:free`) como respaldo, igual que en los otros agentes. |
 | Ejecución | GitHub Actions (cron diario, 8:00 hora Argentina). |
 | Email | Gmail con **contraseña de aplicación** "Agente Ofertas": IMAP para leer las alertas de LinkedIn (solo lectura) y SMTP para enviarle los resúmenes a Abel. |
+| Alertas de LinkedIn | PM · Argentina · Remoto; PO · Argentina · Remoto; PO · Todo el mundo (preexistente). |
 
 ### Bitácora de decisiones
 
@@ -73,10 +75,13 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-25 | 4 | Borrador de la Fase 4: 9 hitos (H0 a H8). **Walking skeleton sin modelo** (H1–H3) antes de gastar cuota; set de evaluación (H4) antes del scoring (H5); pruebas y CI desde H0. |
 | 2026-11-25 | 4 | Abel decide **no usar talles** en los hitos. Carga `GMAIL_USER` y `GMAIL_APP_PASSWORD` en GitHub Secrets. Pide un paso a paso detallado de las alertas de LinkedIn (agregado a la guía, con la verificación del email principal de LinkedIn). |
 | 2026-11-25 | 2, 4 | **No se guardó el texto de la oferta rechazada.** Se ajustan HU-08 CA2 y HU-12 CA1: el caso testigo se **reconstruye** con Abel en el H4 y se suman al menos 3 ofertas reales etiquetadas `project`. Límite conocido: el caso real se detectó en la segunda entrevista, no en el texto; las preguntas de entrevista para detectar cultura de producto quedan en el backlog (Problema B). |
+| 2026-11-25 | — | Alertas de LinkedIn configuradas. Los links no fijaban la ubicación (LinkedIn ponía "Estados Unidos"): se carga a mano y la guía se corrige. Abel mantiene una alerta preexistente de "Product Owner" en todo el mundo; los filtros duros descartan lo que no aplique. |
+| 2026-11-25 | 2 | **Ajuste de HU-06** (pedido de Abel): está abierto a empresas de cualquier país si puede trabajar en **horario local 8:00–19:00**. La regla de UTC-6 a UTC+1 se reemplaza por: el horario exigido debe tener **≥ 4 h dentro de 8:00–19:00 AR**; ambiguo → pasa con advertencia. La elegibilidad se define por **residencia / permiso de trabajo** exigido, no por el país de la empresa. Con esto pasan EE.UU. (las 4 zonas), UK y Europa Central; India no. |
+| 2026-11-25 | 4 | Primer candidato al set de evaluación: **OneClick Code · Platform Product Owner** (leída la vista pública a pedido de Abel; se guarda un resumen propio). Etiqueta: aplicaría. Prueba el filtro de horario (US Mountain → 6 h dentro de 8–19 AR), salario por encima del mínimo, seniority `over` sin bajar de 70 y `roleType = product`. RR.HH. lo rechazó con respuesta estándar, sin motivo. |
 
 ### Próximo paso
 
-- Abel configura las alertas de LinkedIn ([guía, sección 1](docs/guia-setup.md#1-alertas-de-linkedin)) y carga `GEMINI_API_KEY` en GitHub Secrets.
+- Abel carga `GEMINI_API_KEY` en GitHub Secrets.
 - Fase 4: Abel aprueba el plan de hitos. Después arranca la Fase 5 con el H0.
 
 ### Cómo retomar en otro chat
