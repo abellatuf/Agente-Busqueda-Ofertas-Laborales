@@ -56,6 +56,7 @@ Link: ...
 
 ## Preguntas abiertas
 
-- Umbral mínimo de puntaje para que una oferta entre en el resumen.
-- Frecuencia del resumen (diaria vs. semanal) y canal (email, Notion, otro).
+- Umbral mínimo de puntaje (propuesta: 70 para el resumen, 90 para alerta inmediata). Se calibra con el set de evaluación.
 - Zonas horarias aceptables para remoto internacional (ej.: hasta UTC-6 / UTC+1).
+
+_Resuelto:_ frecuencia y canal → email (resumen semanal + alerta inmediata). Ver [03-diseno-tecnico.md](03-diseno-tecnico.md).

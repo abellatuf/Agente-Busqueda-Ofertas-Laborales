@@ -4,59 +4,63 @@ _Estado: propuesta para aprobar — 2026-11-25_
 
 ## Principios
 
-1. **El código determinístico filtra; el LLM interpreta.** Los criterios duros (remoto, elegibilidad, exclusiones) son reglas en código, baratas y auditables. El LLM solo evalúa lo que necesita juicio: cultura de producto, ajuste con el CV, "PO de nombre, Project Manager de hecho". Es el mismo principio que en [AgenteKPIs](https://github.com/abellatuf/AgenteKPIs).
+1. **El código determinístico filtra; el LLM interpreta.** Los criterios duros (remoto, elegibilidad, exclusiones) son reglas en código, baratas y auditables. El LLM solo evalúa lo que necesita juicio: cultura de producto, ajuste con el CV, "PO de nombre, Project Manager de hecho". Mismo principio que [AgenteKPIs](https://github.com/abellatuf/AgenteKPIs).
 2. **Humano en el loop.** El agente recomienda; nunca aplica.
-3. **Fuentes legales.** Solo APIs y RSS públicos, respetando sus términos. Nada de scraping de LinkedIn.
-4. **Medible desde el día 1.** La salida sirve también para medir las métricas de éxito de [01-problema.md](01-problema.md).
+3. **Push, no pull.** Con 1–2 h/semana, el usuario no debería tener que ir a revisar nada: las ofertas le llegan por email.
+4. **Gratis y legal.** Solo APIs, RSS y emails propios. Nada de scraping de LinkedIn. Sin servicios pagos salvo el consumo del LLM.
 
 ## Fuentes (validadas el 2026-11-25)
 
-Se probaron los endpoints reales:
-
 | Fuente | Acceso | Resultado de la prueba | Notas / términos |
 |---|---|---|---|
-| **Himalayas** | API JSON (`/jobs/api/search?q=...&country=AR`) | ✅ **159 ofertas de producto elegibles desde Argentina** | Trae `locationRestrictions` y `seniority` estructurados → filtro duro casi gratis. **Fuente principal.** |
+| **LinkedIn** | Alertas de empleo que llegan a Gmail → Gmail API | — | Ver sección LinkedIn. |
+| **Himalayas** | API JSON (`/jobs/api/search?q=...&country=AR`) | ✅ **159 ofertas de producto elegibles desde Argentina** | Trae `locationRestrictions` y `seniority` estructurados → filtro duro casi gratis. |
 | **Get on Board** | API JSON (`/api/v0/search/jobs`) | ✅ Responde | Foco LATAM. Categoría relevante: `innovation-agile`. |
 | **Remotive** | API JSON (`?category=product`) | ✅ 15 ofertas de producto (6 "Worldwide", 2 incluyen LATAM) | Uso personal OK; prohibido redistribuir. Linkear a la oferta original. |
 | **We Work Remotely** | RSS categoría Product | ✅ Responde | Mayormente EE.UU.; filtrar por región. |
 | **Remote OK** | API JSON | ✅ Responde | Exige mencionar y linkear a Remote OK. |
 | **Working Nomads** | API JSON | ✅ Responde | Mezcla de categorías; filtrar por título. |
-| LinkedIn | Alertas por email (Gmail API) | ⏳ Fase 2 | Requiere OAuth de Gmail. Mientras tanto, LinkedIn se sigue mirando a mano. |
 
-> Dato que confirma el hallazgo 3 del problema: solo Himalayas ya muestra **159 ofertas de producto remotas contratables desde Argentina**. El universo no es tan chico como se veía desde LinkedIn.
+> Dato que confirma el hallazgo 3 del problema: solo Himalayas ya muestra **159 ofertas de producto remotas contratables desde Argentina**.
+
+### LinkedIn (vía alertas por email)
+
+- El usuario configura en LinkedIn alertas con los filtros nativos: **Remoto**, ubicación Argentina / LATAM, palabras clave (Product Manager, Product Owner, etc.). LinkedIn ya hace un primer filtro.
+- El agente lee esos emails con la **Gmail API** (scope de solo lectura, filtrando por remitente de alertas de LinkedIn) y extrae título, empresa, ubicación y link.
+- **Limitación:** los emails de alerta no traen la descripción completa, y abrir automáticamente la página de LinkedIn sería scraping. Por eso estas ofertas reciben un **puntaje preliminar** (basado en título, empresa y ubicación) y se marcan como "🔎 revisar descripción" en el email.
 
 ## Arquitectura
 
 ```
-          GitHub Actions (cron diario)
-                     │
-   ┌─────────────────┴──────────────────┐
-   │ 1. Collectors (uno por fuente)        │
-   │    → esquema común `Job`              │
-   │ 2. Dedupe (empresa + título normaliz.)│
-   │    + descarta ya vistas (estado)      │
-   │ 3. Filtros duros (código)             │
-   │    remoto · elegible AR/LATAM ·       │
-   │    familia de rol · exclusiones       │
-   │ 4. Scoring LLM (solo sobrevivientes)  │
-   │    salida estructurada (JSON schema)  │
-   │ 5. Publicación                        │
-   └──────────────────┬──────────────────┘
-                      │
-      Base de Notion "Ofertas" (pipeline)
-      + resumen semanal con el top 5–10
+            GitHub Actions (cron diario)
+                       │
+   ┌───────────────────┴────────────────────┐
+   │ 1. Collectors (uno por fuente,          │
+   │    incluido Gmail/LinkedIn)             │
+   │    → esquema común `Job`                │
+   │ 2. Dedupe + descarta ya vistas          │
+   │    (data/seen.json)                     │
+   │ 3. Filtros duros (código)               │
+   │ 4. Scoring LLM (solo sobrevivientes)    │
+   │ 5. Guarda resultados (data/jobs.json)   │
+   │ 6. Envía email si corresponde           │
+   └───────────────────────────────────────┘
+                       │
+               Gmail API (envía a sí mismo)
 ```
+
+El estado (`data/seen.json`, `data/jobs.json`) se guarda en el propio repo (privado): la Action hace commit al final de cada corrida. No hace falta base de datos.
 
 ### Esquema `Job` normalizado
 
 ```ts
 interface Job {
-  id: string;              // hash(fuente + url)
-  source: string;          // himalayas | getonbrd | remotive | ...
+  id: string;              // hash(empresa + título normalizados) → dedupe entre fuentes
+  source: string;          // linkedin | himalayas | getonbrd | remotive | ...
   url: string;
   title: string;
   company: string;
-  description: string;     // texto plano
+  description?: string;    // vacío en LinkedIn
   locationRestrictions: string[]; // [] = sin restricción
   seniority?: string;
   salary?: { min?: number; max?: number; currency?: string; period?: string };
@@ -69,6 +73,7 @@ interface Job {
 ```ts
 interface JobScore {
   score: number;                  // 0–100
+  preliminary: boolean;           // true si no hubo descripción (LinkedIn)
   roleType: "product" | "project" | "mixed";  // detector PO-de-nombre
   productCultureSignals: string[];
   redFlags: string[];             // "pide 10+ años", "Gantt/PMP", ...
@@ -77,37 +82,50 @@ interface JobScore {
 }
 ```
 
-El CV y los criterios de [02-criterios-de-busqueda.md](02-criterios-de-busqueda.md) se pasan como contexto fijo (cacheable) en cada llamada.
+El perfil (versión en texto del CV, sin datos de contacto, en `config/perfil.md`) y los criterios de [02-criterios-de-busqueda.md](02-criterios-de-busqueda.md) se pasan como contexto fijo en cada llamada.
 
-### Estado
+## Salida: email
 
-El estado ("ya vista") vive en la propia base de Notion: el agente consulta si el `id` existe antes de crear la fila. No hace falta otra base de datos.
+**Dos tipos de envío:**
 
-## Salida: base de Notion "Ofertas"
+| Envío | Cuándo | Contenido |
+|---|---|---|
+| **Resumen semanal** | Lunes a la mañana | Top 10 de la semana con score ≥ umbral, ordenado por score |
+| **Alerta inmediata** | El día que aparece una oferta con score ≥ 90 | Solo esa oferta. Las ofertas buenas se llenan rápido y aplicar temprano aumenta las chances. |
 
-| Columna | Uso |
-|---|---|
-| Oferta, Empresa, Link, Fuente | Datos |
-| Score, Tipo de rol, Red flags, Por qué aplicar | Resultado del agente |
-| **Estado**: Nueva → Aplicada → Entrevista RR.HH. → Técnica → Final → Oferta / Descartada | Pipeline manual |
-| Motivo de descarte | Feedback para ajustar el scoring |
+Si no hay nada que valga la pena, **no se envía nada** (sin ruido).
 
-Por qué Notion y no solo un email:
-- La columna **Estado** convierte la lista en un tracker del embudo y permite medir las métricas de éxito sin trabajo extra.
-- El **motivo de descarte** sirve para calibrar el scoring (ej.: si el agente puntúa alto ofertas que se descartan por "es project").
-- Es el stack que ya se usa en AgenteKPIs.
+Formato de cada oferta en el email:
 
-El resumen semanal (top 5–10) se genera como vista filtrada (score ≥ umbral, Estado = Nueva).
+```
+[87] Senior Product Manager — Empresa X · Remote LATAM · Himalayas
+✅ Fintech/pagos · ✅ Discovery y OKRs · ✅ AI
+⚠️ Salario no publicado
+Por qué aplicar: <1–2 líneas conectadas con el CV>
+→ Ver oferta
+```
+
+**Por qué email y no Notion:** el email llega solo (push) y no obliga a entrar a otra herramienta. Es gratis, y reutiliza la misma conexión a Gmail que ya hace falta para leer las alertas de LinkedIn.
+
+**Qué se pierde:** el seguimiento del embudo (Aplicada → Entrevista → Oferta). Queda en el backlog como mejora opcional (ej.: una Google Sheet o responder el email con una etiqueta).
 
 ## Stack
 
-| Pieza | Elección | Motivo |
+| Pieza | Elección | Costo |
 |---|---|---|
-| Lenguaje | TypeScript (Node 24) | Mismo stack que AgenteKPIs |
-| Ejecución | GitHub Actions, cron diario | Gratis, sin servidor, ya probado |
-| LLM | Configurable por proveedor; por defecto Claude | Salida estructurada confiable; se puede comparar modelos como en AgenteKPIs |
-| Salida | Notion API | Ver arriba |
-| Secretos | GitHub Actions secrets | `ANTHROPIC_API_KEY`, `NOTION_TOKEN`, `NOTION_DATABASE_ID` |
+| Lenguaje | TypeScript (Node 24), mismo stack que AgenteKPIs | — |
+| Ejecución | GitHub Actions, cron diario | Gratis (dentro de los minutos incluidos para repos privados) |
+| Email (leer y enviar) | Gmail API | Gratis |
+| LLM | Configurable por proveedor; por defecto Claude | Pago por uso; volumen bajo porque solo puntúa lo que pasó los filtros duros |
+| Estado | Archivos JSON en el repo | Gratis |
+| Secretos | GitHub Actions secrets | `ANTHROPIC_API_KEY`, `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` |
+
+### Setup de Gmail (una sola vez, ~15 min)
+
+1. Crear un proyecto en Google Cloud Console y habilitar la Gmail API.
+2. Crear credenciales OAuth (tipo "Desktop app") con scopes `gmail.readonly` y `gmail.send`.
+3. Pasar la app a estado **"In production"** (aunque no esté verificada). En estado "Testing", el refresh token vence a los 7 días y el agente dejaría de funcionar.
+4. Correr un script local que genera el refresh token y cargarlo como secret en GitHub.
 
 ## Evaluación
 
@@ -119,14 +137,14 @@ Antes de confiar en el scoring:
 
 | Iteración | Alcance | Valor |
 |---|---|---|
-| **0** | Collector de Himalayas + filtros duros → lista en consola | Validar volumen real sin LLM |
+| **0** | Collectors de Himalayas y **LinkedIn (Gmail)** + filtros duros → lista en consola | Validar volumen real sin LLM |
 | **1** | Scoring LLM + set de evaluación | Validar calidad del juicio |
-| **2** | Publicación en Notion + cron en GitHub Actions | Primer uso real |
+| **2** | Email (resumen semanal + alerta inmediata) + cron en GitHub Actions | Primer uso real |
 | **3** | Resto de fuentes (Get on Board, Remotive, WWR, Remote OK, Working Nomads) | Más cobertura |
-| **4** | Alertas de LinkedIn vía Gmail | Cobertura completa |
 
-## Decisiones pendientes
+## Decisiones
 
-- [ ] Confirmar Notion como salida (vs. email).
-- [ ] Confirmar proveedor de LLM por defecto.
-- [ ] Umbral de score para el resumen (propuesta inicial: 70).
+- [x] Salida por email (push), no Notion.
+- [x] LinkedIn incluido desde la iteración 0.
+- [ ] Confirmar proveedor de LLM por defecto (propuesta: Claude).
+- [ ] Umbral de score para el resumen (propuesta inicial: 70; alerta inmediata: 90).
