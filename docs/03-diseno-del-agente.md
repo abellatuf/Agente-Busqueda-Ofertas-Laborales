@@ -89,6 +89,8 @@ interface Job {
   locationRestrictions: string[];
   timezoneRestrictions?: number[]; // husos en horas respecto de UTC (ej.: -3)
   seniority?: string;
+  location?: string;       // ubicación tal como la publica la fuente
+  workplace?: "remoto" | "hibrido" | "presencial"; // etiqueta de la fuente; la descripción manda (HU-06 CA6)
   salary?: { min?: number; max?: number; currency?: string; period?: string };
   publishedAt: string;
 }

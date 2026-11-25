@@ -1,0 +1,26 @@
+name: Probar recolección
+
+# Se corre a mano: Actions → "Probar recolección" → Run workflow.
+# Trae las ofertas de Himalayas y de las alertas de LinkedIn (Gmail en solo lectura) y las lista en el log.
+# No guarda el estado ni envía emails; eso llega en el H7.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run collect
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

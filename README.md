@@ -12,7 +12,7 @@ Este repositorio documenta el diseño y la construcción del agente con **Spec D
 | 2 | [Visión y requisitos](docs/02-vision-y-requisitos.md) (historias, criterios de aceptación, RNF, métricas, reglas de filtrado y scoring) | ✅ Aprobada |
 | 3 | [Diseño del agente](docs/03-diseno-del-agente.md) (fuentes, arquitectura, módulos, modelos, presupuesto de pedidos, salida, evals, trazabilidad) | ✅ Aprobada |
 | 4 | [Plan de tareas por hitos](docs/04-plan-de-tareas.md) | ✅ Aprobada |
-| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, sigue H2 |
+| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 por probar |
 
 Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md) · [Candidatos al set de evaluación](evals/candidatos/)
 
@@ -95,10 +95,12 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-25 | 5 | `GROQ_API_KEY` cargada. **Verificar conexiones dio OK** en GitHub Actions (Gmail IMAP, Gemini y SMTP). GitHub avisó que `actions/checkout@v4` y `actions/setup-node@v4` corren con Node 20, deprecado: se pasan a `@v5`. **H0 cerrado.** |
 | 2026-11-25 | 5 | Abel confirma que el **CI está en verde** y que llegó el email de prueba. `h0-esqueleto` mergeada a `main`. Abel aprueba arrancar el H1 y elige seguir en la misma rama. |
 | 2026-11-25 | 5 | **H1 construido:** esquema `Job`, recolector de Himalayas (`country=AR`, pausa de 1 s entre pedidos, tope de páginas, tolera fallas), estado en `data/jobs.json` y `npm run collect`. 27 tests en verde. Corrida real: **165 ofertas distintas**, 92 PM, 9 PO y 64 de otros roles (Product Marketing, soporte, Director/VP), que el H3 tiene que filtrar. `timezoneRestrictions` pasa a `number[]` (husos respecto de UTC, como los da la API). |
+| 2026-11-25 | 5 | `h0-esqueleto` (H1) mergeada a `main`. Abel aprueba el H2 y descarga 3 emails de alertas como `.eml` (sin cargar credenciales en la compu). |
+| 2026-11-25 | 5 | **H2 construido:** lectura IMAP en solo lectura (EXAMINE + BODY.PEEK), parser del HTML de los emails (título, empresa, ubicación, **modalidad** y salario), anonimizador de casos de prueba y workflow manual "Probar recolección". 37 tests en verde. Hallazgo: los emails traen la etiqueta de modalidad ("En remoto", "Híbrido") → se agregan `location` y `workplace` al esquema `Job`. Las recomendaciones de LinkedIn traen ofertas de EE.UU. y de roles que no son de producto: el H3 las filtra. Falta probarlo con el buzón real. |
 
 ### Próximo paso
 
-H2 · LinkedIn: recolector de las alertas por email (IMAP, solo lectura). Necesita que ya hayan llegado emails de alertas al buzón. Arranca cuando Abel lo apruebe.
+H2 · LinkedIn: mergear a `main`; Abel corre **Actions → Probar recolección** y confirma que ve ofertas de LinkedIn en el log y que las alertas sin leer siguen sin leer. Después, H3 (dedupe y filtros duros), con aprobación de Abel.
 
 ### Cómo retomar en otro chat
 

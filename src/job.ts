@@ -16,6 +16,10 @@ export interface Job {
   /** Husos aceptados, en horas respecto de UTC (ej.: -3). */
   timezoneRestrictions?: number[];
   seniority?: string;
+  /** Ubicación tal como la publica la fuente (ej.: "Bogotá, Colombia"). */
+  location?: string;
+  /** Modalidad según la etiqueta de la fuente. La descripción manda sobre esto (HU-06 CA6). */
+  workplace?: "remoto" | "hibrido" | "presencial";
   salary?: { min?: number; max?: number; currency?: string; period?: string };
   /** ISO 8601. */
   publishedAt: string;

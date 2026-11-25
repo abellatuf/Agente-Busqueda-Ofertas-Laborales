@@ -16,6 +16,8 @@ export interface OfertaGuardada {
 export interface Estado {
   version: 1;
   jobs: Record<string, OfertaGuardada>;
+  /** Última lectura exitosa de cada fuente (ISO), para no releer todo el buzón. */
+  ultimaLectura?: Record<string, string>;
 }
 
 export const RUTA_POR_DEFECTO = new URL("../../data/jobs.json", import.meta.url);

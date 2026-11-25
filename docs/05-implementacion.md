@@ -20,7 +20,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 |---|---|---|
 | H0 · Esqueleto y conexiones | ✅ Cerrado el 2026-11-25 | Verificación real OK en Actions |
 | H1 · Himalayas | ✅ Construido el 2026-11-25 | 165 ofertas en la corrida real |
-| H2 · LinkedIn | ⏳ | Necesita emails de alertas en el buzón |
+| H2 · LinkedIn | 🟡 Construido, falta probarlo con el buzón real | Workflow "Probar recolección" |
 | H3 · Dedupe y filtros duros | ⏳ | |
 | H4 · Set de evaluación | ⏳ | Candidatos ya guardados en `evals/candidatos/` |
 | H5 · Scoring | ⏳ | |
@@ -73,3 +73,29 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 - Seniority: 67 Senior, 38 Mid-level, 30 Manager, 8 Director, 5 Entry-level, resto combinados.
 - 32 publican salario; 16 no tienen restricción de país.
 - `data/jobs.json` no se sube todavía: se versiona desde el H7, cuando corra en Actions.
+
+## H2 · LinkedIn
+
+**Construido:**
+
+| Archivo | Qué hace | HU / RNF |
+|---|---|---|
+| `src/email/imap.ts` → `leerAlertasLinkedIn` | Busca en "Todos" los emails de los dos remitentes de LinkedIn desde una fecha, con el buzón en **solo lectura** (EXAMINE) y el contenido pedido con **BODY.PEEK** (no se marca nada como leído). Tope de 50 emails por corrida | HU-02, RNF-03 b |
+| `src/collectors/linkedin.ts` | Parser: usa los links a `/jobs/view/<id>`; el primer texto es el título y el siguiente "Empresa · Ubicación (Modalidad)". Saca también el salario cuando viene. Link limpio, sin parámetros de seguimiento | HU-02, RNF-04 |
+| `src/collect.ts` | Suma LinkedIn. Lee desde un día antes de la última lectura exitosa (14 días la primera vez). Si faltan las variables de Gmail, LinkedIn falla con un mensaje claro y Himalayas sigue | RNF-05 |
+| `scripts/anonimizar-alerta.ts` | Convierte un `.eml` descargado de Gmail en un caso de prueba: saca nombre, emails, imágenes de seguimiento, parámetros de los links y el pie "dirigido a…" | RNF-03 |
+| `.github/workflows/recolectar.yml` | Workflow manual **"Probar recolección"**: corre `npm run collect` con los Secrets y lista las ofertas en el log | HU-02 |
+
+**Casos de prueba:** 3 emails reales anonimizados en `test/fixtures/linkedin/` (alerta de Argentina, alerta recién creada de PM en América Latina y recomendaciones "En remoto", que tienen otro HTML). Un test verifica que no tengan emails personales, links con parámetros, imágenes ni el pie con el nombre.
+
+**Tests (37, sin red).**
+
+**Hallazgos de los emails:**
+- Los emails traen la **modalidad** ("En remoto", "Híbrido") en la línea de empresa, aunque la versión de texto plano no la tiene: por eso se parsea el HTML. Se agregan `location` y `workplace` al esquema `Job`.
+- Las recomendaciones de LinkedIn (`jobs-noreply`) incluyen ofertas de EE.UU. y de roles que no son de producto (consultoría): los filtros duros del H3 las tienen que sacar.
+- Sin descripción, el puntaje de estas ofertas es **preliminar** (HU-07).
+
+**Para cerrar el H2:**
+1. Mergear a `main` (el workflow manual solo aparece desde `main`).
+2. Abel corre **Actions → Probar recolección → Run workflow** y revisa el log: la sección `## linkedin` con ofertas y sin ❌.
+3. Abel confirma que una alerta que estaba **sin leer** en Gmail sigue sin leer después de la corrida.

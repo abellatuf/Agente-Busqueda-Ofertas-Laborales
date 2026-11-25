@@ -1,16 +1,43 @@
 /**
- * H1 · `npm run collect`: trae las ofertas de las fuentes, las suma al estado y las muestra en consola.
+ * H1–H2 · `npm run collect`: trae las ofertas de las fuentes, las suma al estado y las muestra en consola.
  * Todavía sin filtros duros (H3) ni modelo (H5).
  */
 import { criterios } from "../config/criterios.ts";
 import { recolectarHimalayas } from "./collectors/himalayas.ts";
+import { recolectarLinkedIn } from "./collectors/linkedin.ts";
+import { crearClienteImap } from "./email/imap.ts";
+import { leerEnv } from "./env.ts";
 import type { ResultadoRecoleccion } from "./collectors/tipos.ts";
 import type { Job } from "./job.ts";
-import { cargarEstado, guardarEstado, registrarOfertas } from "./state/store.ts";
+import { cargarEstado, guardarEstado, registrarOfertas, type Estado } from "./state/store.ts";
 
-const recolectores: Array<{ fuente: string; correr: () => Promise<ResultadoRecoleccion> }> = [
-  { fuente: "himalayas", correr: () => recolectarHimalayas({ busquedas: criterios.busquedas }) },
-];
+const DIA = 24 * 60 * 60 * 1000;
+
+/** Desde cuándo leer el buzón: un día antes de la última lectura (por las dudas), o 14 días la primera vez. */
+function desdeLinkedIn(estado: Estado, ahora: Date): Date {
+  const ultima = estado.ultimaLectura?.linkedin;
+  return new Date((ultima ? Date.parse(ultima) : ahora.getTime() - 13 * DIA) - DIA);
+}
+
+function recolectores(estado: Estado, ahora: Date): Array<{ fuente: string; correr: () => Promise<ResultadoRecoleccion> }> {
+  return [
+    { fuente: "himalayas", correr: () => recolectarHimalayas({ busquedas: criterios.busquedas }) },
+    {
+      fuente: "linkedin",
+      correr: async () => {
+        const env = leerEnv(); // si faltan las variables de Gmail, esta fuente falla y las demás siguen
+        return recolectarLinkedIn({
+          conectar: async () => {
+            const cliente = crearClienteImap(env.gmailUser, env.gmailAppPassword);
+            await cliente.connect();
+            return cliente;
+          },
+          desde: desdeLinkedIn(estado, ahora),
+        });
+      },
+    },
+  ];
+}
 
 function salario(j: Job): string {
   if (!j.salary) return "";
@@ -27,9 +54,10 @@ function lugares(j: Job): string {
 
 async function main() {
   const estado = await cargarEstado();
+  const ahora = new Date();
   let huboErrores = false;
 
-  for (const { fuente, correr } of recolectores) {
+  for (const { fuente, correr } of recolectores(estado, ahora)) {
     let resultado: ResultadoRecoleccion;
     try {
       resultado = await correr();
@@ -45,12 +73,16 @@ async function main() {
     console.log(`\n## ${fuente}: ${resultado.ofertas.length} ofertas (${nuevas.length} nuevas)\n`);
     for (const j of resultado.ofertas) {
       const marca = idsNuevas.has(j.id) ? "🆕" : "  ";
-      console.log(`${marca} ${j.title} — ${j.company} · ${j.seniority ?? "?"}${salario(j)} · ${lugares(j)}`);
+      const donde = j.location ? `${j.location}${j.workplace ? ` (${j.workplace})` : ""}` : lugares(j);
+      console.log(`${marca} ${j.title} — ${j.company} · ${j.seniority ?? "?"}${salario(j)} · ${donde}`);
       console.log(`   ${j.url}`);
     }
     for (const err of resultado.errores) {
       console.error(`⚠️  ${err}`);
       huboErrores = true;
+    }
+    if (resultado.errores.length === 0) {
+      estado.ultimaLectura = { ...estado.ultimaLectura, [fuente]: ahora.toISOString() };
     }
   }
 
