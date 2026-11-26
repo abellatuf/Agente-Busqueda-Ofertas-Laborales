@@ -15,6 +15,8 @@ export interface CasoDeEvaluacion {
   capturado: string | null;
   /** null = falta que Abel la etiquete. */
   etiqueta: Etiqueta | null;
+  /** Fecha en que Abel puso la etiqueta. */
+  etiquetado?: string;
   notaDeAbel: string;
   /** Caso testigo: oferta armada con las respuestas de Abel, no capturada. */
   reconstruido?: boolean;

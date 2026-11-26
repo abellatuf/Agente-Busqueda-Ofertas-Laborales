@@ -105,10 +105,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-26 | 5 | **Decisiones de Abel sobre el H3:** se descartan pasantías, medio tiempo e idiomas excluyentes que no sean inglés o español (el portugués excluyente deja de ser tope de score y pasa a filtro duro); Product Engineer y Product Operations quedan afuera; las ofertas remotas de LinkedIn publicadas para otro país siguen pasando con advertencia. Corrida de Himalayas: 58 de 168 pasan. 94 tests en verde. Las 6 ofertas de LinkedIn se explican porque Abel había borrado los emails de ejemplo. |
 | 2026-11-26 | 5 | Abel aprueba el **cierre del H3** y se mergea a main. |
 | 2026-11-26 | 5 | Abel aprueba arrancar el **H4**. Borrador del set de evaluación: `evals/dataset.json` con 22 casos (20 de Himalayas elegidos entre los que pasan los filtros, para que haya señales de proyecto y de producto; Pomelo; el caso testigo), hoja `evals/etiquetado.md` y `npm run eval:estado`. Ya etiquetados: OneClick Code (es la misma oferta en Himalayas) y Pomelo. 97 tests en verde. |
+| 2026-11-26 | 5 | **Etiquetas de Abel en el H4:** 18 aplicaría, 2 no aplicaría y 1 project (LURECRUITER, por presupuesto y plazos; la aceptaría si no hay nada mejor). Su criterio de project es más estricto que las señales de texto: aplicaría a roles de coordinación y UAT. Falta llegar a 3 project reales y reconstruir el caso testigo. |
 
 ### Próximo paso
 
-H4: Abel etiqueta las 19 ofertas de `evals/etiquetado.md` (al menos 3 `project`) y responde las preguntas para reconstruir el caso testigo. Después, cierre del H4 y H5 (scoring). Abel tiene más emails de LinkedIn de ejemplo (no borrarlos: el agente los lee en solo lectura).
+H4: decidir cómo llegar a 3 `project` reales (hoy hay 1) y reconstruir el caso testigo con las respuestas de Abel. Después, cierre del H4 y H5 (scoring). Abel tiene más emails de LinkedIn de ejemplo (no borrarlos: el agente los lee en solo lectura).
 
 ### Cómo retomar en otro chat
 

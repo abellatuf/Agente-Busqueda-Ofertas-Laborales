@@ -22,7 +22,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H1 · Himalayas | ✅ Construido el 2026-11-25 | 165 ofertas en la corrida real |
 | H2 · LinkedIn | ✅ Cerrado el 2026-11-25 | "Probar recolección" OK con el buzón real |
 | H3 · Dedupe y filtros duros | ✅ Aprobado por Abel (2026-11-26) | 58 de 168 pasan (Himalayas); 94 tests |
-| H4 · Set de evaluación | 🟡 Borrador armado, falta que Abel etiquete | 22 casos: 2 etiquetados, 19 por etiquetar, caso testigo por reconstruir |
+| H4 · Set de evaluación | 🟡 Etiquetado; faltan 2 `project` reales y el caso testigo | 22 casos: 18 aplicaría, 2 no aplicaría, 1 project + testigo |
 | H5 · Scoring | ⏳ | |
 | H6 · Emails | ⏳ | |
 | H7 · Puesta en marcha | ⏳ | |
@@ -166,4 +166,11 @@ _Arrancado el 2026-11-26 con la aprobación de Abel._
 
 **Tests (97):** forma del dataset, y que ninguna oferta etiquetada **aplicaría** se pierda en los filtros duros (HU-12 CA2 a nivel filtro; el puntaje se prueba en el H5).
 
-**Para cerrar el H4:** Abel etiqueta las 19 ofertas (al menos 3 como `project`) y responde las preguntas para reconstruir el caso testigo.
+**Etiquetas de Abel (2026-11-26):** 18 aplicaría, 2 no aplicaría (5 Customertimes y 20 OPSWAT Director) y 1 project (1 LURECRUITER: pide manejar presupuesto y plazos; "si no tuviera nada mejor, la aceptaría"). Ninguna de las que aplicaría se pierde en los filtros duros.
+
+**Hallazgos:**
+- El criterio de Abel para `project` es más estricto que las señales de texto: ofertas de pura coordinación y UAT (4 Lifted, 7 Nearshore, 17 Enumerate) las aplicaría.
+- "Project" y "aplicaría" no son excluyentes: la 1 es project, pero la aceptaría si no hay nada mejor.
+- Solo hay 1 `project` real de los 3 que pide HU-12 CA1.
+
+**Para cerrar el H4:** sumar 2 `project` reales (o que Abel decida cambiar el mínimo) y reconstruir el caso testigo.

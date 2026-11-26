@@ -6,8 +6,8 @@
       "caso": "01-lurecruiter-senior-product-manager-enterprise-tran",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
-      "notaDeAbel": "",
+      "etiqueta": "project",
+      "notaDeAbel": "Es project: pide manejar presupuesto y plazos, que no está seguro de querer hacer. Igual parece una buena oferta: si no tuviera nada mejor, la aceptaría.",
       "job": {
         "id": "89697913baca587c",
         "source": "himalayas",
@@ -73,13 +73,14 @@
         ],
         "seniority": "Senior",
         "publishedAt": "2026-11-20T06:55:08.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "02-infinite-lambda-latam-senior-data-business-analyst",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "fbfaad9f0591a81d",
@@ -102,13 +103,14 @@
         ],
         "seniority": "Senior, Manager",
         "publishedAt": "2026-11-11T02:53:07.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "03-tires-easy-senior-product-manager",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "891a391781715140",
@@ -125,13 +127,14 @@
         ],
         "seniority": "Senior",
         "publishedAt": "2026-11-26T08:35:43.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "04-lifted-an-upwork-company-140205-product-manager",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "914bde3344939bc6",
@@ -198,13 +201,14 @@
         ],
         "seniority": "Mid-level",
         "publishedAt": "2026-11-19T16:51:16.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "05-customertimes-jr-211522-sf-integration-business-an",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "no_aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "de074cf56503aeac",
@@ -290,13 +294,14 @@
         ],
         "seniority": "Senior",
         "publishedAt": "2026-11-01T12:37:49.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "06-sphera-product-owner",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "329235d6361fafbd",
@@ -321,13 +326,14 @@
         ],
         "seniority": "Senior",
         "publishedAt": "2026-11-19T17:09:03.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "07-nearshore-business-solutions-product-owner",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "33c001609d12bc9d",
@@ -394,13 +400,14 @@
         ],
         "seniority": "Mid-level",
         "publishedAt": "2026-11-20T10:22:27.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "08-talent-connect-finance-product-owner-senior-micros",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "7253b8ee8bac44ec",
@@ -417,13 +424,14 @@
         ],
         "seniority": "Senior",
         "publishedAt": "2026-11-19T17:01:17.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "09-cookunity-sr-product-manager-discovery-experience",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "c3138b70c59beb46",
@@ -440,13 +448,14 @@
         ],
         "seniority": "Senior",
         "publishedAt": "2026-11-19T18:20:33.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "10-turno-senior-product-manager-core-experience",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "d3bb15faff2b3d23",
@@ -480,13 +489,14 @@
           "period": "annual"
         },
         "publishedAt": "2026-11-19T17:24:52.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "11-nomina-senior-product-manager",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "e5062bd1f1e733b9",
@@ -628,13 +638,14 @@
         ],
         "seniority": "Senior",
         "publishedAt": "2026-11-22T16:58:17.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "12-customer-io-senior-product-manager-workflows",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "9847ad1947f5b830",
@@ -726,13 +737,14 @@
           "period": "annual"
         },
         "publishedAt": "2026-11-19T16:53:04.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "13-asapp-senior-product-manager-data-solution-strateg",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "0efbaefcbbce3520",
@@ -749,13 +761,14 @@
         ],
         "seniority": "Senior",
         "publishedAt": "2026-11-19T17:26:37.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "14-alpaca-product-manager-trading-api",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "f83774a8cab8343c",
@@ -806,13 +819,14 @@
         ],
         "seniority": "Senior",
         "publishedAt": "2026-11-19T17:32:17.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "15-maxana-payments-product-manager-latam-remote",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "2e50da136f743936",
@@ -904,13 +918,14 @@
           "period": "monthly"
         },
         "publishedAt": "2026-11-19T17:06:54.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "16-shift-markets-ai-native-product-manager",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "05bc7bd266894490",
@@ -945,13 +960,14 @@
         ],
         "seniority": "Senior",
         "publishedAt": "2026-11-19T16:39:42.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "17-enumerate-product-owner-ai-pod",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "e6e1aebdb9988561",
@@ -1024,7 +1040,8 @@
           "period": "monthly"
         },
         "publishedAt": "2026-11-19T16:38:41.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "18-oneclick-data-inc-platform-product-owner",
@@ -1128,7 +1145,7 @@
       "caso": "19-bluelight-consulting-product-analyst-remote-latin-",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "b7a13d31e1b198ea",
@@ -1195,13 +1212,14 @@
         ],
         "seniority": "Mid-level",
         "publishedAt": "2026-11-01T13:16:06.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "20-opswat-director-of-products-storage-security",
       "origen": "himalayas",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "no_aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "9fa6cc4082c1928d",
@@ -1287,7 +1305,8 @@
         ],
         "seniority": "Director",
         "publishedAt": "2026-11-19T16:48:47.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "21-pomelo-product-manager",
