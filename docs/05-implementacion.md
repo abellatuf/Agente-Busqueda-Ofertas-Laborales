@@ -22,7 +22,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H1 · Himalayas | ✅ Construido el 2026-11-25 | 165 ofertas en la corrida real |
 | H2 · LinkedIn | ✅ Cerrado el 2026-11-25 | "Probar recolección" OK con el buzón real |
 | H3 · Dedupe y filtros duros | ✅ Aprobado por Abel (2026-11-26) | 58 de 168 pasan (Himalayas); 94 tests |
-| H4 · Set de evaluación | 🟡 Falta 1 `project` real | 27 casos: 22 aplicaría, 2 no aplicaría, 2 project reales + testigo |
+| H4 · Set de evaluación | 🟡 Completo, falta la aprobación de Abel | 29 casos: 22 aplicaría, 3 no aplicaría, 3 project reales + testigo |
 | H5 · Scoring | ⏳ | |
 | H6 · Emails | ⏳ | |
 | H7 · Puesta en marcha | ⏳ | |
@@ -181,4 +181,9 @@ _Arrancado el 2026-11-26 con la aprobación de Abel._
 
 **Corrida con LinkedIn (2026-11-26):** 6 emails de alertas → 19 ofertas; 188 recolectadas → 186 distintas; **72 pasan**. Se agregó "Jefe de Producto" a la familia de rol (Sodimac quedaba descartada por no ser de producto).
 
-**Para cerrar el H4:** falta 1 `project` real (hay 2 de 3). Candidatas de LinkedIn para que Abel revise: NCR Voyix "Product Manager – Software Delivery", BYMA "Product Owner", Keyrus "Senior Data Product Owner" y Keppri "Product Owner para Banco".
+**Tercera tanda (LinkedIn):** de 4 candidatas, Abel marcó **project** a Keppri (27: staffing para un banco, producto y proyecto, cumplimiento de hitos) y **no aplicaría** a BYMA (28: híbrido en Buenos Aires). Pegó las dos descripciones; se guardaron como resumen propio.
+- BYMA muestra un límite de LinkedIn: el email no traía la modalidad, así que pasó con "modalidad no publicada". Con la descripción, el filtro da "híbrido: confirmar si admite 100% remoto desde Tandil" y pasa (es híbrido flexible, sin días fijos). El H5 tiene que bajarle el puntaje.
+
+**Resultado:** 29 casos (22 aplicaría, 3 no aplicaría, 3 `project` reales y el caso testigo). `npm run eval:estado`: ✅ completo (HU-12 CA1).
+
+**Qué tiene que lograr el H5 con este set:** las 22 aplicaría con score ≥ 70 (HU-12 CA2); las 3 project reales y el testigo con `roleType = project` (HU-08 CA2); LURECRUITER (1), project que Abel igual aceptaría, con advertencia y sin desaparecer.

@@ -1572,7 +1572,46 @@
       "etiquetado": "2026-11-26"
     },
     {
-      "caso": "27-caso-testigo-reconstruido",
+      "origen": "linkedin (texto pegado por Abel, guardado como resumen propio)",
+      "capturado": "2026-11-26",
+      "etiquetado": "2026-11-26",
+      "caso": "27-keppri-product-owner-para-banco",
+      "etiqueta": "project",
+      "notaDeAbel": "Project, definitivamente: staffing para un banco, gestión del producto y del proyecto, cumplimiento de hitos.",
+      "job": {
+        "id": "keppri-product-owner-para-banco",
+        "source": "linkedin",
+        "url": "https://www.linkedin.com/jobs/view/4494938222/",
+        "title": "Product Owner para Banco (Remoto) K526",
+        "company": "Keppri",
+        "location": "Medellín, Antioquia, Colombia",
+        "workplace": "remoto",
+        "locationRestrictions": [],
+        "publishedAt": "2026-11-26T00:00:00.000Z",
+        "description": "Resumen propio de la oferta (no es el texto literal).\nKeppri (staffing) busca un Product Owner con más de 5 años en banca, fintech o finanzas, especializado en la gestión integral de productos y proyectos de tarjetas de crédito y débito, para un banco cliente.\nGestión del producto y del proyecto: definir visión, objetivos y estrategia alineados con las metas del banco; gestionar el ciclo de vida desde la ideación hasta la salida a producción; priorizar el backlog, evaluar dependencias y asegurar entregas.\nLiderazgo y coordinación: coordinar equipos de diseño, desarrollo, arquitectura, operaciones y negocio; guiar la ejecución de proyectos complejos con muchos stakeholders.\nEjecución: traducir necesidades del negocio en iniciativas medibles; que cada fase del proyecto sea coherente con la propuesta de valor; monitorear el avance, resolver bloqueos y garantizar el cumplimiento de los hitos del proyecto.\nStakeholders: punto de conexión entre negocio, tecnología y experiencia de cliente; comunicar avances, riesgos y resultados.\nRequisitos: 5+ años en gestión de producto o de proyectos digitales en banca o fintech; experiencia en proyectos de tarjetas; Scrum y Kanban; Jira, Trello o Azure DevOps; coordinar soluciones end-to-end con varios equipos en paralelo. CSM o CSPO deseables.\nOfrecen: trabajo remoto, contrato por tiempo indeterminado, participación en proyectos estratégicos."
+      }
+    },
+    {
+      "origen": "linkedin (texto pegado por Abel, guardado como resumen propio)",
+      "capturado": "2026-11-26",
+      "etiquetado": "2026-11-26",
+      "caso": "28-byma-product-owner",
+      "etiqueta": "no_aplicaria",
+      "notaDeAbel": "Es híbrido en Buenos Aires: no le sirve desde Tandil. El email de LinkedIn no publicaba la modalidad; la descripción dice 'híbrido flexible'.",
+      "job": {
+        "id": "byma-product-owner",
+        "source": "linkedin",
+        "url": "https://www.linkedin.com/jobs/view/4494455333/",
+        "title": "Product Owner",
+        "company": "BYMA Bolsas y Mercados Argentinos S.A.",
+        "location": "Buenos Aires y alrededores",
+        "locationRestrictions": [],
+        "publishedAt": "2026-11-26T00:00:00.000Z",
+        "description": "Resumen propio de la oferta (no es el texto literal).\nBYMA, la bolsa de valores líder de Argentina, busca un Product Owner para su transformación.\nDesafíos: definir objetivos, estrategia y OKRs del producto; detectar necesidades, problemas y oportunidades; trabajar con IT y UX alineados al negocio; seguir y priorizar proyectos de productos nuevos o mejoras; gestionar el backlog; elaborar y analizar métricas de performance del producto.\nValoran: título en finanzas, economía o afines; posgrado en datos o tecnología; investigación y resolución de problemas; experiencia en puestos similares; muy buen inglés; conocimientos de mercado de capitales, metodologías ágiles, APIs, bases de datos y programación.\nCondiciones: modelo de trabajo híbrido flexible; horario de 10 a 18:30; vacaciones flex con días para trabajar online desde cualquier lugar; prepaga, viandas, becas y otros beneficios corporativos."
+      }
+    },
+    {
+      "caso": "29-caso-testigo-reconstruido",
       "origen": "reconstruido",
       "capturado": "2026-11-26",
       "etiqueta": "project",

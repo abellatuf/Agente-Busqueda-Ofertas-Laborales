@@ -40,7 +40,7 @@ Elegí las ofertas para que haya de todo: varias con muchas señales de proyecto
 |---|---|---|
 | 18 | [Platform Product Owner · OneClick Code](https://himalayas.app/companies/oneclick-data-inc/jobs/platform-product-owner): es la misma a la que aplicaste por LinkedIn | **A** |
 | 21 | Product Manager · Pomelo | **A** |
-| 27 | Caso testigo reconstruido | **P** (falta reconstruirlo) |
+| 29 | Caso testigo reconstruido (empresa de servicios de software, finanzas) | **P** |
 
 ## Segunda tanda (2026-11-26): ofertas con presupuesto, plazos o PMP
 
@@ -53,3 +53,12 @@ Después de la primera tanda quedó claro tu criterio: **project es manejar pres
 | 24 | [AI Senior Product Manager · Diffco](https://himalayas.app/companies/diffco/jobs/ai-senior-product-manager) | Software factory: visión y roadmap con herramientas de IA (Claude Code, Cursor, spec-driven development); PO principal frente a clientes. | Gestionar alcance, plazos, presupuesto y recursos de varios proyectos en paralelo; pide experiencia en presupuestos. Consultora. ⚠️ Híbrido |
 | 25 | [Product Manager · Avam](https://himalayas.app/companies/avam/jobs/product-manager) | Estrategia y roadmap de un portafolio de productos científicos; definir cómo se mide el éxito y usar datos para decidir. | Planes, metas y plazos; gestionar presupuestos, cronogramas y pedidos que compiten entre sí |
 | 26 | [Product Manager (LATAM) · Bluelight](https://himalayas.app/companies/bluelight-consulting/jobs/product-manager-remote-latin-america-931533914) | Consultora de software: PM para productos de clientes. | Conocimiento de gestión de proyectos y outsourcing para entregar a tiempo y dentro del presupuesto. Consultora |
+
+## Tercera tanda (2026-11-26): LinkedIn
+
+Descripciones pegadas por Abel, guardadas como resumen propio.
+
+| # | Oferta | Etiqueta | Por qué |
+|---|---|---|---|
+| 27 | [Product Owner para Banco (Remoto) · Keppri](https://www.linkedin.com/jobs/view/4494938222/) | **P** | Staffing para un banco: gestión del producto y del proyecto, coordinación de equipos y cumplimiento de hitos |
+| 28 | [Product Owner · BYMA](https://www.linkedin.com/jobs/view/4494455333/) | **N** | Híbrido en Buenos Aires: no le sirve desde Tandil. El email no publicaba la modalidad |
