@@ -22,7 +22,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H1 · Himalayas | ✅ Construido el 2026-11-25 | 165 ofertas en la corrida real |
 | H2 · LinkedIn | ✅ Cerrado el 2026-11-25 | "Probar recolección" OK con el buzón real |
 | H3 · Dedupe y filtros duros | ✅ Aprobado por Abel (2026-11-26) | 58 de 168 pasan (Himalayas); 94 tests |
-| H4 · Set de evaluación | 🟡 Etiquetado; faltan 2 `project` reales y el caso testigo | 22 casos: 18 aplicaría, 2 no aplicaría, 1 project + testigo |
+| H4 · Set de evaluación | 🟡 Falta 1 `project` real | 27 casos: 22 aplicaría, 2 no aplicaría, 2 project reales + testigo |
 | H5 · Scoring | ⏳ | |
 | H6 · Emails | ⏳ | |
 | H7 · Puesta en marcha | ⏳ | |
@@ -173,4 +173,10 @@ _Arrancado el 2026-11-26 con la aprobación de Abel._
 - "Project" y "aplicaría" no son excluyentes: la 1 es project, pero la aceptaría si no hay nada mejor.
 - Solo hay 1 `project` real de los 3 que pide HU-12 CA1.
 
-**Para cerrar el H4:** sumar 2 `project` reales (o que Abel decida cambiar el mínimo) y reconstruir el caso testigo.
+**Segunda tanda (2026-11-26):** se buscaron en Himalayas ofertas que hablen de presupuesto, plazos o PMP (143 revisadas, 5 lo dicen claramente). Abel etiquetó **project** a WRS Health (22: el puesto es "Product Discovery & Project Manager" y lo evalúan por cumplir hitos) y **aplicaría** a las otras 4. Que una oferta mencione presupuesto no alcanza: tiene que ser el centro del rol.
+
+**Caso testigo reconstruido (27):** Product Owner en una empresa de servicios de software del sector finanzas (anonimizada). La publicación solo pedía agilismo, gestión E2E de cambios y stakeholders; lo de proyecto apareció en las entrevistas: el rol era tomar requerimientos de clientes corporativos a pedido y tratar cada uno como un proyecto; ante la pregunta por discovery, respondieron con "una tarde de ideación"; lo bajaron a Semi-Senior "por cantidad de proyectos"; la oferta fue ARS 3.500.000 brutos. La descripción reconstruida junta la publicación con lo que contaron en las entrevistas. Las notas completas quedaron en el caso.
+
+**Nueva señal (resta):** implementar o configurar un producto enlatado de terceros (Salesforce, SAP…). Es el motivo del "no aplicaría" de Customertimes (5).
+
+**Para cerrar el H4:** falta 1 `project` real (hay 2 de 3).

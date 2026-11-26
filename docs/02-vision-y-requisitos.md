@@ -156,6 +156,7 @@ _Valores sin horario de verano; el código usa la fecha real._
 | Director / VP | Neutro con advertencia |
 | Junior / Trainee | ➖ Sobrecalificado |
 | Contractor que respeta feriados de Argentina | ➕ Deseable |
+| Implementar o configurar un producto enlatado de terceros (Salesforce, SAP…) | ➖ (poco margen de mejora para un PM; decisión del 2026-11-26) |
 | Relación de dependencia o contractor | Neutro (indiferente) |
 | Salario publicado ≥ USD 2.500 / ARS 4.700.000 brutos mensuales | ➕ |
 | Salario publicado un poco por debajo | Neutro con advertencia (no se descarta) |

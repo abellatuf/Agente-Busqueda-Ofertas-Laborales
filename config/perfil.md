@@ -54,6 +54,7 @@ Product Strategy & Discovery, Roadmapping, priorización de backlog, Agile/Scrum
 - **Roles secundarios:** Product Analyst y Business Analyst le interesan, pero menos que PM o PO.
 - **Liderazgo:** le da igual ser contribuidor individual o tener gente a cargo; está acostumbrado a liderar equipos (8 a 20 personas).
 - **Empresa:** prefiere **startups** y **producto propio**. Acepta consultoras o staffing, con menor preferencia. No quiere corporaciones grandes y burocráticas (ej.: un banco global multinacional); los bancos locales con cultura ágil sí le sirven.
+- **Producto enlatado:** implementar o configurar un producto de terceros (ej.: Salesforce) le interesa poco: el margen de mejora para un PM es limitado.
 - **Tipo de producto:** prefiere producto de **usuario final**; su experiencia es fuerte en **APIs y plataformas**.
 - **Dominio:** fintech y finanzas corporativas son su fuerte. La banca tradicional no es lo que prioriza.
 - **Contrato:** indiferente (relación de dependencia o contractor). Si es contractor, es deseable que respeten los feriados de Argentina.

@@ -209,7 +209,7 @@
       "origen": "himalayas",
       "capturado": "2026-11-26",
       "etiqueta": "no_aplicaria",
-      "notaDeAbel": "",
+      "notaDeAbel": "Es de Salesforce: un producto enlatado que no le interesa tanto, porque el margen de mejora que puede hacer un PM es limitado.",
       "job": {
         "id": "de074cf56503aeac",
         "source": "himalayas",
@@ -1331,7 +1331,7 @@
       "caso": "22-wrs-health-product-discovery-manager",
       "origen": "himalayas (búsqueda de señales de proyecto)",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "project",
       "notaDeAbel": "",
       "job": {
         "id": "fe8e55dc05594658",
@@ -1348,13 +1348,14 @@
         ],
         "seniority": "Mid-level",
         "publishedAt": "2026-11-19T16:53:53.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "23-agentic-dream-senior-product-manager-remote-latam-",
       "origen": "himalayas (búsqueda de señales de proyecto)",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "2cf3edd4314ef5e6",
@@ -1421,13 +1422,14 @@
         ],
         "seniority": "Senior",
         "publishedAt": "2026-11-19T17:07:11.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "24-diffco-ai-senior-product-manager",
       "origen": "himalayas (búsqueda de señales de proyecto)",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "c9e61345dd41c5e2",
@@ -1518,13 +1520,14 @@
         ],
         "seniority": "Senior",
         "publishedAt": "2026-11-20T16:56:04.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "25-avam-product-manager",
       "origen": "himalayas (búsqueda de señales de proyecto)",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "6d1441caece8cb42",
@@ -1541,13 +1544,14 @@
         ],
         "seniority": "Mid-level",
         "publishedAt": "2026-11-19T16:40:25.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "26-bluelight-consulting-product-manager-remote-latin-",
       "origen": "himalayas (búsqueda de señales de proyecto)",
       "capturado": "2026-11-26",
-      "etiqueta": null,
+      "etiqueta": "aplicaria",
       "notaDeAbel": "",
       "job": {
         "id": "373988eb4c8718bb",
@@ -1564,16 +1568,38 @@
         ],
         "seniority": "Senior",
         "publishedAt": "2026-11-19T16:48:02.000Z"
-      }
+      },
+      "etiquetado": "2026-11-26"
     },
     {
       "caso": "27-caso-testigo-reconstruido",
       "origen": "reconstruido",
-      "capturado": null,
+      "capturado": "2026-11-26",
       "etiqueta": "project",
-      "notaDeAbel": "Oferta de Project Manager encubierto que Abel rechazó. Falta reconstruirla con sus respuestas (H4).",
+      "notaDeAbel": "Reconstruido con las respuestas de Abel (2026-11-26). Empresa real anonimizada: servicios de software, sector finanzas.\nLa publicación original solo pedía agilismo, gestión E2E de cambios y manejo de stakeholders: por el texto era ambigua. Lo de proyecto se vio en las entrevistas:\n- Sobre el producto: primero 'es confidencial'; después, que el rol era tomar requerimientos a medida que los clientes corporativos los pedían (ej.: viene una petrolera, pide una mejora y se arma ese 'proyecto'). Hablaban de proyectos, no de un producto con visión a largo plazo.\n- Discovery: a la pregunta de cómo validaban problemas y soluciones, la líder de producto respondió con una tarde de 'ideación'. Sin técnicas concretas ni mindset de producto.\n- Condiciones: remoto; pedían Senior y lo vieron Semi-Senior 'por cantidad de proyectos'; la oferta fue ARS 3.500.000 brutos, por debajo de su mínimo.\nLa descripción de abajo junta lo que decía la publicación con lo que contaron en las entrevistas, como lo escribiría una oferta que sí lo deja ver.",
       "reconstruido": true,
-      "job": null
+      "job": {
+        "id": "caso-testigo-reconstruido",
+        "source": "reconstruido",
+        "url": "",
+        "title": "Product Owner",
+        "company": "Empresa de servicios de software (sector finanzas)",
+        "location": "Argentina",
+        "workplace": "remoto",
+        "locationRestrictions": [
+          "Argentina"
+        ],
+        "seniority": "Senior",
+        "salary": {
+          "min": 3500000,
+          "max": 3500000,
+          "currency": "ARS",
+          "period": "monthly"
+        },
+        "publishedAt": "2026-11-01T00:00:00.000Z",
+        "description": "Buscamos un Product Owner Senior para sumarse a nuestro equipo del área de finanzas.\nVas a trabajar con clientes corporativos de primera línea (energía, banca, retail), tomando sus requerimientos y gestionando de punta a punta (E2E) cada cambio que solicitan, desde el relevamiento hasta la puesta en producción.\nResponsabilidades:\n- Relevar y documentar los requerimientos de cada cliente a medida que surgen nuevas necesidades.\n- Gestionar cada pedido como un proyecto: alcance, prioridades y fechas de entrega acordadas con el cliente.\n- Coordinar al equipo de desarrollo y QA para cumplir los compromisos de cada proyecto.\n- Manejar la relación con los stakeholders del cliente y reportar el avance.\n- Participar de las ceremonias ágiles del equipo.\nRequisitos:\n- Experiencia comprobable en agilismo (Scrum).\n- Experiencia en gestión E2E de cambios en sistemas.\n- Muy buen manejo de stakeholders.\n- Experiencia en varios proyectos similares.\nModalidad 100% remota."
+      },
+      "etiquetado": "2026-11-26"
     }
   ]
 }

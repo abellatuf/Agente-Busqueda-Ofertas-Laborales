@@ -96,6 +96,7 @@ export const criterios = {
       "rol secundario (Product Analyst / Business Analyst)",
       "consultora o staffing con cliente final",
       "corporación grande y burocrática (ej.: banco global multinacional)",
+      "implementar o configurar un producto enlatado de terceros (Salesforce, SAP…): poco margen de mejora para un PM",
     ],
     advierten: [
       "guardias (on-call): mostrar la frecuencia",
