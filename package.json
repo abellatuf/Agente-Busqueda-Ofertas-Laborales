@@ -12,7 +12,8 @@
     "test": "vitest run",
     "check:conexiones": "node --env-file-if-exists=.env src/check-conexiones.ts",
     "collect": "node src/collect.ts",
-    "eval:estado": "node scripts/estado-dataset.ts"
+    "eval:estado": "node scripts/estado-dataset.ts",
+    "eval": "node scripts/eval.ts"
   },
   "repository": {
     "type": "git",

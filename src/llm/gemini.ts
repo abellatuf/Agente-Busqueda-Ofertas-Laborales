@@ -1,37 +1,31 @@
 /**
- * Cliente mínimo de Gemini (API REST de Google AI Studio).
- * En el H0 solo se usa para verificar la conexión; el scoring llega en el H5.
+ * Cliente de Gemini (API REST de Google AI Studio).
+ * H0: verificar la conexión (`generarTexto`). H5: proveedor principal del scoring (`crearProveedorGemini`).
  */
+import { LlmError, mensajeDeError, type Fetch, type PedidoJson, type Proveedor } from "./tipos.ts";
+
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 
-export class GeminiError extends Error {
-  readonly status: number;
+export class GeminiError extends LlmError {
   constructor(status: number, mensaje: string) {
-    super(mensaje);
+    super("gemini", status, mensaje);
     this.name = "GeminiError";
-    this.status = status;
   }
 }
 
-type Fetch = typeof fetch;
-
-export async function generarTexto(
-  opciones: { apiKey: string; modelo: string; prompt: string },
-  fetchImpl: Fetch = fetch,
-): Promise<string> {
-  const respuesta = await fetchImpl(`${BASE_URL}/${encodeURIComponent(opciones.modelo)}:generateContent`, {
+async function llamar(apiKey: string, modelo: string, cuerpo: unknown, fetchImpl: Fetch): Promise<string> {
+  const respuesta = await fetchImpl(`${BASE_URL}/${encodeURIComponent(modelo)}:generateContent`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
       // La clave va en un header, nunca en la URL (no queda en logs).
-      "x-goog-api-key": opciones.apiKey,
+      "x-goog-api-key": apiKey,
     },
-    body: JSON.stringify({ contents: [{ parts: [{ text: opciones.prompt }] }] }),
+    body: JSON.stringify(cuerpo),
   });
 
   if (!respuesta.ok) {
-    const cuerpo = await respuesta.text().catch(() => "");
-    const detalle = extraerMensajeDeError(cuerpo);
+    const detalle = mensajeDeError(await respuesta.text().catch(() => ""));
     const pista =
       respuesta.status === 429
         ? " (cuota de la capa gratuita agotada: se reintenta en la próxima corrida)"
@@ -49,11 +43,38 @@ export async function generarTexto(
   return texto;
 }
 
-function extraerMensajeDeError(cuerpo: string): string {
-  try {
-    const json = JSON.parse(cuerpo) as { error?: { message?: string } };
-    return json.error?.message ?? cuerpo.slice(0, 200);
-  } catch {
-    return cuerpo.slice(0, 200);
-  }
+export async function generarTexto(
+  opciones: { apiKey: string; modelo: string; prompt: string },
+  fetchImpl: Fetch = fetch,
+): Promise<string> {
+  return llamar(opciones.apiKey, opciones.modelo, { contents: [{ parts: [{ text: opciones.prompt }] }] }, fetchImpl);
+}
+
+/**
+ * Capa gratuita (verificada el 2026-11-25): 20 pedidos/día y 5 por minuto por proyecto de Google Cloud.
+ * El agente usa hasta 15 por día (deja 5 de reserva) y uno cada 15 s.
+ */
+export function crearProveedorGemini(
+  opciones: { apiKey: string; modelo: string },
+  fetchImpl: Fetch = fetch,
+): Proveedor {
+  return {
+    nombre: "gemini",
+    modelo: opciones.modelo,
+    pausaMs: 15_000,
+    presupuestoDiario: 15,
+    ofertasPorPedido: 10,
+    caracteresPorOferta: 6000,
+    generarJson: (p: PedidoJson) =>
+      llamar(
+        opciones.apiKey,
+        opciones.modelo,
+        {
+          systemInstruction: { parts: [{ text: p.sistema }] },
+          contents: [{ role: "user", parts: [{ text: p.usuario }] }],
+          generationConfig: { responseMimeType: "application/json", responseSchema: p.esquema, temperature: 0.2 },
+        },
+        fetchImpl,
+      ),
+  };
 }

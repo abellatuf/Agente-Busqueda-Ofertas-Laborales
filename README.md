@@ -12,7 +12,7 @@ Este repositorio documenta el diseño y la construcción del agente con **Spec D
 | 2 | [Visión y requisitos](docs/02-vision-y-requisitos.md) (historias, criterios de aceptación, RNF, métricas, reglas de filtrado y scoring) | ✅ Aprobada |
 | 3 | [Diseño del agente](docs/03-diseno-del-agente.md) (fuentes, arquitectura, módulos, modelos, presupuesto de pedidos, salida, evals, trazabilidad) | ✅ Aprobada |
 | 4 | [Plan de tareas por hitos](docs/04-plan-de-tareas.md) | ✅ Aprobada |
-| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 ✅, H4 ✅ |
+| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 ✅, H4 ✅, H5 en curso |
 
 Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md) · [Candidatos al set de evaluación](evals/candidatos/)
 
@@ -109,10 +109,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-26 | 5 | **H4, segunda tanda:** 5 ofertas con presupuesto o plazos; Abel marca project a WRS Health ("Product Discovery & Project Manager") y aplicaría al resto. **Caso testigo reconstruido** con sus respuestas (empresa anonimizada). Nueva señal que resta: producto enlatado de terceros (Salesforce, SAP), por el no de Customertimes. Hay 2 de 3 `project` reales. |
 | 2026-11-26 | 5 | **H4 completo:** desde LinkedIn, Abel marca project a Keppri (Product Owner para un banco, vía staffing) y no aplicaría a BYMA (híbrido en Buenos Aires). Se agrega "Jefe de Producto" a la familia de rol. Set final: 29 casos (22 aplicaría, 3 no aplicaría, 3 project reales y el caso testigo); `npm run eval:estado` da completo. |
 | 2026-11-26 | 5 | Abel aprueba el **cierre del H4** y se mergea a main. |
+| 2026-11-26 | 5 | Abel aprueba arrancar el **H5**. Construido: capa de modelos con cadena Gemini → GitHub Models → Groq (cada proveedor con su presupuesto diario, pausa y tamaño de lote, porque los respaldos aceptan pedidos de ~8.000 tokens), prompt con perfil, señales y la regla de project aprendida en el H4, validación del JSON, reglas determinísticas (tope, project ≤ 65, preliminar, salario bajo), cola, `npm run eval` y el workflow **Evaluar scoring**. `--puntuar` en **Probar recolección**. 118 tests en verde. |
 
 ### Próximo paso
 
-H5 (scoring con la cadena Gemini → GitHub Models → Groq y `npm run eval`): falta la aprobación de Abel para arrancar. Después, cierre del H4 y H5 (scoring). Abel tiene más emails de LinkedIn de ejemplo (no borrarlos: el agente los lee en solo lectura).
+H5: Abel corre **Actions → Evaluar scoring** (primero con la cadena; después se comparan los respaldos) y se ajusta el prompt hasta cero falsos negativos y todos los project detectados. Después, cierre del H4 y H5 (scoring). Abel tiene más emails de LinkedIn de ejemplo (no borrarlos: el agente los lee en solo lectura).
 
 ### Cómo retomar en otro chat
 

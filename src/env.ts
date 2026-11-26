@@ -9,11 +9,15 @@ export interface Env {
   geminiModel: string;
   /** Respaldo 1 (GitHub Models). En Actions puede ser el GITHUB_TOKEN. */
   githubModelsToken?: string;
+  githubModelsModel: string;
   /** Respaldo 2 (Groq). */
   groqApiKey?: string;
+  groqModel: string;
 }
 
 export const GEMINI_MODEL_POR_DEFECTO = "gemini-3.6-flash";
+export const GITHUB_MODELS_MODEL_POR_DEFECTO = "openai/gpt-4.1-mini";
+export const GROQ_MODEL_POR_DEFECTO = "openai/gpt-oss-120b";
 
 export class EnvError extends Error {
   readonly faltantes: string[];
@@ -47,6 +51,24 @@ export function leerEnv(fuente: Record<string, string | undefined> = process.env
     geminiApiKey: valor("GEMINI_API_KEY")!,
     geminiModel: valor("GEMINI_MODEL") ?? GEMINI_MODEL_POR_DEFECTO,
     githubModelsToken: valor("GH_MODELS_TOKEN") ?? valor("GITHUB_TOKEN"),
+    githubModelsModel: valor("GH_MODELS_MODEL") ?? GITHUB_MODELS_MODEL_POR_DEFECTO,
     groqApiKey: valor("GROQ_API_KEY"),
+    groqModel: valor("GROQ_MODEL") ?? GROQ_MODEL_POR_DEFECTO,
+  };
+}
+
+export type EnvModelos = Pick<Env, "geminiApiKey" | "geminiModel" | "githubModelsToken" | "githubModelsModel" | "groqApiKey" | "groqModel">;
+
+/** Solo lo que necesitan los modelos (para `npm run eval`, que no toca Gmail). */
+export function leerEnvModelos(fuente: Record<string, string | undefined> = process.env): EnvModelos {
+  const valor = (k: string) => fuente[k]?.trim() || undefined;
+  if (!valor("GEMINI_API_KEY")) throw new EnvError(["GEMINI_API_KEY"]);
+  return {
+    geminiApiKey: valor("GEMINI_API_KEY")!,
+    geminiModel: valor("GEMINI_MODEL") ?? GEMINI_MODEL_POR_DEFECTO,
+    githubModelsToken: valor("GH_MODELS_TOKEN") ?? valor("GITHUB_TOKEN"),
+    githubModelsModel: valor("GH_MODELS_MODEL") ?? GITHUB_MODELS_MODEL_POR_DEFECTO,
+    groqApiKey: valor("GROQ_API_KEY"),
+    groqModel: valor("GROQ_MODEL") ?? GROQ_MODEL_POR_DEFECTO,
   };
 }

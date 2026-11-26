@@ -109,8 +109,17 @@ interface JobScore {
   redFlags: string[];
   seniorityFit: "under" | "fit" | "over";
   whyApply: string;
+  topes: string[];        // señales de tope encontradas (el código deja el score en ≤ 40)
+  evaluadoPor: string;    // "proveedor/modelo"
+  evaluadoEn: string;
 }
 ```
+
+**Reglas que aplica el código sobre la respuesta del modelo** (determinísticas, no dependen del modelo):
+- Sin descripción → `preliminary: true`.
+- Alguna señal de tope → score ≤ 40.
+- `roleType = project` → score ≤ 65 y ⚠️ "posible rol de proyecto" (HU-08 CA3).
+- Salario publicado debajo del mínimo → advertencia, sin bajar el score.
 
 ## Modelos y presupuesto de pedidos
 
@@ -126,7 +135,7 @@ interface JobScore {
 **Restricción (verificada en AI Studio el 2026-11-25):** 20 pedidos por día (RPD), 5 por minuto (RPM) y 250K tokens por minuto (TPM). La cuota es **por proyecto de Google Cloud**: si otros agentes usan una clave del mismo proyecto, la comparten.
 
 **Estrategia:**
-- **Lotes:** hasta 10 ofertas por pedido → un pedido devuelve un array de `JobScore`.
+- **Lotes:** hasta 10 ofertas por pedido en Gemini → un pedido devuelve un array de `JobScore`. Los respaldos aceptan pedidos más chicos (~8.000 tokens), así que cada proveedor arma su lote: GitHub Models 4 ofertas con hasta 2.500 caracteres de descripción cada una; Groq 3 ofertas con 2.000 caracteres y un pedido por minuto.
 - **Presupuesto diario:** ≤ 15 pedidos para scoring (≈ 150 ofertas) + 5 de reserva para reintentos.
 - **Cola:** lo que no entra hoy se evalúa mañana. La primera corrida (backlog de ~160 ofertas de Himalayas) puede tardar 1–2 días; después el volumen diario de ofertas nuevas es mucho menor.
 - **Contexto fijo** en cada pedido: perfil sin contacto + reglas de la Fase 2.

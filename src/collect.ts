@@ -1,16 +1,19 @@
 /**
- * H1–H3 · `npm run collect`: trae las ofertas de las fuentes, saca las repetidas, aplica los filtros duros
- * y lista las que pasan (con advertencias) y las descartadas (con motivo). Todavía sin modelo (H5).
+ * H1–H5 · `npm run collect`: trae las ofertas de las fuentes, saca las repetidas, aplica los filtros duros
+ * y lista las que pasan (con advertencias) y las descartadas (con motivo).
+ * `npm run collect -- --puntuar`: además puntúa con el modelo las que pasan y todavía no tienen puntaje (H5).
  */
 import { criterios } from "../config/criterios.ts";
 import { recolectarHimalayas } from "./collectors/himalayas.ts";
 import { recolectarLinkedIn } from "./collectors/linkedin.ts";
 import { crearClienteImap } from "./email/imap.ts";
-import { leerEnv } from "./env.ts";
+import { leerEnv, leerEnvModelos } from "./env.ts";
+import { crearCadena } from "./llm/proveedores.ts";
 import type { ResultadoRecoleccion } from "./collectors/tipos.ts";
 import type { Job } from "./job.ts";
 import { unificar } from "./pipeline/dedupe.ts";
 import { aplicarFiltrosDuros, type ResultadoFiltro } from "./pipeline/hard-filters.ts";
+import { puntuarOfertas } from "./pipeline/scoring.ts";
 import { cargarEstado, guardarEstado, registrarOfertas, type Estado } from "./state/store.ts";
 
 const DIA = 24 * 60 * 60 * 1000;
@@ -108,11 +111,41 @@ async function main() {
     (r.pasa ? pasan : descartadas).push([job, r]);
   }
 
+  // HU-07 / HU-08: puntaje del modelo para las que pasan y no tienen puntaje (la cola).
+  if (process.argv.includes("--puntuar")) {
+    const cola = pasan.filter(([j]) => !estado.jobs[j.id]!.score).map(([job, r]) => ({ job, advertencias: r.advertencias }));
+    console.log(`\nPuntuando ${cola.length} ofertas (en cola)…`);
+    try {
+      const cadena = crearCadena(leerEnvModelos(), { uso: estado.usoModelos, log: (l) => console.log(l) });
+      const r = await puntuarOfertas(cola, cadena, { log: (l) => console.log(l) });
+      for (const s of r.scores) estado.jobs[s.jobId]!.score = s;
+      estado.usoModelos = cadena.uso;
+      for (const e of r.errores) {
+        console.error(`⚠️  ${e}`);
+        huboErrores = true;
+      }
+      console.log(`Puntuadas: ${r.scores.length} · en cola para la próxima corrida: ${r.pendientes.length}`);
+    } catch (e) {
+      console.error(`❌ scoring: ${(e as Error).message}`);
+      huboErrores = true;
+    }
+  }
+
+  const scoreDe = (j: Job) => estado.jobs[j.id]!.score;
+  pasan.sort(([a], [b]) => (scoreDe(b)?.score ?? -1) - (scoreDe(a)?.score ?? -1));
   const marca = (j: Job) => (nuevas.has(j.id) ? "🆕" : "  ");
   console.log(`\n## ✅ Pasan: ${pasan.length}\n`);
   for (const [j, r] of pasan) {
-    console.log(`${marca(j)} ${linea(j)}`);
+    const s = scoreDe(j);
+    const puntaje = s ? `[${s.score}${s.preliminary ? "?" : ""}] ` : "";
+    console.log(`${marca(j)} ${puntaje}${linea(j)}`);
     for (const a of r.advertencias) console.log(`     ⚠️ ${a}`);
+    if (s) {
+      if (s.roleType !== "product") console.log(`     🔎 rol: ${s.roleType} · seniority: ${s.seniorityFit}`);
+      if (s.productCultureSignals.length) console.log(`     ✅ ${s.productCultureSignals.join(" · ")}`);
+      for (const f of [...s.redFlags, ...s.topes]) console.log(`     ⚠️ ${f}`);
+      console.log(`     Por qué aplicar: ${s.whyApply}`);
+    }
     console.log(`     ${j.url}`);
   }
 

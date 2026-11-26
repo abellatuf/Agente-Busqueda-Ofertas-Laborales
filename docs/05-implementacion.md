@@ -23,7 +23,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H2 · LinkedIn | ✅ Cerrado el 2026-11-25 | "Probar recolección" OK con el buzón real |
 | H3 · Dedupe y filtros duros | ✅ Aprobado por Abel (2026-11-26) | 58 de 168 pasan (Himalayas); 94 tests |
 | H4 · Set de evaluación | ✅ Aprobado por Abel (2026-11-26) | 29 casos: 22 aplicaría, 3 no aplicaría, 3 project reales + testigo |
-| H5 · Scoring | ⏳ | |
+| H5 · Scoring | 🟡 Construido, falta correr la evaluación con los modelos | |
 | H6 · Emails | ⏳ | |
 | H7 · Puesta en marcha | ⏳ | |
 | H8 · Validación | ⏳ | |
@@ -187,3 +187,27 @@ _Arrancado el 2026-11-26 con la aprobación de Abel._
 **Resultado:** 29 casos (22 aplicaría, 3 no aplicaría, 3 `project` reales y el caso testigo). `npm run eval:estado`: ✅ completo (HU-12 CA1).
 
 **Qué tiene que lograr el H5 con este set:** las 22 aplicaría con score ≥ 70 (HU-12 CA2); las 3 project reales y el testigo con `roleType = project` (HU-08 CA2); LURECRUITER (1), project que Abel igual aceptaría, con advertencia y sin desaparecer.
+
+## H5 · Scoring
+
+_Arrancado el 2026-11-26 con la aprobación de Abel._
+
+| Archivo | Qué hace | HU / RNF |
+|---|---|---|
+| `src/llm/tipos.ts` | Interfaz `Proveedor` (nombre, modelo, pausa, presupuesto diario, tamaño de lote) y `LlmError` (429 = cuota; 401/403/404/413 = configuración) | RNF-02 |
+| `src/llm/gemini.ts` | Proveedor principal: JSON con esquema (`responseSchema`), 15 pedidos/día, uno cada 15 s, lotes de 10 | RNF-02 |
+| `src/llm/openai-compatible.ts` | Respaldos GitHub Models (`openai/gpt-4.1-mini`, 100 pedidos/día, lotes de 4) y Groq (`openai/gpt-oss-120b`, 40 pedidos/día, lotes de 3, uno por minuto). Modelos configurables con `GH_MODELS_MODEL` y `GROQ_MODEL` | RNF-02 |
+| `src/llm/cadena.ts` | Cadena Gemini → GitHub Models → Groq: 429 o configuración → pasa al siguiente; otro error o JSON inválido → un reintento y después el siguiente. Cuenta los pedidos por día (hora Argentina) | RNF-02 |
+| `src/pipeline/scoring.ts` | Prompt (perfil + señales + rúbrica + regla de project), esquema, validación del JSON, reglas determinísticas y `puntuarOfertas` con cola | HU-07, HU-08 |
+| `scripts/eval.ts` → `npm run eval` | Corre el scoring sobre el set y lo compara con las etiquetas. `-- --solo groq` usa un solo proveedor, para comparar modelos | HU-12 CA2–CA3 |
+| `.github/workflows/evaluar.yml` | Workflow manual **Evaluar scoring**, con selector de proveedor | HU-12 CA3 |
+| `src/collect.ts` | Con `--puntuar` (casilla en **Probar recolección**) puntúa las que pasan y no tienen puntaje; guarda el puntaje y el uso diario en el estado | HU-07, RNF-02 |
+
+**Decisiones del prompt, tomadas del set de evaluación:**
+- "Project" es que el centro del rol sea cumplir alcance, plazos, presupuesto e hitos, o tomar pedidos de clientes como proyectos. Coordinar, escribir historias o hacer UAT no alcanza (Lifted, Nearshore y Enumerate eran "aplicaría").
+- Ante la duda entre 65 y 75 en un rol de producto viable, 70 o más: Abel aplica a la mayoría de los PM/PO remotos aunque el dominio sea nuevo.
+- Híbrido de una empresa local atada a una oficina lejos de Tandil → resta fuerte (BYMA); híbrido en una empresa internacional con muchos países → resta poco (Diffco, Jeeves eran "aplicaría").
+
+**Tests (118, sin red):** cadena (429, reintentos, presupuesto por día en hora Argentina, pausas), clientes (headers, JSON con esquema), validación, reglas determinísticas y lotes por proveedor.
+
+**Pendiente:** correr **Evaluar scoring** con los modelos reales (solo en Actions: las claves no están en la máquina de Abel) y ajustar el prompt hasta aprobar.

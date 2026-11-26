@@ -6,7 +6,9 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Job } from "../job.ts";
+import type { UsoDiario } from "../llm/cadena.ts";
 import type { ResultadoFiltro } from "../pipeline/hard-filters.ts";
+import type { JobScore } from "../pipeline/scoring.ts";
 
 export interface OfertaGuardada {
   job: Job;
@@ -14,6 +16,8 @@ export interface OfertaGuardada {
   lastSeenAt: string;
   /** Resultado de los filtros duros de la última corrida (RNF-06). */
   filtro?: ResultadoFiltro;
+  /** Puntaje del modelo (H5). Sin puntaje y pasando los filtros = en cola. */
+  score?: JobScore;
 }
 
 export interface Estado {
@@ -21,6 +25,8 @@ export interface Estado {
   jobs: Record<string, OfertaGuardada>;
   /** Última lectura exitosa de cada fuente (ISO), para no releer todo el buzón. */
   ultimaLectura?: Record<string, string>;
+  /** Pedidos a los modelos usados hoy, para respetar el presupuesto diario entre corridas (RNF-02). */
+  usoModelos?: UsoDiario;
 }
 
 export const RUTA_POR_DEFECTO = new URL("../../data/jobs.json", import.meta.url);
