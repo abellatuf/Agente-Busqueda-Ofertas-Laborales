@@ -22,7 +22,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H1 · Himalayas | ✅ Construido el 2026-11-25 | 165 ofertas en la corrida real |
 | H2 · LinkedIn | ✅ Cerrado el 2026-11-25 | "Probar recolección" OK con el buzón real |
 | H3 · Dedupe y filtros duros | ✅ Aprobado por Abel (2026-11-26) | 58 de 168 pasan (Himalayas); 94 tests |
-| H4 · Set de evaluación | 🟡 Completo, falta la aprobación de Abel | 29 casos: 22 aplicaría, 3 no aplicaría, 3 project reales + testigo |
+| H4 · Set de evaluación | ✅ Aprobado por Abel (2026-11-26) | 29 casos: 22 aplicaría, 3 no aplicaría, 3 project reales + testigo |
 | H5 · Scoring | ⏳ | |
 | H6 · Emails | ⏳ | |
 | H7 · Puesta en marcha | ⏳ | |
