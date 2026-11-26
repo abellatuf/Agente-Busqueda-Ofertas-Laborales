@@ -121,7 +121,7 @@ interface JobScore {
 - `roleType = project` → score ≤ 65 y ⚠️ "posible rol de proyecto" (HU-08 CA3).
 - `roleType = mixed` → ⚠️ "rol mixto producto/proyecto", sin tope.
 
-**Cadena ante fallas:** 429 o configuración (401/403/404/413, o un 200 que no es JSON) → siguiente proveedor. 5xx o sin conexión → espera 20 s y reintenta, sin gastar presupuesto. Si un proveedor falla dos veces seguidas, queda fuera por el resto de la corrida.
+**Cadena ante fallas:** 429 o configuración (401/403/404/413, o un 200 que no es JSON) → siguiente proveedor. 5xx o sin conexión → hasta 4 reintentos con esperas de 20, 40, 80 y 160 s (~5 min), sin gastar presupuesto. Respuesta mala (JSON inválido) → un reintento. Un proveedor que agota sus reintentos queda fuera por el resto de la corrida.
 - Salario publicado debajo del mínimo → advertencia, sin bajar el score.
 
 ## Modelos y presupuesto de pedidos

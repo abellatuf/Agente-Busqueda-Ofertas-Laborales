@@ -3,7 +3,7 @@
  * - 429 (cuota) o error de configuración: se pasa al siguiente sin reintentar.
  * - Otro error o respuesta inválida: se reintenta una vez con el mismo; si vuelve a fallar, al siguiente,
  *   y ese proveedor queda fuera por el resto de la corrida.
- * - 5xx (saturado) o sin conexión: no cuenta para el presupuesto y se espera 20 s antes de reintentar.
+ * - 5xx (saturado) o sin conexión: no cuenta para el presupuesto; hasta 4 reintentos con esperas de 20, 40, 80 y 160 s.
  * - Cada proveedor respeta su pausa entre pedidos y su presupuesto diario.
  * - Si fallan todos, el lote queda en cola para la próxima corrida.
  */
@@ -40,10 +40,13 @@ export class RespuestaInvalidaError extends Error {
 
 export const fechaArgentina = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "America/Argentina/Buenos_Aires" });
 
-/** Espera antes de reintentar cuando el modelo está saturado (503 "high demand") o no hubo conexión. */
-export const ESPERA_SI_ESTA_SATURADO_MS = 20_000;
+/**
+ * Esperas antes de cada reintento cuando el modelo está saturado (503 "high demand") o no hubo conexión:
+ * los picos de Gemini duran minutos, así que se espera cada vez más (~5 min en total) antes de pasar al siguiente.
+ */
+export const ESPERAS_SI_ESTA_SATURADO_MS = [20_000, 40_000, 80_000, 160_000];
 
-const dormir =(ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const dormir = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export interface OpcionesCadena {
   uso?: UsoDiario;
@@ -91,7 +94,9 @@ export class Cadena {
         motivos.push(`${p.nombre}: ${fuera}`);
         continue;
       }
-      for (let intento = 1; intento <= 2; intento++) {
+      let fallas = 0; // respuestas malas (JSON inválido, error de la API que no es saturación)
+      let saturaciones = 0; // 5xx o sin conexión
+      for (let intento = 1; ; intento++) {
         if ((this.uso.pedidos[p.nombre] ?? 0) >= p.presupuestoDiario) {
           this.fuera.set(p.nombre, `presupuesto diario usado (${p.presupuestoDiario} pedidos)`);
           break;
@@ -101,7 +106,14 @@ export class Cadena {
         try {
           const { pedido, validar } = armar(p);
           const texto = await p.generarJson(pedido);
-          return { valor: validar(texto), proveedor: p.nombre, modelo: p.modelo };
+          let valor: T;
+          try {
+            valor = validar(texto);
+          } catch (e) {
+            // El modelo respondió, pero mal: es una falla, no una saturación.
+            throw e instanceof RespuestaInvalidaError ? e : new RespuestaInvalidaError((e as Error).message);
+          }
+          return { valor, proveedor: p.nombre, modelo: p.modelo };
         } catch (e) {
           const err = e as Error;
           if (err instanceof LlmError && (err.esCuota || err.esConfiguracion)) {
@@ -111,15 +123,20 @@ export class Cadena {
           }
           // Saturado (5xx) o sin conexión: el pedido no se procesó, así que no gasta presupuesto; se espera antes de reintentar.
           const sinRespuesta = (err instanceof LlmError && err.esSaturacion) || !(err instanceof LlmError || err instanceof RespuestaInvalidaError);
-          if (sinRespuesta) this.uso.pedidos[p.nombre]! -= 1;
           this.log(`⚠️  ${p.nombre} (intento ${intento}): ${err.message}`);
-          if (intento === 1) {
-            if (sinRespuesta) await this.esperar(ESPERA_SI_ESTA_SATURADO_MS);
-            continue;
-          }
-          // Falló dos veces seguidas: no se lo vuelve a usar en esta corrida (no gasta pedidos en cada lote).
-          this.fuera.set(p.nombre, `falló dos veces seguidas (${err.message})`);
+          if (sinRespuesta) {
+            this.uso.pedidos[p.nombre]! -= 1;
+            const espera = ESPERAS_SI_ESTA_SATURADO_MS[saturaciones++];
+            if (espera !== undefined) {
+              this.log(`   espero ${espera / 1000} s y reintento`);
+              await this.esperar(espera);
+              continue;
+            }
+          } else if (++fallas < 2) continue;
+          // No se lo vuelve a usar en esta corrida (no gasta pedidos ni minutos en cada lote).
+          this.fuera.set(p.nombre, sinRespuesta ? `sigue saturado después de ${saturaciones} intentos (${err.message})` : `falló dos veces (${err.message})`);
           this.log(`   → ${p.nombre} queda fuera por esta corrida`);
+          break;
         }
       }
       const motivo = this.fuera.get(p.nombre);

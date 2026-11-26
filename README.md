@@ -112,6 +112,7 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-26 | 5 | Abel aprueba arrancar el **H5**. Construido: capa de modelos con cadena Gemini → GitHub Models → Groq (cada proveedor con su presupuesto diario, pausa y tamaño de lote, porque los respaldos aceptan pedidos de ~8.000 tokens), prompt con perfil, señales y la regla de project aprendida en el H4, validación del JSON, reglas determinísticas (tope, project ≤ 65, preliminar, salario bajo), cola, `npm run eval` y el workflow **Evaluar scoring**. `--puntuar` en **Probar recolección**. 118 tests en verde. |
 | 2026-11-26 | 5 | **Primera corrida de Evaluar scoring: no aprueba (9 fallas).** Gemini saturado (503) y GitHub Models devolviendo `OK`: evaluó todo Groq. Se arregla la cadena (espera ante 5xx, sin gastar presupuesto; proveedor que falla dos veces queda fuera; 200 no-JSON = configuración). Abel decide que un rol **mixto** lleve aviso sin tope (HU-08 CA2–CA3 ajustados). Se recalibra el peso de las señales que restan. |
 | 2026-11-26 | 5 | **Segunda corrida (solo Gemini): 5 fallas, todas falsos negativos.** La cadena ya tolera la saturación (3 pedidos para 29 casos). Los 4 project detectados y las 3 no_aplicaría debajo de las buenas. Se ajusta el prompt: requisitos de años, dominio o herramienta que no cumple restan poco y no bajan de 70. |
+| 2026-11-26 | 5 | **Tercera corrida: Gemini saturado (503) en los dos intentos, nada evaluado.** La cadena ahora espera hasta ~5 min (20, 40, 80 y 160 s) antes de dejar a un proveedor saturado. |
 
 ### Próximo paso
 

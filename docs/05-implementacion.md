@@ -225,3 +225,8 @@ _Arrancado el 2026-11-26 con la aprobación de Abel._
 - Project: los 4 detectados (Keppri y el testigo como project; WRS Health y LURECRUITER como mixto). BYMA, OPSWAT y Customertimes quedaron entre 48 y 52, debajo de las buenas.
 - 5 falsos negativos (52–68) con la misma causa: el modelo bajaba de 70 por **requisitos que Abel no cumple del todo** (4+ años en biotecnología en Avam, Microsoft Dynamics excluyente en Talent Connect, 10+ años en Infinite Lambda, 1–3 años en Enumerate) y por ser Product Analyst (Bluelight).
 - **Ajuste del prompt:** años, dominio o herramienta que no cumple restan ~5 puntos y no bajan de 70 a un rol de producto viable; se muestran en redFlags. A 40–69 solo van la jerarquía Director/VP o un título junior/trainee, no los años.
+
+### Tercera corrida (2026-11-26, solo Gemini)
+
+- Gemini respondió 503 dos veces seguidas (20 s de espera) y quedó fuera: 0 casos evaluados, el prompt no se midió.
+- **Ajuste de la cadena:** ante saturación, hasta 4 reintentos con esperas de 20, 40, 80 y 160 s (~5 min) antes de pasar al siguiente proveedor; siguen sin gastar presupuesto. Un error al validar la respuesta cuenta como falla (un reintento), nunca como saturación.
