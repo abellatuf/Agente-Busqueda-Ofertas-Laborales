@@ -46,6 +46,21 @@ export class LlmError extends Error {
   get esConfiguracion(): boolean {
     return [401, 403, 404, 413].includes(this.status);
   }
+  /** 5xx: el modelo está saturado o caído ("high demand"). Se reintenta después de una espera, sin gastar presupuesto. */
+  get esSaturacion(): boolean {
+    return this.status >= 500;
+  }
+}
+
+/** Lee el cuerpo de una respuesta 200 como JSON; si no lo es (ej.: un proxy que responde "OK"), es un error de configuración. */
+export async function leerJson<T>(proveedor: string, respuesta: Response): Promise<T> {
+  const texto = await respuesta.text();
+  try {
+    return JSON.parse(texto) as T;
+  } catch {
+    const tipo = respuesta.headers.get("content-type") ?? "sin content-type";
+    throw new LlmError(proveedor, 404, `${proveedor} devolvió algo que no es JSON (${tipo}): "${texto.slice(0, 80).trim()}". Revisá la URL, el token y el modelo.`);
+  }
 }
 
 /** Mensaje de error de una API (JSON con `error.message` o texto), recortado y sin secretos. */

@@ -2,7 +2,7 @@
  * H5 · Respaldos del scoring con API compatible con OpenAI (chat completions): GitHub Models y Groq.
  * Los dos comparten este cliente; cambian la URL, el token y el modelo.
  */
-import { LlmError, mensajeDeError, type Fetch, type PedidoJson, type Proveedor } from "./tipos.ts";
+import { leerJson, LlmError, mensajeDeError, type Fetch, type PedidoJson, type Proveedor } from "./tipos.ts";
 
 interface Config {
   nombre: string;
@@ -43,7 +43,7 @@ function crear(c: Config, fetchImpl: Fetch): Proveedor {
         const detalle = mensajeDeError(await respuesta.text().catch(() => ""));
         throw new LlmError(c.nombre, respuesta.status, `${c.nombre} (${c.modelo}) respondió ${respuesta.status}: ${detalle}`);
       }
-      const datos = (await respuesta.json()) as { choices?: { message?: { content?: string } }[] };
+      const datos = await leerJson<{ choices?: { message?: { content?: string } }[] }>(c.nombre, respuesta);
       const texto = datos.choices?.[0]?.message?.content ?? "";
       if (!texto) throw new LlmError(c.nombre, 200, `${c.nombre} respondió sin texto.`);
       return texto;

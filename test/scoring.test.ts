@@ -34,6 +34,7 @@ describe("prompt", () => {
     expect(t).toContain("Product Manager / Product Owner con **6+ años**");
     expect(t).toContain("AI Product Manager");
     expect(t).toMatch(/coordinar al equipo, escribir historias, refinar backlog o hacer UAT \*\*no\*\* convierte/);
+    expect(t).toContain("Ante la duda entre project y mixed, elegí mixed");
     expect(t).toContain("implementar o configurar un producto enlatado");
     expect(t).not.toMatch(/@|https?:\/\//);
   });
@@ -76,6 +77,12 @@ describe("ajustar: reglas determinísticas", () => {
     const r = ajustar({ ...base, score: 82, roleType: "project" }, job("a"), "g");
     expect(r.score).toBe(65);
     expect(r.redFlags).toContain("posible rol de proyecto");
+  });
+
+  it("rol mixto → aviso sin bajar el score", () => {
+    const r = ajustar({ ...base, score: 78, roleType: "mixed" }, job("a"), "g");
+    expect(r.score).toBe(78);
+    expect(r.redFlags).toContain("rol mixto producto/proyecto");
   });
 
   it("salario publicado debajo del mínimo → advertencia, sin bajar el score", () => {

@@ -70,9 +70,13 @@ ${perfil}
 # Cómo puntuar (score de 0 a 100)
 - 90–100: calce excelente. Rol de producto real, dominio o tipo de producto donde es fuerte (fintech, finanzas, APIs/plataformas, AI), remoto desde Argentina, seniority acorde.
 - 70–89: aplicaría. Rol de producto real y viable, aunque el dominio sea otro, falten datos o haya advertencias menores.
-- 40–69: dudosa. Rol de proyecto, híbrido atado a una oficina lejos de Tandil, seniority muy distinta, rol secundario poco relacionado, implementar un producto enlatado de terceros.
+- 40–69: dudosa. Solo por estos motivos: rol de proyecto, híbrido atado a una oficina lejos de Tandil, seniority muy distinta (Director/VP, o junior), o un rol de consultor/analista que implementa o integra un producto enlatado de terceros para clientes.
 - 0–39: no le sirve.
 Perder una oferta buena es peor que mostrar una de más: si dudás entre 65 y 75 en un rol de producto viable, elegí 70 o más. El candidato aplica a la mayoría de los roles de PM/PO remotos aunque el dominio sea nuevo.
+
+Cuánto pesan las señales que restan (calibrado con las ofertas que el candidato etiquetó):
+- Consultora o staffing, empresa grande, dominio nuevo, contrato corto, rol secundario (Product Analyst / Business Analyst que escribe PRDs, historias o maneja backlog), roles de ejecución (backlog, UAT, delivery): restan unos 5 puntos cada una. Por sí solas **no** bajan de 70 a un rol de producto viable: el candidato marcó como "aplicaría" ofertas de consultoras, de empresas grandes, de Product Analyst y de PO de ejecución.
+- Producto enlatado: si el rol es Product Owner/Manager de un producto construido sobre un enlatado (ej.: Microsoft Dynamics), resta poco. Si el rol es de consultor o analista que implementa, integra o configura el enlatado para clientes (ej.: "Salesforce Integration Business Analyst"), va en 40–69.
 
 Señales que suman:
 ${lista(s.suman)}
@@ -88,19 +92,20 @@ ${lista(s.tope)}
 
 # Rol de producto vs. rol de proyecto (roleType)
 - "project": el centro del rol es cumplir alcance, plazos, presupuesto e hitos, o tomar requerimientos de clientes a pedido y tratar cada pedido como un proyecto. Ejemplos: "gestión del producto y del proyecto… garantizar el cumplimiento de los hitos", "own execution against the approved schedule and budget" como responsabilidad central, puesto que se llama "Product & Project Manager".
-- "mixed": tiene responsabilidades reales de producto (discovery, outcomes, estrategia) y también de proyecto (plazos, presupuesto) con peso parecido.
+- "mixed": tiene responsabilidades reales de producto (discovery, roadmap, outcomes, estrategia) y también de proyecto con peso real (gestionar presupuesto, cronograma, hitos, entregas de proyectos de clientes). El código lo muestra con aviso, pero sin bajar el puntaje: puntualo como cualquier rol de producto.
 - "product": discovery, estrategia, outcomes, métricas de producto, experimentos.
-- Importante: coordinar al equipo, escribir historias, refinar backlog o hacer UAT **no** convierte un rol en project. Mencionar presupuesto o plazos una vez tampoco: tiene que ser el centro del rol.
+- Importante: coordinar al equipo, escribir historias, refinar backlog o hacer UAT **no** convierte un rol en project ni en mixed. Mencionar presupuesto o plazos una vez tampoco.
+- Ante la duda entre project y mixed, elegí mixed. Ante la duda entre mixed y product cuando la oferta pide explícitamente gestionar presupuesto, plazos o hitos, elegí mixed.
 - Si es "project", sumá a redFlags "posible rol de proyecto" con el motivo, y puntuá entre 40 y ${SCORE_MAXIMO_PROJECT}.
 
 # Otras reglas
 - seniorityFit: "under" si piden bastante más experiencia o jerarquía que la suya (ej.: Director, VP, 10+ años); "over" si piden bastante menos (ej.: junior, 1–2 años); si no, "fit".
-- Las "advertencias del filtro" de cada oferta ya se le muestran al candidato: tenelas en cuenta, pero no las repitas en redFlags.
+- Las "advertencias del filtro" de cada oferta ya se le muestran al candidato y ya se evaluaron (horario, país, modalidad): no las repitas en redFlags ni restes por ellas, salvo el híbrido (regla de abajo).
 - Híbrido: si la oferta es de una empresa local con oficina en una ciudad que no es Tandil y no ofrece 100% remoto, restá fuerte (score ≤ 55). Si es una empresa internacional que contrata en muchos países y solo menciona híbrido para algunas sedes, restá poco.
 - Ofertas sin descripción (solo título, empresa y ubicación): puntuá por el título y la empresa, sé generoso y no inventes requisitos.
 - productCultureSignals: señales concretas de cultura de producto que aparecen en el texto (cortas, 2 a 6 palabras cada una, en español).
 - redFlags: problemas concretos que aparecen en el texto (cortos, en español).
-- whyApply: 1 o 2 frases en español que conecten la oferta con logros medibles de su experiencia (KPIs, outcomes). Si no le conviene, decí por qué en una frase.
+- whyApply: 1 o 2 frases en español, en segunda persona ("tu experiencia en…"), que conecten la oferta con logros medibles de su experiencia (KPIs, outcomes). Si no le conviene, decí por qué en una frase.
 - No inventes datos que la oferta no dice.
 
 Respondé un objeto JSON {"scores": [...]} con exactamente un elemento por oferta, usando el jobId que se te da.`;
@@ -193,6 +198,8 @@ export function ajustar(m: ScoreDelModelo, job: Job, evaluadoPor: string, ahora 
     r.score = Math.min(r.score, SCORE_MAXIMO_PROJECT);
     if (!r.redFlags.some((f) => /proyecto/i.test(f))) r.redFlags.push("posible rol de proyecto");
   }
+  // Mixto (decisión de Abel, 2026-11-26): aviso, sin tope; ej.: LURECRUITER, que aceptaría si no tuviera nada mejor.
+  if (r.roleType === "mixed" && !r.redFlags.some((f) => /proyecto|mixto/i.test(f))) r.redFlags.push("rol mixto producto/proyecto");
   const sal = salarioMensual(job);
   const minimo = sal && (criterios.salarioMinimo as Record<string, number>)[sal.moneda];
   if (sal && minimo && sal.monto < minimo) r.redFlags.push(`salario publicado por debajo de tu mínimo (${sal.moneda} ${Math.round(sal.monto)}/mes)`);

@@ -110,6 +110,7 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-26 | 5 | **H4 completo:** desde LinkedIn, Abel marca project a Keppri (Product Owner para un banco, vía staffing) y no aplicaría a BYMA (híbrido en Buenos Aires). Se agrega "Jefe de Producto" a la familia de rol. Set final: 29 casos (22 aplicaría, 3 no aplicaría, 3 project reales y el caso testigo); `npm run eval:estado` da completo. |
 | 2026-11-26 | 5 | Abel aprueba el **cierre del H4** y se mergea a main. |
 | 2026-11-26 | 5 | Abel aprueba arrancar el **H5**. Construido: capa de modelos con cadena Gemini → GitHub Models → Groq (cada proveedor con su presupuesto diario, pausa y tamaño de lote, porque los respaldos aceptan pedidos de ~8.000 tokens), prompt con perfil, señales y la regla de project aprendida en el H4, validación del JSON, reglas determinísticas (tope, project ≤ 65, preliminar, salario bajo), cola, `npm run eval` y el workflow **Evaluar scoring**. `--puntuar` en **Probar recolección**. 118 tests en verde. |
+| 2026-11-26 | 5 | **Primera corrida de Evaluar scoring: no aprueba (9 fallas).** Gemini saturado (503) y GitHub Models devolviendo `OK`: evaluó todo Groq. Se arregla la cadena (espera ante 5xx, sin gastar presupuesto; proveedor que falla dos veces queda fuera; 200 no-JSON = configuración). Abel decide que un rol **mixto** lleve aviso sin tope (HU-08 CA2–CA3 ajustados). Se recalibra el peso de las señales que restan. |
 
 ### Próximo paso
 

@@ -1,7 +1,9 @@
 /**
  * H5 · Cadena de respaldo (RNF-02): Gemini → GitHub Models → Groq.
  * - 429 (cuota) o error de configuración: se pasa al siguiente sin reintentar.
- * - Otro error o respuesta inválida: se reintenta una vez con el mismo; si vuelve a fallar, al siguiente.
+ * - Otro error o respuesta inválida: se reintenta una vez con el mismo; si vuelve a fallar, al siguiente,
+ *   y ese proveedor queda fuera por el resto de la corrida.
+ * - 5xx (saturado) o sin conexión: no cuenta para el presupuesto y se espera 20 s antes de reintentar.
  * - Cada proveedor respeta su pausa entre pedidos y su presupuesto diario.
  * - Si fallan todos, el lote queda en cola para la próxima corrida.
  */
@@ -38,7 +40,10 @@ export class RespuestaInvalidaError extends Error {
 
 export const fechaArgentina = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "America/Argentina/Buenos_Aires" });
 
-const dormir = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+/** Espera antes de reintentar cuando el modelo está saturado (503 "high demand") o no hubo conexión. */
+export const ESPERA_SI_ESTA_SATURADO_MS = 20_000;
+
+const dormir =(ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export interface OpcionesCadena {
   uso?: UsoDiario;
@@ -104,8 +109,17 @@ export class Cadena {
             this.log(`⚠️  ${p.nombre}: ${err.message} → paso al siguiente modelo`);
             break;
           }
+          // Saturado (5xx) o sin conexión: el pedido no se procesó, así que no gasta presupuesto; se espera antes de reintentar.
+          const sinRespuesta = (err instanceof LlmError && err.esSaturacion) || !(err instanceof LlmError || err instanceof RespuestaInvalidaError);
+          if (sinRespuesta) this.uso.pedidos[p.nombre]! -= 1;
           this.log(`⚠️  ${p.nombre} (intento ${intento}): ${err.message}`);
-          if (intento === 2) motivos.push(`${p.nombre}: ${err.message}`);
+          if (intento === 1) {
+            if (sinRespuesta) await this.esperar(ESPERA_SI_ESTA_SATURADO_MS);
+            continue;
+          }
+          // Falló dos veces seguidas: no se lo vuelve a usar en esta corrida (no gasta pedidos en cada lote).
+          this.fuera.set(p.nombre, `falló dos veces seguidas (${err.message})`);
+          this.log(`   → ${p.nombre} queda fuera por esta corrida`);
         }
       }
       const motivo = this.fuera.get(p.nombre);

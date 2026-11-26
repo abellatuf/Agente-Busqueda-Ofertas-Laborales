@@ -2,7 +2,7 @@
  * Cliente de Gemini (API REST de Google AI Studio).
  * H0: verificar la conexión (`generarTexto`). H5: proveedor principal del scoring (`crearProveedorGemini`).
  */
-import { LlmError, mensajeDeError, type Fetch, type PedidoJson, type Proveedor } from "./tipos.ts";
+import { leerJson, LlmError, mensajeDeError, type Fetch, type PedidoJson, type Proveedor } from "./tipos.ts";
 
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 
@@ -35,9 +35,7 @@ async function llamar(apiKey: string, modelo: string, cuerpo: unknown, fetchImpl
     throw new GeminiError(respuesta.status, `Gemini respondió ${respuesta.status}${pista}: ${detalle}`);
   }
 
-  const datos = (await respuesta.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
-  };
+  const datos = await leerJson<{ candidates?: { content?: { parts?: { text?: string }[] } }[] }>("gemini", respuesta);
   const texto = datos.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
   if (!texto) throw new GeminiError(200, "Gemini respondió sin texto.");
   return texto;

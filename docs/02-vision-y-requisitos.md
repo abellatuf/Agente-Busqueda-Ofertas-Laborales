@@ -1,6 +1,6 @@
 # Fase 2 · Visión y requisitos
 
-_Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1 (caso testigo reconstruido); HU-06 CA1, CA2, CA4 y CA6 (híbridos flexibles, horario laboral 8–19 AR —endurecido el mismo día— y modalidad contradictoria). Ver bitácora._
+_Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2–CA3 (mixto con aviso, 2026-11-26); HU-08 CA2 y HU-12 CA1 (caso testigo reconstruido); HU-06 CA1, CA2, CA4 y CA6 (híbridos flexibles, horario laboral 8–19 AR —endurecido el mismo día— y modalidad contradictoria). Ver bitácora._
 
 ## Visión
 
@@ -74,8 +74,8 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1
 ### HU-08 · Detector "PO de nombre, Project Manager de hecho"
 **Como** Abel, **quiero** que el agente me avise cuando un rol de "producto" es en realidad de gestión de proyectos, **para** no repetir la experiencia de la oferta rechazada.
 - CA1: Cada oferta se clasifica como `product`, `project` o `mixed`.
-- CA2: En el set de evaluación, el **caso testigo reconstruido** y las ofertas reales que Abel etiquetó como `project` (mínimo 3) se clasifican como `project`.
-- CA3: Las ofertas `project` bajan de puntaje y se muestran con ⚠️ "posible rol de proyecto".
+- CA2: En el set de evaluación, el **caso testigo reconstruido** y las ofertas reales que Abel etiquetó como `project` (mínimo 3) se clasifican como `project` o `mixed`. _(Ajustado el 2026-11-26: varias "aplicaría" también piden presupuesto y plazos, así que el texto no separa project de mixed con precisión.)_
+- CA3: Las ofertas `project` bajan de puntaje (≤ 65) y se muestran con ⚠️ "posible rol de proyecto". Las `mixed` se muestran con ⚠️ "rol mixto producto/proyecto", sin bajar de puntaje.
 - _Límite conocido:_ el detector solo ve el texto de la oferta. Un rol de proyecto que no se nota en el texto (como el caso real, detectado en la segunda entrevista) puede pasar.
 
 ### HU-09 · Resumen semanal

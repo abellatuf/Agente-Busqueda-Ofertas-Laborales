@@ -86,6 +86,19 @@ describe("cadena de respaldo (RNF-02)", () => {
     expect(esperas).toEqual([10_000]);
   });
 
+  it("saturado (503): espera, reintenta sin gastar presupuesto y, si sigue, queda fuera por la corrida", async () => {
+    const esperas: number[] = [];
+    const saturado = () => new LlmError("gemini", 503, "high demand");
+    const a = falso("gemini", [saturado(), saturado()]);
+    const b = falso("groq", ['{"ok":1}', '{"ok":2}']);
+    const cadena = new Cadena([a.p, b.p], { esperar: async (ms) => void esperas.push(ms) });
+    expect((await cadena.pedir(armar)).proveedor).toBe("groq");
+    expect((await cadena.pedir(armar)).proveedor).toBe("groq");
+    expect(a.llamadas).toHaveLength(2); // no lo vuelve a intentar en el segundo lote
+    expect(esperas).toContain(20_000);
+    expect(cadena.uso.pedidos.gemini).toBe(0);
+  });
+
   it("RespuestaInvalidaError es un error común: se reintenta", () => {
     expect(new RespuestaInvalidaError("x")).toBeInstanceOf(Error);
   });
@@ -120,5 +133,12 @@ describe("clientes de los proveedores", () => {
     const err = await crearProveedorGroq({ token: "t", modelo: "m" }, cuota).generarJson({ sistema: "s", usuario: "u", esquema: {} }).catch((e) => e);
     expect(err).toBeInstanceOf(LlmError);
     expect((err as LlmError).esCuota).toBe(true);
+  });
+
+  it("un 200 que no es JSON (ej.: \"OK\") sale como error de configuración, sin reintentos", async () => {
+    const ok = (async () => new Response("OK\n", { headers: { "content-type": "text/plain" } })) as unknown as typeof fetch;
+    const err = await crearProveedorGroq({ token: "t", modelo: "m" }, ok).generarJson({ sistema: "s", usuario: "u", esquema: {} }).catch((e) => e);
+    expect((err as LlmError).esConfiguracion).toBe(true);
+    expect((err as LlmError).message).toMatch(/no es JSON \(text\/plain\): "OK"/);
   });
 });

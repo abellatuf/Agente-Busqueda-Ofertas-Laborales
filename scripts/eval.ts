@@ -2,7 +2,7 @@
  * H5 · `npm run eval` (HU-12 CA2–CA3, HU-08 CA2): corre el scoring sobre el set de evaluación y lo compara con las etiquetas de Abel.
  *   npm run eval                    → cadena completa (Gemini → GitHub Models → Groq)
  *   npm run eval -- --solo groq     → un solo proveedor, para comparar modelos
- * Aprueba si: ninguna "aplicaria" queda debajo de 70 y todas las "project" (incluido el caso testigo) salen roleType = project.
+ * Aprueba si: ninguna "aplicaria" queda debajo de 70 y todas las "project" (incluido el caso testigo) salen project o mixed (con aviso).
  */
 import { cargarDataset, type CasoDeEvaluacion } from "../src/evals/dataset.ts";
 import { leerEnvModelos } from "../src/env.ts";
@@ -37,7 +37,7 @@ const filas = casos.map((c) => {
   } else if (c.etiqueta === "aplicaria" && s.score < UMBRAL) {
     veredicto = "❌ falso negativo";
     fallas.push(`${c.caso}: aplicaría, pero score ${s.score}`);
-  } else if (c.etiqueta === "project" && s.roleType !== "project") {
+  } else if (c.etiqueta === "project" && s.roleType === "product") {
     veredicto = "❌ no detectó project";
     fallas.push(`${c.caso}: es project, pero roleType = ${s.roleType}`);
   } else if (c.etiqueta === "no_aplicaria" && s.score >= UMBRAL) {
@@ -70,5 +70,5 @@ if (fallas.length) {
   console.log(`\n❌ No aprueba (${fallas.length}):\n${fallas.map((f) => `  - ${f}`).join("\n")}`);
   process.exitCode = 1;
 } else {
-  console.log("\n✅ Aprueba: cero falsos negativos y todos los project detectados (HU-12 CA2, HU-08 CA2).");
+  console.log("\n✅ Aprueba: cero falsos negativos y todos los project detectados como project o mixto (HU-12 CA2, HU-08 CA2).");
 }

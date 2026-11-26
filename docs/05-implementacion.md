@@ -186,7 +186,7 @@ _Arrancado el 2026-11-26 con la aprobación de Abel._
 
 **Resultado:** 29 casos (22 aplicaría, 3 no aplicaría, 3 `project` reales y el caso testigo). `npm run eval:estado`: ✅ completo (HU-12 CA1).
 
-**Qué tiene que lograr el H5 con este set:** las 22 aplicaría con score ≥ 70 (HU-12 CA2); las 3 project reales y el testigo con `roleType = project` (HU-08 CA2); LURECRUITER (1), project que Abel igual aceptaría, con advertencia y sin desaparecer.
+**Qué tiene que lograr el H5 con este set:** las 22 aplicaría con score ≥ 70 (HU-12 CA2); las 3 project reales y el testigo con `roleType = project` o `mixed` (HU-08 CA2, ajustado el 2026-11-26); LURECRUITER (1), project que Abel igual aceptaría, con advertencia y sin desaparecer.
 
 ## H5 · Scoring
 
@@ -211,3 +211,10 @@ _Arrancado el 2026-11-26 con la aprobación de Abel._
 **Tests (118, sin red):** cadena (429, reintentos, presupuesto por día en hora Argentina, pausas), clientes (headers, JSON con esquema), validación, reglas determinísticas y lotes por proveedor.
 
 **Pendiente:** correr **Evaluar scoring** con los modelos reales (solo en Actions: las claves no están en la máquina de Abel) y ajustar el prompt hasta aprobar.
+
+### Primera corrida de la evaluación (2026-11-26) y ajustes
+
+- **Gemini** respondió 503 ("high demand") en todos los lotes y **GitHub Models** devolvió un cuerpo `OK` en vez de JSON: todo lo evaluó **Groq**, que recibe solo 2.000 caracteres por oferta. 9 fallas: 6 falsos negativos (55–68) y 3 project que salieron mixed.
+- **Cadena:** un 5xx o una caída de red espera 20 s, reintenta y no gasta presupuesto. Un 200 que no es JSON es error de configuración (el mensaje muestra el content-type para diagnosticar). Un proveedor que falla dos veces seguidas queda fuera por la corrida, en vez de gastar 2 pedidos en cada lote.
+- **Mixto (decisión de Abel):** aviso "rol mixto producto/proyecto" sin tope. La evaluación acepta project o mixed para las etiquetadas project (HU-08 CA2–CA3 ajustados).
+- **Prompt:** las señales que restan pesan ~5 puntos y solas no bajan de 70 (consultora, empresa grande, Product Analyst, PO de ejecución); el enlatado va a 40–69 solo si el rol es implementarlo para clientes; no se resta por las advertencias del filtro ya evaluadas; "por qué aplicar" en segunda persona.
