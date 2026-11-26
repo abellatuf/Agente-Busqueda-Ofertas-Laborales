@@ -30,6 +30,7 @@ describe("familia de rol (HU-06 CA3)", () => {
     "Business Analyst",
     "Head of Product",
     "Gerente de Producto",
+    "Jefe de Producto",
     "Product Development Manager - AdTech",
     "Product Discovery Manager",
     "PO Senior Product CX",

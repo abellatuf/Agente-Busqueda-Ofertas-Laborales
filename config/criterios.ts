@@ -57,6 +57,8 @@ export const criterios = {
       "vp products",
       "vice president products",
       "gerente de producto",
+      "jefe de producto",
+      "jefa de producto",
       "dueno de producto",
       "analista de producto",
       "analista de negocio",

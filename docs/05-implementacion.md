@@ -179,4 +179,6 @@ _Arrancado el 2026-11-26 con la aprobación de Abel._
 
 **Nueva señal (resta):** implementar o configurar un producto enlatado de terceros (Salesforce, SAP…). Es el motivo del "no aplicaría" de Customertimes (5).
 
-**Para cerrar el H4:** falta 1 `project` real (hay 2 de 3).
+**Corrida con LinkedIn (2026-11-26):** 6 emails de alertas → 19 ofertas; 188 recolectadas → 186 distintas; **72 pasan**. Se agregó "Jefe de Producto" a la familia de rol (Sodimac quedaba descartada por no ser de producto).
+
+**Para cerrar el H4:** falta 1 `project` real (hay 2 de 3). Candidatas de LinkedIn para que Abel revise: NCR Voyix "Product Manager – Software Delivery", BYMA "Product Owner", Keyrus "Senior Data Product Owner" y Keppri "Product Owner para Banco".
