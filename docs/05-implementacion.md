@@ -218,3 +218,10 @@ _Arrancado el 2026-11-26 con la aprobación de Abel._
 - **Cadena:** un 5xx o una caída de red espera 20 s, reintenta y no gasta presupuesto. Un 200 que no es JSON es error de configuración (el mensaje muestra el content-type para diagnosticar). Un proveedor que falla dos veces seguidas queda fuera por la corrida, en vez de gastar 2 pedidos en cada lote.
 - **Mixto (decisión de Abel):** aviso "rol mixto producto/proyecto" sin tope. La evaluación acepta project o mixed para las etiquetadas project (HU-08 CA2–CA3 ajustados).
 - **Prompt:** las señales que restan pesan ~5 puntos y solas no bajan de 70 (consultora, empresa grande, Product Analyst, PO de ejecución); el enlatado va a 40–69 solo si el rol es implementarlo para clientes; no se resta por las advertencias del filtro ya evaluadas; "por qué aplicar" en segunda persona.
+
+### Segunda corrida (2026-11-26, solo Gemini)
+
+- La cadena funcionó: un 503, espera, reintento y los 29 casos evaluados con **3 pedidos** de Gemini.
+- Project: los 4 detectados (Keppri y el testigo como project; WRS Health y LURECRUITER como mixto). BYMA, OPSWAT y Customertimes quedaron entre 48 y 52, debajo de las buenas.
+- 5 falsos negativos (52–68) con la misma causa: el modelo bajaba de 70 por **requisitos que Abel no cumple del todo** (4+ años en biotecnología en Avam, Microsoft Dynamics excluyente en Talent Connect, 10+ años en Infinite Lambda, 1–3 años en Enumerate) y por ser Product Analyst (Bluelight).
+- **Ajuste del prompt:** años, dominio o herramienta que no cumple restan ~5 puntos y no bajan de 70 a un rol de producto viable; se muestran en redFlags. A 40–69 solo van la jerarquía Director/VP o un título junior/trainee, no los años.

@@ -35,6 +35,7 @@ describe("prompt", () => {
     expect(t).toContain("AI Product Manager");
     expect(t).toMatch(/coordinar al equipo, escribir historias, refinar backlog o hacer UAT \*\*no\*\* convierte/);
     expect(t).toContain("Ante la duda entre project y mixed, elegí mixed");
+    expect(t).toMatch(/Requisitos que no cumple del todo[\s\S]*\*\*no\*\* bajan de 70/);
     expect(t).toContain("implementar o configurar un producto enlatado");
     expect(t).not.toMatch(/@|https?:\/\//);
   });

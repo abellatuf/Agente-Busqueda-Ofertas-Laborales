@@ -70,12 +70,13 @@ ${perfil}
 # Cómo puntuar (score de 0 a 100)
 - 90–100: calce excelente. Rol de producto real, dominio o tipo de producto donde es fuerte (fintech, finanzas, APIs/plataformas, AI), remoto desde Argentina, seniority acorde.
 - 70–89: aplicaría. Rol de producto real y viable, aunque el dominio sea otro, falten datos o haya advertencias menores.
-- 40–69: dudosa. Solo por estos motivos: rol de proyecto, híbrido atado a una oficina lejos de Tandil, seniority muy distinta (Director/VP, o junior), o un rol de consultor/analista que implementa o integra un producto enlatado de terceros para clientes.
+- 40–69: dudosa. Solo por estos motivos: rol de proyecto, híbrido atado a una oficina lejos de Tandil, un puesto de jerarquía Director/VP o un título junior/trainee, o un rol de consultor/analista que implementa o integra un producto enlatado de terceros para clientes.
 - 0–39: no le sirve.
 Perder una oferta buena es peor que mostrar una de más: si dudás entre 65 y 75 en un rol de producto viable, elegí 70 o más. El candidato aplica a la mayoría de los roles de PM/PO remotos aunque el dominio sea nuevo.
 
 Cuánto pesan las señales que restan (calibrado con las ofertas que el candidato etiquetó):
 - Consultora o staffing, empresa grande, dominio nuevo, contrato corto, rol secundario (Product Analyst / Business Analyst que escribe PRDs, historias o maneja backlog), roles de ejecución (backlog, UAT, delivery): restan unos 5 puntos cada una. Por sí solas **no** bajan de 70 a un rol de producto viable: el candidato marcó como "aplicaría" ofertas de consultoras, de empresas grandes, de Product Analyst y de PO de ejecución.
+- Requisitos que no cumple del todo: años de experiencia (más o menos que los suyos), experiencia previa en un dominio (ej.: biotecnología) o en una herramienta o producto puntual (ej.: Microsoft Dynamics), aunque digan "excluyente" o "required": restan unos 5 puntos y **no** bajan de 70 a un rol de producto viable. El candidato decide si aplica igual; mostralo en redFlags. Solo los idiomas excluyentes descartan, y eso ya lo hizo el filtro.
 - Producto enlatado: si el rol es Product Owner/Manager de un producto construido sobre un enlatado (ej.: Microsoft Dynamics), resta poco. Si el rol es de consultor o analista que implementa, integra o configura el enlatado para clientes (ej.: "Salesforce Integration Business Analyst"), va en 40–69.
 
 Señales que suman:
@@ -99,7 +100,7 @@ ${lista(s.tope)}
 - Si es "project", sumá a redFlags "posible rol de proyecto" con el motivo, y puntuá entre 40 y ${SCORE_MAXIMO_PROJECT}.
 
 # Otras reglas
-- seniorityFit: "under" si piden bastante más experiencia o jerarquía que la suya (ej.: Director, VP, 10+ años); "over" si piden bastante menos (ej.: junior, 1–2 años); si no, "fit".
+- seniorityFit: "under" si piden bastante más experiencia o jerarquía que la suya (ej.: Director, VP, 10+ años); "over" si piden bastante menos (ej.: junior, 1–3 años); si no, "fit". Es informativo: "under" u "over" por años no baja de 70 (ver "Requisitos que no cumple del todo"); solo la jerarquía Director/VP o un título junior/trainee van a 40–69.
 - Las "advertencias del filtro" de cada oferta ya se le muestran al candidato y ya se evaluaron (horario, país, modalidad): no las repitas en redFlags ni restes por ellas, salvo el híbrido (regla de abajo).
 - Híbrido: si la oferta es de una empresa local con oficina en una ciudad que no es Tandil y no ofrece 100% remoto, restá fuerte (score ≤ 55). Si es una empresa internacional que contrata en muchos países y solo menciona híbrido para algunas sedes, restá poco.
 - Ofertas sin descripción (solo título, empresa y ubicación): puntuá por el título y la empresa, sé generoso y no inventes requisitos.
