@@ -230,3 +230,9 @@ _Arrancado el 2026-11-26 con la aprobación de Abel._
 
 - Gemini respondió 503 dos veces seguidas (20 s de espera) y quedó fuera: 0 casos evaluados, el prompt no se midió.
 - **Ajuste de la cadena:** ante saturación, hasta 4 reintentos con esperas de 20, 40, 80 y 160 s (~5 min) antes de pasar al siguiente proveedor; siguen sin gastar presupuesto. Un error al validar la respuesta cuenta como falla (un reintento), nunca como saturación.
+
+### Cuarta corrida (2026-11-26, solo Gemini)
+
+- Tres 503 con esperas, el lote 1 evaluado y después **429: cuota diaria agotada** (límite real: 20 pedidos por día). **Google cuenta los 503 para la cuota:** entre las cuatro corridas del día se usaron los 20. El cálculo de "no gasta presupuesto" estaba mal.
+- **Ajuste de la cadena:** el 5xx cuenta para el presupuesto; solo la caída de red no. Esperas de 30, 60 y 120 s: como mucho 4 pedidos por lote antes de pasar al siguiente proveedor.
+- Lote 1 (10 ofertas): 8 bien; Infinite Lambda (65) y Talent Connect (55) siguen debajo de 70 por acumular varias restas chicas. **Ajuste del prompt:** las restas no se acumulan por debajo de 70.

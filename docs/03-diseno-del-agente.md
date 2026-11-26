@@ -121,7 +121,7 @@ interface JobScore {
 - `roleType = project` → score ≤ 65 y ⚠️ "posible rol de proyecto" (HU-08 CA3).
 - `roleType = mixed` → ⚠️ "rol mixto producto/proyecto", sin tope.
 
-**Cadena ante fallas:** 429 o configuración (401/403/404/413, o un 200 que no es JSON) → siguiente proveedor. 5xx o sin conexión → hasta 4 reintentos con esperas de 20, 40, 80 y 160 s (~5 min), sin gastar presupuesto. Respuesta mala (JSON inválido) → un reintento. Un proveedor que agota sus reintentos queda fuera por el resto de la corrida.
+**Cadena ante fallas:** 429 o configuración (401/403/404/413, o un 200 que no es JSON) → siguiente proveedor. 5xx o sin conexión → hasta 3 reintentos con esperas de 30, 60 y 120 s. El 5xx cuenta para la cuota diaria (Google lo cuenta); solo la caída de red no. Respuesta mala (JSON inválido) → un reintento. Un proveedor que agota sus reintentos queda fuera por el resto de la corrida.
 - Salario publicado debajo del mínimo → advertencia, sin bajar el score.
 
 ## Modelos y presupuesto de pedidos
@@ -138,6 +138,7 @@ interface JobScore {
 **Restricción (verificada en AI Studio el 2026-11-25):** 20 pedidos por día (RPD), 5 por minuto (RPM) y 250K tokens por minuto (TPM). La cuota es **por proyecto de Google Cloud**: si otros agentes usan una clave del mismo proyecto, la comparten.
 
 **Estrategia:**
+- **Cuota real de Gemini (comprobada el 2026-11-26):** 20 pedidos por día en la capa gratuita, contando los 503; el agente se permite 15.
 - **Lotes:** hasta 10 ofertas por pedido en Gemini → un pedido devuelve un array de `JobScore`. Los respaldos aceptan pedidos más chicos (~8.000 tokens), así que cada proveedor arma su lote: GitHub Models 4 ofertas con hasta 2.500 caracteres de descripción cada una; Groq 3 ofertas con 2.000 caracteres y un pedido por minuto.
 - **Presupuesto diario:** ≤ 15 pedidos para scoring (≈ 150 ofertas) + 5 de reserva para reintentos.
 - **Cola:** lo que no entra hoy se evalúa mañana. La primera corrida (backlog de ~160 ofertas de Himalayas) puede tardar 1–2 días; después el volumen diario de ofertas nuevas es mucho menor.

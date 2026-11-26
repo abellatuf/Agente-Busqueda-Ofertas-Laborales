@@ -113,6 +113,7 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-26 | 5 | **Primera corrida de Evaluar scoring: no aprueba (9 fallas).** Gemini saturado (503) y GitHub Models devolviendo `OK`: evaluó todo Groq. Se arregla la cadena (espera ante 5xx, sin gastar presupuesto; proveedor que falla dos veces queda fuera; 200 no-JSON = configuración). Abel decide que un rol **mixto** lleve aviso sin tope (HU-08 CA2–CA3 ajustados). Se recalibra el peso de las señales que restan. |
 | 2026-11-26 | 5 | **Segunda corrida (solo Gemini): 5 fallas, todas falsos negativos.** La cadena ya tolera la saturación (3 pedidos para 29 casos). Los 4 project detectados y las 3 no_aplicaría debajo de las buenas. Se ajusta el prompt: requisitos de años, dominio o herramienta que no cumple restan poco y no bajan de 70. |
 | 2026-11-26 | 5 | **Tercera corrida: Gemini saturado (503) en los dos intentos, nada evaluado.** La cadena ahora espera hasta ~5 min (20, 40, 80 y 160 s) antes de dejar a un proveedor saturado. |
+| 2026-11-26 | 5 | **Cuarta corrida: cuota diaria de Gemini agotada (429).** Google cuenta los 503: los reintentos del día gastaron los 20 pedidos. La cadena ahora los cuenta y reintenta menos (30, 60 y 120 s). Del lote evaluado, 2 falsos negativos por restas acumuladas: el prompt ahora dice que no se acumulan por debajo de 70. |
 
 ### Próximo paso
 

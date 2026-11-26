@@ -3,7 +3,7 @@
  * - 429 (cuota) o error de configuración: se pasa al siguiente sin reintentar.
  * - Otro error o respuesta inválida: se reintenta una vez con el mismo; si vuelve a fallar, al siguiente,
  *   y ese proveedor queda fuera por el resto de la corrida.
- * - 5xx (saturado) o sin conexión: no cuenta para el presupuesto; hasta 4 reintentos con esperas de 20, 40, 80 y 160 s.
+ * - 5xx (saturado) o sin conexión: hasta 3 reintentos con esperas de 30, 60 y 120 s. El 5xx cuenta para el presupuesto (Google lo cuenta).
  * - Cada proveedor respeta su pausa entre pedidos y su presupuesto diario.
  * - Si fallan todos, el lote queda en cola para la próxima corrida.
  */
@@ -42,9 +42,9 @@ export const fechaArgentina = (d: Date) => d.toLocaleDateString("sv-SE", { timeZ
 
 /**
  * Esperas antes de cada reintento cuando el modelo está saturado (503 "high demand") o no hubo conexión:
- * los picos de Gemini duran minutos, así que se espera cada vez más (~5 min en total) antes de pasar al siguiente.
+ * los picos de Gemini duran minutos, así que se espera cada vez más (3,5 min en total). Cada intento gasta cuota: como mucho 4 pedidos por lote antes de pasar al siguiente.
  */
-export const ESPERAS_SI_ESTA_SATURADO_MS = [20_000, 40_000, 80_000, 160_000];
+export const ESPERAS_SI_ESTA_SATURADO_MS = [30_000, 60_000, 120_000];
 
 const dormir = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -121,11 +121,13 @@ export class Cadena {
             this.log(`⚠️  ${p.nombre}: ${err.message} → paso al siguiente modelo`);
             break;
           }
-          // Saturado (5xx) o sin conexión: el pedido no se procesó, así que no gasta presupuesto; se espera antes de reintentar.
-          const sinRespuesta = (err instanceof LlmError && err.esSaturacion) || !(err instanceof LlmError || err instanceof RespuestaInvalidaError);
+          // Saturado (5xx) o sin conexión: se espera antes de reintentar.
+          // Un 5xx SÍ cuenta para la cuota diaria de Gemini (comprobado el 2026-11-26); solo una caída de red no llega al proveedor.
+          const sinConexion = !(err instanceof LlmError || err instanceof RespuestaInvalidaError);
+          const sinRespuesta = sinConexion || (err instanceof LlmError && err.esSaturacion);
           this.log(`⚠️  ${p.nombre} (intento ${intento}): ${err.message}`);
           if (sinRespuesta) {
-            this.uso.pedidos[p.nombre]! -= 1;
+            if (sinConexion) this.uso.pedidos[p.nombre]! -= 1;
             const espera = ESPERAS_SI_ESTA_SATURADO_MS[saturaciones++];
             if (espera !== undefined) {
               this.log(`   espero ${espera / 1000} s y reintento`);

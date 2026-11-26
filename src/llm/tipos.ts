@@ -46,7 +46,7 @@ export class LlmError extends Error {
   get esConfiguracion(): boolean {
     return [401, 403, 404, 413].includes(this.status);
   }
-  /** 5xx: el modelo está saturado o caído ("high demand"). Se reintenta después de una espera, sin gastar presupuesto. */
+  /** 5xx: el modelo está saturado o caído ("high demand"). Se reintenta después de una espera; cuenta para la cuota. */
   get esSaturacion(): boolean {
     return this.status >= 500;
   }

@@ -86,27 +86,27 @@ describe("cadena de respaldo (RNF-02)", () => {
     expect(esperas).toEqual([10_000]);
   });
 
-  it("saturado (503): espera, reintenta sin gastar presupuesto y responde cuando se libera", async () => {
+  it("saturado (503): espera, reintenta (cada intento cuenta para la cuota) y responde cuando se libera", async () => {
     const esperas: number[] = [];
     const saturado = () => new LlmError("gemini", 503, "high demand");
     const a = falso("gemini", [saturado(), saturado(), saturado(), '{"ok":true}']);
     const cadena = new Cadena([a.p], { esperar: async (ms) => void esperas.push(ms) });
     expect((await cadena.pedir(armar)).proveedor).toBe("gemini");
-    expect(esperas).toEqual([20_000, 40_000, 80_000]);
-    expect(cadena.uso.pedidos.gemini).toBe(1);
+    expect(esperas).toEqual([30_000, 60_000, 120_000]);
+    expect(cadena.uso.pedidos.gemini).toBe(4);
   });
 
   it("saturado (503) después de todas las esperas: queda fuera por la corrida", async () => {
     const esperas: number[] = [];
     const saturado = () => new LlmError("gemini", 503, "high demand");
-    const a = falso("gemini", Array.from({ length: 5 }, saturado));
+    const a = falso("gemini", Array.from({ length: 4 }, saturado));
     const b = falso("groq", ['{"ok":1}', '{"ok":2}']);
     const cadena = new Cadena([a.p, b.p], { esperar: async (ms) => void esperas.push(ms) });
     expect((await cadena.pedir(armar)).proveedor).toBe("groq");
     expect((await cadena.pedir(armar)).proveedor).toBe("groq");
-    expect(a.llamadas).toHaveLength(5); // no lo vuelve a intentar en el segundo lote
-    expect(esperas).toEqual([20_000, 40_000, 80_000, 160_000]);
-    expect(cadena.uso.pedidos.gemini).toBe(0);
+    expect(a.llamadas).toHaveLength(4); // no lo vuelve a intentar en el segundo lote
+    expect(esperas).toEqual([30_000, 60_000, 120_000]);
+    expect(cadena.uso.pedidos.gemini).toBe(4);
   });
 
   it("RespuestaInvalidaError es un error común: se reintenta", () => {
