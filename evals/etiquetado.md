@@ -40,4 +40,16 @@ Elegí las ofertas para que haya de todo: varias con muchas señales de proyecto
 |---|---|---|
 | 18 | [Platform Product Owner · OneClick Code](https://himalayas.app/companies/oneclick-data-inc/jobs/platform-product-owner): es la misma a la que aplicaste por LinkedIn | **A** |
 | 21 | Product Manager · Pomelo | **A** |
-| 22 | Caso testigo reconstruido | **P** (falta reconstruirlo) |
+| 27 | Caso testigo reconstruido | **P** (falta reconstruirlo) |
+
+## Segunda tanda (2026-11-26): ofertas con presupuesto, plazos o PMP
+
+Después de la primera tanda quedó claro tu criterio: **project es manejar presupuesto y plazos**, no coordinar ni testear. Estas 5 salieron de buscar justamente eso en Himalayas (todas pasan los filtros duros).
+
+| # | Oferta | Resumen | Lo que dice de presupuesto y plazos |
+|---|---|---|---|
+| 22 | [Product Discovery Manager · WRS Health](https://himalayas.app/companies/wrs-health/jobs/product-discovery-manager-5750072925) | Software de historia clínica y gestión de consultorios (EHR). Discovery con clientes, requerimientos, y gestión del proyecto hasta la implementación. El puesto se describe como "Product Discovery & Project Manager". | Gestionar alcance, plazos, hitos y entregables; se lo evalúa por cumplir los hitos del proyecto. Salud |
+| 23 | [Senior PM, Remote LATAM Only · Agentic Dream](https://himalayas.app/companies/agentic-dream/jobs/senior-product-manager-remote-latam-only) | Estrategia, roadmap y KPIs/OKRs de una plataforma B2B con APIs, datos e integraciones. 8+ años. | Gestión de riesgos, presupuesto y cronograma; experiencia con presupuestos de más de COP 200 millones; PMP o CSM como plus |
+| 24 | [AI Senior Product Manager · Diffco](https://himalayas.app/companies/diffco/jobs/ai-senior-product-manager) | Software factory: visión y roadmap con herramientas de IA (Claude Code, Cursor, spec-driven development); PO principal frente a clientes. | Gestionar alcance, plazos, presupuesto y recursos de varios proyectos en paralelo; pide experiencia en presupuestos. Consultora. ⚠️ Híbrido |
+| 25 | [Product Manager · Avam](https://himalayas.app/companies/avam/jobs/product-manager) | Estrategia y roadmap de un portafolio de productos científicos; definir cómo se mide el éxito y usar datos para decidir. | Planes, metas y plazos; gestionar presupuestos, cronogramas y pedidos que compiten entre sí |
+| 26 | [Product Manager (LATAM) · Bluelight](https://himalayas.app/companies/bluelight-consulting/jobs/product-manager-remote-latin-america-931533914) | Consultora de software: PM para productos de clientes. | Conocimiento de gestión de proyectos y outsourcing para entregar a tiempo y dentro del presupuesto. Consultora |
