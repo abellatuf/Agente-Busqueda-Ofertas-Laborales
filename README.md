@@ -12,7 +12,7 @@ Este repositorio documenta el diseño y la construcción del agente con **Spec D
 | 2 | [Visión y requisitos](docs/02-vision-y-requisitos.md) (historias, criterios de aceptación, RNF, métricas, reglas de filtrado y scoring) | ✅ Aprobada |
 | 3 | [Diseño del agente](docs/03-diseno-del-agente.md) (fuentes, arquitectura, módulos, modelos, presupuesto de pedidos, salida, evals, trazabilidad) | ✅ Aprobada |
 | 4 | [Plan de tareas por hitos](docs/04-plan-de-tareas.md) | ✅ Aprobada |
-| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 por revisar |
+| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 ✅ |
 
 Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md) · [Candidatos al set de evaluación](evals/candidatos/)
 
@@ -103,10 +103,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 
 | 2026-11-25 | 5 | **Revisión del H3 con la corrida real (Himalayas + LinkedIn):** 66 de 172 pasan y no hay descartes injustos claros. Ajustes: en LinkedIn la modalidad se toma del título si la tarjeta no la trae ("100% Remote", "(Remoto)"); el log informa cuántos emails se leyeron (solo salieron 6 ofertas de LinkedIn); el resumen agrupa bien los motivos. 84 tests en verde. Abel tiene que decidir sobre Product Engineer (PM), Product Operations, pasantías, idioma ruso y ofertas remotas de LinkedIn publicadas para otro país. |
 | 2026-11-26 | 5 | **Decisiones de Abel sobre el H3:** se descartan pasantías, medio tiempo e idiomas excluyentes que no sean inglés o español (el portugués excluyente deja de ser tope de score y pasa a filtro duro); Product Engineer y Product Operations quedan afuera; las ofertas remotas de LinkedIn publicadas para otro país siguen pasando con advertencia. Corrida de Himalayas: 58 de 168 pasan. 94 tests en verde. Las 6 ofertas de LinkedIn se explican porque Abel había borrado los emails de ejemplo. |
+| 2026-11-26 | 5 | Abel aprueba el **cierre del H3** y se mergea a main. |
 
 ### Próximo paso
 
-H3: Abel aprueba el cierre (puede volver a correr **Actions → Probar recolección** con las reglas nuevas). Después, H4 (set de evaluación). Abel tiene más emails de LinkedIn de ejemplo (no borrarlos: el agente los lee en solo lectura).
+H4 (set de evaluación): falta la aprobación de Abel para arrancar. Abel tiene más emails de LinkedIn de ejemplo (no borrarlos: el agente los lee en solo lectura).
 
 ### Cómo retomar en otro chat
 
