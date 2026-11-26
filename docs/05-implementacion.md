@@ -22,7 +22,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H1 · Himalayas | ✅ Construido el 2026-11-25 | 165 ofertas en la corrida real |
 | H2 · LinkedIn | ✅ Cerrado el 2026-11-25 | "Probar recolección" OK con el buzón real |
 | H3 · Dedupe y filtros duros | ✅ Aprobado por Abel (2026-11-26) | 58 de 168 pasan (Himalayas); 94 tests |
-| H4 · Set de evaluación | ⏳ | Candidatos ya guardados en `evals/candidatos/` |
+| H4 · Set de evaluación | 🟡 Borrador armado, falta que Abel etiquete | 22 casos: 2 etiquetados, 19 por etiquetar, caso testigo por reconstruir |
 | H5 · Scoring | ⏳ | |
 | H6 · Emails | ⏳ | |
 | H7 · Puesta en marcha | ⏳ | |
@@ -146,4 +146,24 @@ Los husos se calculan con la fecha real de la oferta, así que el horario de ver
 
 **Tests:** 94.
 
-**Para cerrar el H3:** Abel revisa la lista (Actions → **Probar recolección**) y marca descartes injustos. Decisión pendiente: si las ofertas de LinkedIn remotas publicadas para otro país (sobre todo EE.UU.) siguen pasando con advertencia o se descartan para ahorrar cuota.
+**Cierre:** Abel aprobó el H3 el 2026-11-26. Las ofertas remotas de LinkedIn publicadas para otro país siguen pasando con advertencia.
+
+## H4 · Set de evaluación
+
+_Arrancado el 2026-11-26 con la aprobación de Abel._
+
+| Archivo | Qué hace | HU |
+|---|---|---|
+| `evals/dataset.json` | 22 casos. Cada uno guarda la oferta completa (las ofertas se despublican), su origen y la etiqueta de Abel: `aplicaria`, `no_aplicaria`, `project` o `null` (falta etiquetar) | HU-12 CA1 |
+| `evals/etiquetado.md` | Hoja para que Abel etiquete: resumen propio de cada oferta, link y señales de proyecto o de producto que se ven en el texto | HU-12 CA1 |
+| `src/evals/dataset.ts` | Tipos, carga, validación de forma y `pendientes()`: lo que falta para cerrar el H4 | HU-12 |
+| `npm run eval:estado` | Cuántos casos hay por etiqueta y qué falta | HU-12 CA3 |
+
+**Cómo se eligieron:** 20 de las 58 ofertas de Himalayas que pasan los filtros duros, para que haya de todo. Se contaron en cada descripción palabras de proyecto (plazos, presupuesto, alcance, dependencias, UAT, coordinación) y de producto (discovery, experimentos, outcomes, OKRs); se tomaron las que más señales de proyecto tenían, las que más señales de producto tenían y algunos casos de borde (rol secundario, Director, consultora, dominio muy específico). Se suman Pomelo (resumen propio, porque la vista pública da 404) y el caso testigo.
+
+- La oferta 18 (Platform Product Owner, publicada en Himalayas como "OneClick Data, Inc.") es la misma de OneClick Code a la que Abel aplicó por LinkedIn: queda etiquetada **aplicaría**. Como el nombre de la empresa cambia entre fuentes, el dedupe no las une.
+- Customertimes (5) arranca al **~50%** de dedicación: el filtro de medio tiempo no lo detecta, porque no dice "part-time".
+
+**Tests (97):** forma del dataset, y que ninguna oferta etiquetada **aplicaría** se pierda en los filtros duros (HU-12 CA2 a nivel filtro; el puntaje se prueba en el H5).
+
+**Para cerrar el H4:** Abel etiqueta las 19 ofertas (al menos 3 como `project`) y responde las preguntas para reconstruir el caso testigo.
