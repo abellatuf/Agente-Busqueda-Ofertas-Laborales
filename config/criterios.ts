@@ -71,6 +71,7 @@ export const criterios = {
       "product engineer",
       "product specialist",
       "product control",
+      "product operations",
     ],
   },
 
@@ -102,7 +103,6 @@ export const criterios = {
       "Director / VP of Product",
     ],
     tope: [
-      "portugués excluyente",
       "trabajo regular los fines de semana",
     ],
   },
@@ -115,6 +115,14 @@ export const criterios = {
     USD: 2500,
     ARS: 4_700_000,
   },
+
+  /**
+   * HU-06 (decisiones del 2026-11-26), aplicadas como filtros duros en src/pipeline/hard-filters.ts:
+   * se descartan las pasantías y el medio tiempo, y las ofertas que exigen un idioma que no sea inglés o español.
+   * Un idioma "deseable" o "plus" no descarta.
+   */
+  jornada: "tiempo completo",
+  idiomas: ["inglés", "español"],
 
   /** HU-03: búsquedas en las APIs públicas. */
   busquedas: ["Product Manager", "Product Owner"],

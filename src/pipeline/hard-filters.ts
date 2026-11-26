@@ -45,6 +45,72 @@ export function revisarRol(job: Job, r: ResultadoFiltro): void {
   else if (!esProducto) r.descartes.push(`no es un rol de producto (título: "${job.title}")`);
 }
 
+// ─── Jornada: solo tiempo completo (decisión del 2026-11-26) ─────────────────
+
+const PASANTIA = /\b(?:intern|internship|pasant[ií]a|pasante|becari[oa])\b/i;
+const MEDIO_TIEMPO_TITULO = /\b(?:part[- ]?time|medio tiempo|media jornada|jornada parcial)\b/i;
+const MEDIO_TIEMPO_DESCRIPCION =
+  /\b(?:(?:this|the)\s+(?:is\s+an?\s+)?(?:role|position|job)\s+is\s+part[- ]?time|part[- ]?time\s+(?:role|position|job|contract)|(?:puesto|trabajo|posici[oó]n)\s+(?:de\s+)?(?:medio tiempo|media jornada|jornada parcial))\b/i;
+
+export function revisarJornada(job: Job, r: ResultadoFiltro): void {
+  if (PASANTIA.test(job.title)) r.descartes.push(`pasantía: buscás un puesto de tiempo completo (título: "${job.title}")`);
+  else if (MEDIO_TIEMPO_TITULO.test(job.title) || MEDIO_TIEMPO_DESCRIPCION.test(job.description ?? "")) {
+    r.descartes.push("medio tiempo: buscás un puesto de tiempo completo");
+  }
+}
+
+// ─── Idiomas: solo inglés y español (decisión del 2026-11-26) ────────────────
+
+/** Idiomas que Abel no habla, con sus nombres en inglés, español y portugués. */
+const IDIOMAS: Record<string, string> = {
+  portugués: "portuguese|portugu[eéê]s|portuguesa",
+  ruso: "russian|ruso|rusa",
+  alemán: "german|alem[aã]n",
+  francés: "french|franc[eéê]s|francesa",
+  italiano: "italian|italiano",
+  japonés: "japanese|japon[eéê]s",
+  chino: "chinese|mandarin|cantonese|chino",
+  coreano: "korean|coreano",
+  neerlandés: "dutch|neerland[eé]s",
+  árabe: "arabic|[aá]rabe",
+  hebreo: "hebrew|hebreo",
+  turco: "turkish|turco",
+  ucraniano: "ukrainian|ucraniano",
+};
+const EXIGE_IDIOMA =
+  "fluent|fluency|fluently|native|proficien\\w*|advanced|business[- ]level|required|mandatory|must|essential|excluyente|fluid[oa]|avanzad[oa]|nativ[oa]|indispensable|obligatori[oa]|requisito|fluente";
+/** "Portuguese-speaking clients", "Brazilian market": habla del mercado, no pide el idioma. */
+const NO_ES_EXIGENCIA = /^\s*-?\s*(?:speaking|market|clients?|customers?|teams?|users?|region)\b/i;
+/** "Spanish and/or Portuguese", "English or German": alcanza con el idioma que sí habla. */
+const HABLA = "english|spanish|ingl[eé]s|espa[nñ]ol|espanhol";
+const CONECTOR = "\\s*(?:and\\/or|y\\/o|e\\/ou|or|o|ou|\\/)\\s*";
+const esAlternativa = (oracion: string, nombres: string) =>
+  new RegExp(`\\b(?:${HABLA})${CONECTOR}(?:${nombres})\\b|\\b(?:${nombres})${CONECTOR}(?:${HABLA})\\b`, "i").test(oracion);
+
+export function revisarIdiomas(job: Job, r: ResultadoFiltro): void {
+  const d = job.description ?? "";
+  for (const [idioma, nombres] of Object.entries(IDIOMAS)) {
+    const nombre = new RegExp(`\\b(?:${nombres})\\b`, "i");
+    if (nombre.test(job.title)) {
+      r.descartes.push(`pide ${idioma} (título: "${job.title}"): solo hablás inglés y español`);
+      continue;
+    }
+    const cerca = new RegExp(
+      `\\b(?:${EXIGE_IDIOMA})\\b[^.;:\\n]{0,30}?\\b(?:${nombres})\\b|\\b(?:${nombres})\\b[^.;:\\n]{0,25}?\\b(?:${EXIGE_IDIOMA})\\b`,
+      "gi",
+    );
+    for (const m of d.matchAll(cerca)) {
+      const n = m[0].match(nombre)!;
+      const despues = d.slice(m.index + n.index! + n[0].length);
+      if (NO_ES_EXIGENCIA.test(despues)) continue;
+      if (esAlternativa(oracionDe(d, m.index), nombres)) continue;
+      if (esBlanda(oracionDe(d, m.index))) continue; // "Portuguese is a plus": neutro
+      r.descartes.push(`pide ${idioma} excluyente ("${m[0].trim()}"): solo hablás inglés y español`);
+      break;
+    }
+  }
+}
+
 // ─── Modalidad (CA1, CA6) ────────────────────────────────────────────────────
 
 const DIAS_FIJOS =
@@ -279,6 +345,8 @@ export function revisarHorario(job: Job, r: ResultadoFiltro): void {
 export function aplicarFiltrosDuros(job: Job): ResultadoFiltro {
   const r: ResultadoFiltro = { pasa: true, descartes: [], advertencias: [] };
   revisarRol(job, r);
+  revisarJornada(job, r);
+  revisarIdiomas(job, r);
   revisarModalidad(job, r);
   revisarElegibilidad(job, r);
   revisarHorario(job, r);

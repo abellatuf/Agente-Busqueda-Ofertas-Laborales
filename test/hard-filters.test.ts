@@ -47,6 +47,8 @@ describe("familia de rol (HU-06 CA3)", () => {
     "AI Consultant",
     "Operations Manager",
     "Senior Product Growth Marketer",
+    "Product Operations Manager (LatAm Only)",
+    "Product Engineer (PM)",
   ])("se descarta por no ser de producto: %s", (title) => {
     expect(filtrar({ title }).descartes[0]).toMatch(/no es un rol de producto/);
   });
@@ -60,6 +62,56 @@ describe("familia de rol (HU-06 CA3)", () => {
     const r = filtrar({ title: "Product Owner / Scrum Master" });
     expect(r.pasa).toBe(true);
     expect(r.advertencias).toContain('título mixto: incluye "scrum master"');
+  });
+});
+
+describe("jornada: solo tiempo completo", () => {
+  it.each(["Product Manager Intern, ShopX(Rewards)", "Product Management Intern", "Pasantía Product Owner", "Product Owner (Part-time)"])(
+    "se descarta: %s",
+    (title) => {
+      expect(filtrar({ title }).descartes[0]).toMatch(/tiempo completo/);
+    },
+  );
+
+  it("medio tiempo en la descripción también descarta; 'internal' no es pasantía", () => {
+    expect(filtrar({ description: "This is a part-time role, 20 hours a week." }).pasa).toBe(false);
+    expect(filtrar({ title: "Product Manager, Internal Tools" }).pasa).toBe(true);
+    expect(filtrar({ title: "Product Owner, International Payments" }).pasa).toBe(true);
+  });
+});
+
+describe("idiomas: solo inglés y español", () => {
+  it("se descarta si el título pide otro idioma (caso Keepgo)", () => {
+    expect(filtrar({ title: "Product Manager (Fluent English + Russian)" }).descartes[0]).toMatch(/pide ruso/);
+    expect(filtrar({ title: "Middle Product Manager (Fluent Russian + English)" }).pasa).toBe(false);
+  });
+
+  it("se descarta si la descripción lo exige", () => {
+    for (const description of [
+      "Fluent Portuguese is required.",
+      "You must be fluent in English and German.",
+      "Requisitos: portugués avanzado.",
+      "Native or business-level French.",
+      "Português fluente.",
+    ]) {
+      expect(filtrar({ description }).descartes[0], description).toMatch(/excluyente/);
+    }
+  });
+
+  it("deseable, mercado o clientes no descartan", () => {
+    for (const description of [
+      "Fluent English required. Portuguese is a plus.",
+      "Advanced English; Portuguese would be nice to have.",
+      "Inglés avanzado (excluyente), portugués deseable.",
+      "Fluent English required, you will work with Portuguese-speaking clients.",
+      "Experience with the German market is required.",
+      "Proficiency in Spanish and/or Portuguese.", // caso OKX
+      "Fluent Portuguese or Spanish required.",
+      "Product Manager Senior (Espanhol Fluente)",
+    ]) {
+      expect(filtrar({ description }).pasa, description).toBe(true);
+    }
+    expect(filtrar({ title: "Product Manager Senior (Espanhol Fluente)" }).pasa).toBe(true);
   });
 });
 

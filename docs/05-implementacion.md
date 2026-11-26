@@ -21,7 +21,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H0 · Esqueleto y conexiones | ✅ Cerrado el 2026-11-25 | Verificación real OK en Actions |
 | H1 · Himalayas | ✅ Construido el 2026-11-25 | 165 ofertas en la corrida real |
 | H2 · LinkedIn | ✅ Cerrado el 2026-11-25 | "Probar recolección" OK con el buzón real |
-| H3 · Dedupe y filtros duros | 🟡 En revisión con Abel | 66 de 172 pasan (corrida con LinkedIn) |
+| H3 · Dedupe y filtros duros | 🟡 En revisión con Abel | 58 de 168 pasan (Himalayas, reglas del 2026-11-26) |
 | H4 · Set de evaluación | ⏳ | Candidatos ya guardados en `evals/candidatos/` |
 | H5 · Scoring | ⏳ | |
 | H6 · Emails | ⏳ | |
@@ -135,5 +135,15 @@ Los husos se calculan con la fecha real de la oferta, así que el horario de ver
 - Casos para que decida Abel: "Product Engineer (PM)" y "Product Operations Manager" (hoy se descartan); pasantías ("Product Manager Intern") e idioma ruso excluyente (hoy pasan y las puntuaría el modelo).
 
 **Tests:** 84.
+
+**Decisiones de Abel (2026-11-26) y ajustes:**
+- Product Engineer y Product Operations quedan afuera (no tiene el perfil técnico de Product Engineer; Product Operations hoy no le interesa).
+- **Pasantías y medio tiempo se descartan**: busca tiempo completo.
+- **Idioma excluyente que no sea inglés ni español se descarta** (antes el portugués excluyente solo topeaba el score). Deseable o "plus" no descarta, y "Spanish and/or Portuguese" tampoco.
+- LinkedIn remoto publicado para otro país: sigue pasando con advertencia; lo quiere ver si puede trabajar desde Argentina.
+- Por qué salieron solo 6 ofertas de LinkedIn: Abel había borrado los emails de ejemplo. El agente lee "Todos" (archivados incluidos), pero no la papelera.
+- Corrida local de Himalayas con las reglas nuevas: 168 → **58 pasan**. Descartes nuevos: 2 pasantías (Sezzle), 1 medio tiempo (Future Group: "part-time role… alongside your current role") y 2 por ruso (Keepgo). En la primera pasada OKX salía descartada por "Spanish and/or Portuguese"; se corrigió.
+
+**Tests:** 94.
 
 **Para cerrar el H3:** Abel revisa la lista (Actions → **Probar recolección**) y marca descartes injustos. Decisión pendiente: si las ofertas de LinkedIn remotas publicadas para otro país (sobre todo EE.UU.) siguen pasando con advertencia o se descartan para ahorrar cuota.

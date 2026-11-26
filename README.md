@@ -102,10 +102,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-25 | 5 | Abel aprueba el H3. **H3 construido:** dedupe entre fuentes (versión más completa + `alsoAt`) y filtros duros de rol, modalidad, elegibilidad y horario, cada descarte con motivo. Criterio: solo descartar ante evidencia clara; preferencias, horarios ocasionales y lo ambiguo pasan con advertencia. Corrida real en Himalayas: **59 de 165 pasan**; 103 descartes por no ser de producto y 3 por Project Manager. Se corrigieron 2 descartes injustos de la primera pasada (Avam: horario ocasional con dos zonas; OKX: preferencia por Singapur, no exigencia). 83 tests en verde. Pendiente: revisión de Abel y decidir qué hacer con las ofertas de LinkedIn remotas publicadas para otro país. |
 
 | 2026-11-25 | 5 | **Revisión del H3 con la corrida real (Himalayas + LinkedIn):** 66 de 172 pasan y no hay descartes injustos claros. Ajustes: en LinkedIn la modalidad se toma del título si la tarjeta no la trae ("100% Remote", "(Remoto)"); el log informa cuántos emails se leyeron (solo salieron 6 ofertas de LinkedIn); el resumen agrupa bien los motivos. 84 tests en verde. Abel tiene que decidir sobre Product Engineer (PM), Product Operations, pasantías, idioma ruso y ofertas remotas de LinkedIn publicadas para otro país. |
+| 2026-11-26 | 5 | **Decisiones de Abel sobre el H3:** se descartan pasantías, medio tiempo e idiomas excluyentes que no sean inglés o español (el portugués excluyente deja de ser tope de score y pasa a filtro duro); Product Engineer y Product Operations quedan afuera; las ofertas remotas de LinkedIn publicadas para otro país siguen pasando con advertencia. Corrida de Himalayas: 58 de 168 pasan. 94 tests en verde. Las 6 ofertas de LinkedIn se explican porque Abel había borrado los emails de ejemplo. |
 
 ### Próximo paso
 
-H3: Abel corre **Actions → Probar recolección**, revisa pasan / descartadas y marca descartes injustos. Decide si las ofertas de LinkedIn remotas publicadas para otro país siguen pasando con advertencia. Después, H4 (set de evaluación). Abel tendrá más emails de ejemplo el 2026-11-26.
+H3: Abel aprueba el cierre (puede volver a correr **Actions → Probar recolección** con las reglas nuevas). Después, H4 (set de evaluación). Abel tiene más emails de LinkedIn de ejemplo (no borrarlos: el agente los lee en solo lectura).
 
 ### Cómo retomar en otro chat
 

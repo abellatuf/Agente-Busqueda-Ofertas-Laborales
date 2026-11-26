@@ -116,7 +116,10 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2 y HU-12 CA1
 | Elegibilidad | No exige residir ni tener permiso de trabajo fuera de Argentina. El país de la empresa no importa. |
 | Horario | Todo el horario exigido entra en 8:00–19:00 hora Argentina (UTC-3). Jornada que se pasa ≤ 1 h → pasa con advertencia. Solapamiento de N horas → alcanza con que esas N horas entren. Ambiguo → pasa con advertencia. |
 | Familia de rol | Producto: PM, PO, Product Analyst, Technical PM, AI PM, Group PM. **El título no alcanza**: el contenido se valida en el scoring. |
-| Exclusión | Project Manager, PMO, Delivery Manager, Scrum Master como rol principal. |
+| Exclusión | Project Manager, PMO, Delivery Manager, Scrum Master como rol principal. También roles cercanos que no son PM: Product Engineer, Product Operations, Product Marketing, Product Designer (decisión del 2026-11-26). |
+| Jornada | Solo tiempo completo: se descartan pasantías (Intern, pasantía) y medio tiempo (en el título o "part-time role" en la descripción). Decisión del 2026-11-26. |
+| Idiomas | Abel habla inglés y español. Se descarta si **exige** otro idioma (en el título o como requisito: fluent, native, excluyente…). Deseable o plus: neutro. Si acepta español como alternativa ("Spanish and/or Portuguese"), pasa. Decisión del 2026-11-26. |
+| LinkedIn remoto publicado para otro país | Pasa con advertencia "confirmar si contrata desde Argentina": Abel la quiere ver siempre que pueda trabajar desde Argentina (decisión del 2026-11-26). |
 
 Referencia rápida (jornada 9–17 de cada zona, expresada en hora Argentina):
 
@@ -161,8 +164,7 @@ _Valores sin horario de verano; el código usa la fecha real._
 | Viajes más frecuentes | ➖ con advertencia |
 | Guardias (on-call) | Neutro con advertencia que muestre la frecuencia |
 | Tareas de QA dentro del rol | Neutro |
-| Portugués deseable | Neutro (lo entiende, no lo habla) |
-| **Portugués excluyente** | ⛔ Tope de score 40: no llega al resumen |
+| Portugués u otro idioma deseable | Neutro (el excluyente es filtro duro: ver Criterios duros) |
 | **Trabajo regular los fines de semana** | ⛔ Tope de score 40: no llega al resumen |
 | Jornada exigida que se pasa ≤ 1 h de 8–19 AR | Neutro con advertencia (lo decide Abel) |
 | Híbrido flexible, sin detalle o contradictorio | Neutro con advertencia (no baja el score: lo decide Abel) |

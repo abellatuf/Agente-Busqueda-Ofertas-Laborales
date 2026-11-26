@@ -58,6 +58,7 @@ Product Strategy & Discovery, Roadmapping, priorización de backlog, Agile/Scrum
 - **Dominio:** fintech y finanzas corporativas son su fuerte. La banca tradicional no es lo que prioriza.
 - **Contrato:** indiferente (relación de dependencia o contractor). Si es contractor, es deseable que respeten los feriados de Argentina.
 - **Viajes:** acepta hasta 1 viaje por mes.
-- **Portugués:** lo entiende, pero no lo habla.
+- **Idiomas:** habla inglés y español con fluidez. El portugués lo entiende, pero no lo habla.
+- **Jornada:** busca tiempo completo (no pasantías ni medio tiempo).
 - **Para reforzar:** en una entrevista le pidieron hablar más de **KPIs y outcomes**. El "por qué aplicar" debe conectar la oferta con resultados medibles de su experiencia.
 - **Lección aprendida:** su trabajo actual se publicó como PO con "Scrum híbrido" y resultó ser waterfall, centrado en indicadores de proyecto (alcance, tiempo, costo). Gracias a eso reconoció y rechazó una oferta de Project Manager encubierto.
