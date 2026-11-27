@@ -81,7 +81,8 @@
       "origen": "himalayas",
       "capturado": "2026-11-26",
       "etiqueta": "aplicaria",
-      "notaDeAbel": "",
+      "notaDeAbel": "Dudosa aceptable (2026-11-27): Abel la tomaría si no hubiera nada mejor, como LURECRUITER. Gemini la deja en ~65 por el contrato de 3 meses, los 10+ años pedidos y el trabajo de consultora.",
+      "scoreMinimo": 55,
       "job": {
         "id": "fbfaad9f0591a81d",
         "source": "himalayas",
@@ -408,7 +409,8 @@
       "origen": "himalayas",
       "capturado": "2026-11-26",
       "etiqueta": "aplicaria",
-      "notaDeAbel": "",
+      "notaDeAbel": "Dudosa aceptable (2026-11-27): Abel la tomaría si no hubiera nada mejor, como LURECRUITER. Gemini la deja en ~58 por Microsoft Dynamics excluyente y la tercerización vía Accenture.",
+      "scoreMinimo": 55,
       "job": {
         "id": "7253b8ee8bac44ec",
         "source": "himalayas",

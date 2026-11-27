@@ -2,7 +2,7 @@
  * H5 · `npm run eval` (HU-12 CA2–CA3, HU-08 CA2): corre el scoring sobre el set de evaluación y lo compara con las etiquetas de Abel.
  *   npm run eval                    → cadena completa (Gemini → GitHub Models → Groq)
  *   npm run eval -- --solo groq     → un solo proveedor, para comparar modelos
- * Aprueba si: ninguna "aplicaria" queda debajo de 70 y todas las "project" (incluido el caso testigo) salen project o mixed (con aviso).
+ * Aprueba si: ninguna "aplicaria" queda debajo de 70 (o de su scoreMinimo, si Abel la marcó como dudosa aceptable) y todas las "project" (incluido el caso testigo) salen project o mixed (con aviso).
  */
 import { cargarDataset, type CasoDeEvaluacion } from "../src/evals/dataset.ts";
 import { leerEnvModelos } from "../src/env.ts";
@@ -34,9 +34,11 @@ const filas = casos.map((c) => {
   if (!s) {
     veredicto = "sin evaluar";
     fallas.push(`${c.caso}: no se evaluó`);
-  } else if (c.etiqueta === "aplicaria" && s.score < UMBRAL) {
+  } else if (c.etiqueta === "aplicaria" && s.score < (c.scoreMinimo ?? UMBRAL)) {
     veredicto = "❌ falso negativo";
-    fallas.push(`${c.caso}: aplicaría, pero score ${s.score}`);
+    fallas.push(`${c.caso}: aplicaría, pero score ${s.score}${c.scoreMinimo ? ` (piso de dudosa: ${c.scoreMinimo})` : ""}`);
+  } else if (c.etiqueta === "aplicaria" && s.score < UMBRAL) {
+    veredicto = `✅ dudosa (piso ${c.scoreMinimo})`;
   } else if (c.etiqueta === "project" && s.roleType === "product") {
     veredicto = "❌ no detectó project";
     fallas.push(`${c.caso}: es project, pero roleType = ${s.roleType}`);

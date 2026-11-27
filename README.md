@@ -114,6 +114,7 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-26 | 5 | **Segunda corrida (solo Gemini): 5 fallas, todas falsos negativos.** La cadena ya tolera la saturación (3 pedidos para 29 casos). Los 4 project detectados y las 3 no_aplicaría debajo de las buenas. Se ajusta el prompt: requisitos de años, dominio o herramienta que no cumple restan poco y no bajan de 70. |
 | 2026-11-26 | 5 | **Tercera corrida: Gemini saturado (503) en los dos intentos, nada evaluado.** La cadena ahora espera hasta ~5 min (20, 40, 80 y 160 s) antes de dejar a un proveedor saturado. |
 | 2026-11-26 | 5 | **Cuarta corrida: cuota diaria de Gemini agotada (429).** Google cuenta los 503: los reintentos del día gastaron los 20 pedidos. La cadena ahora los cuenta y reintenta menos (30, 60 y 120 s). Del lote evaluado, 2 falsos negativos por restas acumuladas: el prompt ahora dice que no se acumulan por debajo de 70. |
+| 2026-11-27 | 5 | **Quinta corrida (Gemini, 4 pedidos): 27 de 29.** Los project detectados y las no_aplicaría debajo de todas las buenas. Abel decide que Infinite Lambda (65) y Talent Connect (58) son **dudosas aceptables**: en el set llevan un piso de 55 (HU-12 CA2 ajustado). |
 
 ### Próximo paso
 

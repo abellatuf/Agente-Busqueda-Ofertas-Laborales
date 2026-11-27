@@ -18,6 +18,11 @@ export interface CasoDeEvaluacion {
   /** Fecha en que Abel puso la etiqueta. */
   etiquetado?: string;
   notaDeAbel: string;
+  /**
+   * Solo para "aplicaria": Abel la tomaría si no hubiera nada mejor (decisión del 2026-11-27).
+   * La evaluación acepta un score desde este piso, aunque quede debajo de 70.
+   */
+  scoreMinimo?: number;
   /** Caso testigo: oferta armada con las respuestas de Abel, no capturada. */
   reconstruido?: boolean;
   /** null solo mientras el caso testigo no está reconstruido. */
@@ -45,6 +50,8 @@ export function erroresDeForma(d: Dataset): string[] {
     vistos.add(c.caso);
     if (c.etiqueta !== null && !ETIQUETAS.includes(c.etiqueta)) errores.push(`${c.caso}: etiqueta inválida "${c.etiqueta}"`);
     if (!c.job && !c.reconstruido) errores.push(`${c.caso}: falta la oferta`);
+    if (c.scoreMinimo !== undefined && (c.etiqueta !== "aplicaria" || !(c.scoreMinimo > 0 && c.scoreMinimo < 70)))
+      errores.push(`${c.caso}: scoreMinimo solo vale para "aplicaria" y entre 1 y 69`);
     if (c.job && (!c.job.title || !c.job.company || !c.job.description)) errores.push(`${c.caso}: la oferta no tiene título, empresa o descripción`);
   }
   return errores;

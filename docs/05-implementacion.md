@@ -236,3 +236,10 @@ _Arrancado el 2026-11-26 con la aprobación de Abel._
 - Tres 503 con esperas, el lote 1 evaluado y después **429: cuota diaria agotada** (límite real: 20 pedidos por día). **Google cuenta los 503 para la cuota:** entre las cuatro corridas del día se usaron los 20. El cálculo de "no gasta presupuesto" estaba mal.
 - **Ajuste de la cadena:** el 5xx cuenta para el presupuesto; solo la caída de red no. Esperas de 30, 60 y 120 s: como mucho 4 pedidos por lote antes de pasar al siguiente proveedor.
 - Lote 1 (10 ofertas): 8 bien; Infinite Lambda (65) y Talent Connect (55) siguen debajo de 70 por acumular varias restas chicas. **Ajuste del prompt:** las restas no se acumulan por debajo de 70.
+
+### Quinta corrida (2026-11-27, solo Gemini): 27 de 29
+
+- Un 503, 30 s de espera, y los 29 casos evaluados con **4 pedidos**.
+- 20 de 22 "aplicaría" con 70 o más; las 4 project detectadas (Keppri y el testigo como project, WRS Health y LURECRUITER como mixto); BYMA, OPSWAT y Customertimes entre 52 y 55, debajo de todas las aplicaría.
+- Infinite Lambda (65) y Talent Connect (58) resistieron dos ajustes del prompt. Un tercero habría tenido que nombrarlas: aprobaría la evaluación sin mejorar el criterio para ofertas nuevas.
+- **Decisión de Abel:** son dudosas aceptables (las tomaría si no hubiera nada mejor, como LURECRUITER). En el set llevan `scoreMinimo: 55`; la evaluación acepta desde ese piso (HU-12 CA2 ajustado).

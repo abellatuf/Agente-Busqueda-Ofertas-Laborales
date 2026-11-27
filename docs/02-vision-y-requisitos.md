@@ -1,6 +1,6 @@
 # Fase 2 · Visión y requisitos
 
-_Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2–CA3 (mixto con aviso, 2026-11-26); HU-08 CA2 y HU-12 CA1 (caso testigo reconstruido); HU-06 CA1, CA2, CA4 y CA6 (híbridos flexibles, horario laboral 8–19 AR —endurecido el mismo día— y modalidad contradictoria). Ver bitácora._
+_Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-12 CA2 (dudosas aceptables, 2026-11-27); HU-08 CA2–CA3 (mixto con aviso, 2026-11-26); HU-08 CA2 y HU-12 CA1 (caso testigo reconstruido); HU-06 CA1, CA2, CA4 y CA6 (híbridos flexibles, horario laboral 8–19 AR —endurecido el mismo día— y modalidad contradictoria). Ver bitácora._
 
 ## Visión
 
@@ -99,7 +99,7 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-08 CA2–CA3 (mixt
 ### HU-12 · Set de evaluación
 **Como** Abel, **quiero** comprobar que el puntaje coincide con mi criterio antes de confiar en él, **para** no perder ofertas buenas.
 - CA1: Existe un set de ~20 ofertas reales etiquetadas por Abel (aplicaría / no aplicaría / es project), con al menos 3 `project` y el caso testigo reconstruido (marcado como reconstruido).
-- CA2: El agente no tiene **falsos negativos** en las que Abel sí aplicaría (todas quedan ≥ 70).
+- CA2: El agente no tiene **falsos negativos** en las que Abel sí aplicaría (todas quedan ≥ 70). _(Ajuste del 2026-11-27: una "aplicaría" que Abel marca como dudosa aceptable —la tomaría si no hubiera nada mejor— puede quedar debajo de 70, desde su `scoreMinimo`.)_
 - CA3: La evaluación se puede volver a correr con un comando cuando cambian las reglas o el modelo.
 
 ### HU-13 · Seguimiento del embudo _(corte 2)_
