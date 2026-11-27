@@ -12,7 +12,7 @@ Este repositorio documenta el diseño y la construcción del agente con **Spec D
 | 2 | [Visión y requisitos](docs/02-vision-y-requisitos.md) (historias, criterios de aceptación, RNF, métricas, reglas de filtrado y scoring) | ✅ Aprobada |
 | 3 | [Diseño del agente](docs/03-diseno-del-agente.md) (fuentes, arquitectura, módulos, modelos, presupuesto de pedidos, salida, evals, trazabilidad) | ✅ Aprobada |
 | 4 | [Plan de tareas por hitos](docs/04-plan-de-tareas.md) | ✅ Aprobada |
-| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 ✅, H4 ✅, H5 en curso |
+| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 ✅, H4 ✅, H5 ✅ |
 
 Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md) · [Candidatos al set de evaluación](evals/candidatos/)
 
@@ -115,10 +115,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-26 | 5 | **Tercera corrida: Gemini saturado (503) en los dos intentos, nada evaluado.** La cadena ahora espera hasta ~5 min (20, 40, 80 y 160 s) antes de dejar a un proveedor saturado. |
 | 2026-11-26 | 5 | **Cuarta corrida: cuota diaria de Gemini agotada (429).** Google cuenta los 503: los reintentos del día gastaron los 20 pedidos. La cadena ahora los cuenta y reintenta menos (30, 60 y 120 s). Del lote evaluado, 2 falsos negativos por restas acumuladas: el prompt ahora dice que no se acumulan por debajo de 70. |
 | 2026-11-27 | 5 | **Quinta corrida (Gemini, 4 pedidos): 27 de 29.** Los project detectados y las no_aplicaría debajo de todas las buenas. Abel decide que Infinite Lambda (65) y Talent Connect (58) son **dudosas aceptables**: en el set llevan un piso de 55 (HU-12 CA2 ajustado). |
+| 2026-11-27 | 5 | **H5 cerrado** con la aprobación de Abel. Evaluación con Gemini: 29 de 29 según los criterios ajustados (cero falsos negativos contando las 2 dudosas aceptables, los 4 project detectados, las no_aplicaría debajo de las buenas, 4 pedidos por corrida). Pendientes menores: GitHub Models sin diagnosticar y avisos del filtro que el modelo a veces repite. |
 
 ### Próximo paso
 
-H5: Abel corre **Actions → Evaluar scoring** (primero con la cadena; después se comparan los respaldos) y se ajusta el prompt hasta cero falsos negativos y todos los project detectados. Después, cierre del H4 y H5 (scoring). Abel tiene más emails de LinkedIn de ejemplo (no borrarlos: el agente los lee en solo lectura).
+H6 (emails: resumen semanal, alerta inmediata y error, con `npm run digest -- --preview`): falta la aprobación de Abel para arrancar. Abel tiene más emails de LinkedIn de ejemplo (no borrarlos: el agente los lee en solo lectura). Pendiente menor: diagnosticar GitHub Models (respondió `OK` en vez de JSON el 2026-11-26).
 
 ### Cómo retomar en otro chat
 

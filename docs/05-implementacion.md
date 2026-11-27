@@ -23,7 +23,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H2 · LinkedIn | ✅ Cerrado el 2026-11-25 | "Probar recolección" OK con el buzón real |
 | H3 · Dedupe y filtros duros | ✅ Aprobado por Abel (2026-11-26) | 58 de 168 pasan (Himalayas); 94 tests |
 | H4 · Set de evaluación | ✅ Aprobado por Abel (2026-11-26) | 29 casos: 22 aplicaría, 3 no aplicaría, 3 project reales + testigo |
-| H5 · Scoring | 🟡 Construido, falta correr la evaluación con los modelos | |
+| H5 · Scoring | ✅ Cerrado el 2026-11-27 | |
 | H6 · Emails | ⏳ | |
 | H7 · Puesta en marcha | ⏳ | |
 | H8 · Validación | ⏳ | |
@@ -243,3 +243,6 @@ _Arrancado el 2026-11-26 con la aprobación de Abel._
 - 20 de 22 "aplicaría" con 70 o más; las 4 project detectadas (Keppri y el testigo como project, WRS Health y LURECRUITER como mixto); BYMA, OPSWAT y Customertimes entre 52 y 55, debajo de todas las aplicaría.
 - Infinite Lambda (65) y Talent Connect (58) resistieron dos ajustes del prompt. Un tercero habría tenido que nombrarlas: aprobaría la evaluación sin mejorar el criterio para ofertas nuevas.
 - **Decisión de Abel:** son dudosas aceptables (las tomaría si no hubiera nada mejor, como LURECRUITER). En el set llevan `scoreMinimo: 55`; la evaluación acepta desde ese piso (HU-12 CA2 ajustado).
+
+**H5 cerrado el 2026-11-27** con la aprobación de Abel. Criterio de salida: `npm run eval` con Gemini aprueba (HU-12 CA2 y HU-08 CA2 ajustados) y el consumo queda en 4 de 15 pedidos.
+Pendientes menores, sin bloquear: GitHub Models devolvió `OK` en vez de JSON (ahora sale como error de configuración con el content-type, para diagnosticarlo); el modelo a veces repite avisos del filtro (ej.: el horario de Lifted).
