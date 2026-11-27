@@ -12,7 +12,7 @@ Este repositorio documenta el diseño y la construcción del agente con **Spec D
 | 2 | [Visión y requisitos](docs/02-vision-y-requisitos.md) (historias, criterios de aceptación, RNF, métricas, reglas de filtrado y scoring) | ✅ Aprobada |
 | 3 | [Diseño del agente](docs/03-diseno-del-agente.md) (fuentes, arquitectura, módulos, modelos, presupuesto de pedidos, salida, evals, trazabilidad) | ✅ Aprobada |
 | 4 | [Plan de tareas por hitos](docs/04-plan-de-tareas.md) | ✅ Aprobada |
-| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 ✅, H4 ✅, H5 ✅ |
+| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 ✅, H4 ✅, H5 ✅, H6 en curso |
 
 Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md) · [Candidatos al set de evaluación](evals/candidatos/)
 
@@ -116,10 +116,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-26 | 5 | **Cuarta corrida: cuota diaria de Gemini agotada (429).** Google cuenta los 503: los reintentos del día gastaron los 20 pedidos. La cadena ahora los cuenta y reintenta menos (30, 60 y 120 s). Del lote evaluado, 2 falsos negativos por restas acumuladas: el prompt ahora dice que no se acumulan por debajo de 70. |
 | 2026-11-27 | 5 | **Quinta corrida (Gemini, 4 pedidos): 27 de 29.** Los project detectados y las no_aplicaría debajo de todas las buenas. Abel decide que Infinite Lambda (65) y Talent Connect (58) son **dudosas aceptables**: en el set llevan un piso de 55 (HU-12 CA2 ajustado). |
 | 2026-11-27 | 5 | **H5 cerrado** con la aprobación de Abel. Evaluación con Gemini: 29 de 29 según los criterios ajustados (cero falsos negativos contando las 2 dudosas aceptables, los 4 project detectados, las no_aplicaría debajo de las buenas, 4 pedidos por corrida). Pendientes menores: GitHub Models sin diagnosticar y avisos del filtro que el modelo a veces repite. |
+| 2026-11-27 | 5 | Abel aprueba arrancar el **H6**. Construido: plantillas de resumen semanal, alerta inmediata y error (HTML + texto), selección de ofertas (top 10 ≥ 70 de la semana; alerta ≥ 90 no preliminar; cada una sale una sola vez), `npm run digest` (`--preview`, `--prueba`, `--alertas`, `--resumen`) y el workflow **Probar emails**. 133 tests en verde. |
 
 ### Próximo paso
 
-H6 (emails: resumen semanal, alerta inmediata y error, con `npm run digest -- --preview`): falta la aprobación de Abel para arrancar. Abel tiene más emails de LinkedIn de ejemplo (no borrarlos: el agente los lee en solo lectura). Pendiente menor: diagnosticar GitHub Models (respondió `OK` en vez de JSON el 2026-11-26).
+H6: Abel mira el formato (`npm run digest -- --preview --ejemplo`) y corre **Actions → Probar emails** para recibir un resumen y una alerta de prueba con datos reales (≈8 pedidos de Gemini). Con su visto bueno se cierra el H6. Pendiente menor: diagnosticar GitHub Models (respondió `OK` en vez de JSON el 2026-11-26).
 
 ### Cómo retomar en otro chat
 

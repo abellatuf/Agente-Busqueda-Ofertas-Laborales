@@ -1,0 +1,87 @@
+/**
+ * H6 · `npm run digest`: arma los emails a partir del estado (data/jobs.json) y los envía a tu propia cuenta.
+ *   npm run digest -- --preview            → escribe preview/*.html y *.txt, sin enviar nada
+ *   npm run digest -- --preview --ejemplo  → lo mismo con un estado de ejemplo (6 ofertas del set de evaluación)
+ *   npm run digest -- --prueba             → envía un resumen y una alerta marcados [Prueba] con las mejores puntuadas
+ *   npm run digest -- --alertas            → envía las alertas pendientes (score ≥ 90, no preliminar) — HU-10
+ *   npm run digest -- --resumen            → envía el resumen semanal si hay ofertas ≥ 70 — HU-09
+ * Los envíos reales (--alertas, --resumen) marcan las ofertas para no repetirlas y guardan el estado.
+ */
+import { mkdir, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { crearEnviador, crearTransporteGmail, type MensajeAMiMismo } from "./email/smtp.ts";
+import { alertaInmediata, errorDeCorrida, resumenSemanal } from "./email/templates.ts";
+import { leerEnvGmail } from "./env.ts";
+import { marcarEnviadas, mejoresPuntuadas, ofertasDelResumen, ofertasParaAlertar } from "./pipeline/seleccion.ts";
+import { cargarEstado, guardarEstado } from "./state/store.ts";
+
+const args = new Set(process.argv.slice(2));
+const ahora = new Date();
+const RUTA_EJEMPLO = new URL("../test/fixtures/estado-ejemplo.json", import.meta.url);
+const CARPETA_PREVIEW = new URL("../preview/", import.meta.url);
+
+async function previsualizar(): Promise<void> {
+  const ejemplo = args.has("--ejemplo");
+  const estado = await cargarEstado(ejemplo ? RUTA_EJEMPLO : undefined);
+  const cuando = ejemplo ? new Date("2026-11-27T12:00:00Z") : ahora; // el ejemplo es de esa semana
+  const mejores = mejoresPuntuadas(estado);
+  const mensajes: Record<string, MensajeAMiMismo | undefined> = {
+    resumen: resumenSemanal(ofertasDelResumen(estado, cuando), { ahora: cuando }),
+    alerta: mejores[0] && alertaInmediata(ofertasParaAlertar(estado)[0] ?? mejores[0]),
+    error: errorDeCorrida({ motivo: "Ningún modelo pudo responder: gemini: cuota diaria agotada (ejemplo)", urlCorrida: "https://github.com/" }),
+  };
+  await mkdir(CARPETA_PREVIEW, { recursive: true });
+  for (const [nombre, m] of Object.entries(mensajes)) {
+    if (!m) {
+      console.log(`${nombre}: no hay ofertas para este email (no se enviaría nada)`);
+      continue;
+    }
+    await writeFile(new URL(`${nombre}.html`, CARPETA_PREVIEW), m.html, "utf8");
+    await writeFile(new URL(`${nombre}.txt`, CARPETA_PREVIEW), m.texto, "utf8");
+    console.log(`${nombre}: "${m.asunto}" → ${fileURLToPath(new URL(`${nombre}.html`, CARPETA_PREVIEW))}`);
+  }
+}
+
+async function enviar(): Promise<void> {
+  const env = leerEnvGmail();
+  const enviador = crearEnviador(env.gmailUser, crearTransporteGmail(env.gmailUser, env.gmailAppPassword));
+  const estado = await cargarEstado();
+  const enviarUno = async (m: MensajeAMiMismo) => {
+    await enviador.enviarAMiMismo(m);
+    console.log(`📧 Enviado: ${m.asunto}`);
+  };
+
+  if (args.has("--prueba")) {
+    // No marca nada: las ofertas siguen disponibles para los envíos reales.
+    const mejores = mejoresPuntuadas(estado);
+    if (!mejores.length) throw new Error("No hay ofertas puntuadas en el estado: corré antes `npm run collect -- --puntuar`.");
+    await enviarUno(resumenSemanal(mejores, { ahora, prueba: true })!);
+    await enviarUno(alertaInmediata(mejores[0]!, { prueba: true }));
+    return;
+  }
+
+  if (args.has("--alertas")) {
+    const alertas = ofertasParaAlertar(estado);
+    for (const o of alertas) {
+      await enviarUno(alertaInmediata(o));
+      marcarEnviadas(estado, [o], "alerta", ahora);
+    }
+    if (!alertas.length) console.log("Alertas: ninguna oferta nueva con 90 o más.");
+  }
+  if (args.has("--resumen")) {
+    const ofertas = ofertasDelResumen(estado, ahora);
+    const m = resumenSemanal(ofertas, { ahora });
+    if (m) {
+      await enviarUno(m);
+      marcarEnviadas(estado, ofertas, "resumen", ahora);
+    } else console.log("Resumen: ninguna oferta con 70 o más esta semana, no se envía (HU-09 CA3).");
+  }
+  await guardarEstado(estado);
+}
+
+if (args.has("--preview")) await previsualizar();
+else if (args.has("--prueba") || args.has("--alertas") || args.has("--resumen")) await enviar();
+else {
+  console.error("Indicá qué hacer: --preview [--ejemplo], --prueba, --alertas o --resumen.");
+  process.exitCode = 1;
+}

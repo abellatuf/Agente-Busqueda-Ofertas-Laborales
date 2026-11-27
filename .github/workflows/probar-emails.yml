@@ -1,0 +1,39 @@
+name: Probar emails
+
+# Se corre a mano: Actions → "Probar emails" → Run workflow.
+# Recolecta y puntúa las ofertas (≈1 pedido de Gemini cada 10 que pasan los filtros) y te envía,
+# a tu propia cuenta, un resumen y una alerta marcados [Prueba] con las mejores puntuadas (H6).
+# No guarda el estado ni marca nada como enviado; eso llega en el H7.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  models: read # GitHub Models con el GITHUB_TOKEN (respaldo del scoring)
+
+jobs:
+  emails:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Recolectar y puntuar
+        run: npm run collect -- --puntuar
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GH_MODELS_TOKEN: ${{ secrets.GH_MODELS_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Enviar el resumen y la alerta de prueba
+        # Corre aunque una fuente o algunos lotes hayan fallado: alcanza con que haya ofertas puntuadas.
+        if: success() || failure()
+        run: npm run digest -- --prueba
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}

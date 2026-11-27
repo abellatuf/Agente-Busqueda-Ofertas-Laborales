@@ -1,0 +1,139 @@
+/**
+ * H6 · Plantillas de los emails (HU-09, HU-10, HU-11 CA2): resumen semanal, alerta inmediata y error.
+ * Cada plantilla devuelve HTML (estilos en línea, para Gmail) y texto plano.
+ */
+import type { Job } from "../job.ts";
+import type { JobScore } from "../pipeline/scoring.ts";
+import type { MensajeAMiMismo } from "./smtp.ts";
+
+export interface OfertaParaEmail {
+  job: Job;
+  score: JobScore;
+  /** Advertencias de los filtros duros (HU-06). */
+  advertencias: string[];
+}
+
+const FUENTES: Record<string, string> = { himalayas: "Himalayas", linkedin: "LinkedIn" };
+const fuente = (s: string) => FUENTES[s] ?? s;
+
+export function escapar(texto: string): string {
+  return texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/** Solo links http(s): nada de javascript: ni data: en el email. */
+const linkSeguro = (url: string) => (/^https?:\/\//i.test(url) ? url : "#");
+
+function donde(j: Job): string {
+  if (j.location) return `${j.location}${j.workplace ? ` (${j.workplace})` : ""}`;
+  if (j.workplace === "remoto" || j.locationRestrictions.length === 0) return "Remoto";
+  const l = j.locationRestrictions;
+  return `Remoto · ${l.length > 3 ? `${l.slice(0, 3).join(", ")} y ${l.length - 3} más` : l.join(", ")}`;
+}
+
+/** Avisos sin repetir: los del filtro, los del modelo y los topes (el modelo a veces repite los del filtro). */
+function avisos(o: OfertaParaEmail): string[] {
+  const vistos = new Set<string>();
+  return [...o.advertencias, ...o.score.redFlags, ...o.score.topes].filter((a) => {
+    const clave = a.toLowerCase().trim();
+    if (vistos.has(clave)) return false;
+    vistos.add(clave);
+    return true;
+  });
+}
+
+const etiquetaScore = (s: JobScore) => `${s.score}${s.preliminary ? "?" : ""}`;
+const NOTA_PRELIMINAR = "Puntaje preliminar: LinkedIn no publica la descripción en la alerta. Revisala antes de aplicar.";
+
+const COLOR = { texto: "#1f2328", suave: "#59636e", borde: "#d1d9e0", fondo: "#f6f8fa", acento: "#0b6bcb", alto: "#1a7f37", medio: "#9a6700" };
+
+function colorDelScore(s: number): string {
+  return s >= 90 ? COLOR.alto : s >= 70 ? COLOR.acento : COLOR.medio;
+}
+
+function tarjetaHtml(o: OfertaParaEmail): string {
+  const { job: j, score: s } = o;
+  const otros = (j.alsoAt ?? []).map((u, i) => ` · <a href="${escapar(linkSeguro(u))}" style="color:${COLOR.acento}">otra fuente ${i + 1}</a>`).join("");
+  const filas: string[] = [];
+  if (s.productCultureSignals.length) filas.push(`<div style="margin:6px 0">✅ ${s.productCultureSignals.map(escapar).join(" · ")}</div>`);
+  for (const a of avisos(o)) filas.push(`<div style="margin:4px 0;color:${COLOR.medio}">⚠️ ${escapar(a)}</div>`);
+  if (s.preliminary) filas.push(`<div style="margin:4px 0;color:${COLOR.suave}">ℹ️ ${NOTA_PRELIMINAR}</div>`);
+  return `<div style="border:1px solid ${COLOR.borde};border-radius:8px;padding:14px 16px;margin:0 0 14px">
+  <div style="font-size:16px;line-height:1.35">
+    <span style="display:inline-block;min-width:34px;padding:2px 6px;margin-right:6px;border-radius:6px;background:${colorDelScore(s.score)};color:#fff;font-weight:700;text-align:center">${etiquetaScore(s)}</span>
+    <strong>${escapar(j.title)}</strong> — ${escapar(j.company)}
+  </div>
+  <div style="color:${COLOR.suave};font-size:13px;margin:4px 0 8px">${escapar(donde(j))} · ${escapar(fuente(j.source))}${otros}</div>
+  ${filas.join("\n  ")}
+  <div style="margin:8px 0"><strong>Por qué aplicar:</strong> ${escapar(s.whyApply)}</div>
+  <a href="${escapar(linkSeguro(j.url))}" style="display:inline-block;padding:6px 12px;border-radius:6px;background:${COLOR.acento};color:#fff;text-decoration:none;font-weight:600">Ver oferta →</a>
+</div>`;
+}
+
+function tarjetaTexto(o: OfertaParaEmail): string {
+  const { job: j, score: s } = o;
+  const lineas = [`[${etiquetaScore(s)}] ${j.title} — ${j.company} · ${donde(j)} · ${fuente(j.source)}`];
+  if (s.productCultureSignals.length) lineas.push(`✅ ${s.productCultureSignals.join(" · ")}`);
+  for (const a of avisos(o)) lineas.push(`⚠️ ${a}`);
+  if (s.preliminary) lineas.push(`ℹ️ ${NOTA_PRELIMINAR}`);
+  lineas.push(`Por qué aplicar: ${s.whyApply}`, `→ ${j.url}`, ...(j.alsoAt ?? []).map((u) => `→ también en: ${u}`));
+  return lineas.join("\n");
+}
+
+function pagina(titulo: string, cuerpo: string): string {
+  return `<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapar(titulo)}</title></head>
+<body style="margin:0;padding:16px;background:#ffffff;color:${COLOR.texto};font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:14px;line-height:1.5">
+<div style="max-width:640px;margin:0 auto">
+${cuerpo}
+<p style="color:${COLOR.suave};font-size:12px;margin-top:20px">Lo envió tu agente de búsqueda de ofertas, desde tu propia cuenta.</p>
+</div></body></html>`;
+}
+
+/** Minutos de lectura estimados (200 palabras por minuto, redondeado hacia arriba). HU-09 CA4: ≤ 15. */
+export function minutosDeLectura(texto: string): number {
+  return Math.max(1, Math.ceil(texto.split(/\s+/).filter(Boolean).length / 200));
+}
+
+const fechaCorta = (d: Date) => d.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", timeZone: "America/Argentina/Buenos_Aires" });
+
+/** HU-09: hasta 10 ofertas con score ≥ 70, ya ordenadas por score. Sin ofertas → undefined (CA3: no se envía). */
+export function resumenSemanal(ofertas: OfertaParaEmail[], opciones: { ahora?: Date; prueba?: boolean } = {}): MensajeAMiMismo | undefined {
+  if (ofertas.length === 0) return undefined;
+  const ahora = opciones.ahora ?? new Date();
+  const prefijo = opciones.prueba ? "[Prueba] " : "";
+  const cuantas = ofertas.length === 1 ? "1 oferta" : `${ofertas.length} ofertas`;
+  const asunto = `${prefijo}🗂️ ${cuantas} de Producto para aplicar · semana del ${fechaCorta(ahora)}`;
+  const tarjetas = ofertas.map(tarjetaTexto);
+  const minutos = minutosDeLectura(tarjetas.join("\n"));
+  const intro = `Las mejores de la semana, ordenadas por puntaje (de 0 a 100). Lectura: ~${minutos} min.`;
+  const texto = [asunto, "", intro, "", tarjetas.join("\n\n")].join("\n");
+  const html = pagina(asunto, `<h1 style="font-size:20px;margin:0 0 4px">${escapar(cuantas)} para aplicar esta semana</h1>
+<p style="color:${COLOR.suave};margin:0 0 16px">${escapar(intro)}</p>
+${ofertas.map(tarjetaHtml).join("\n")}`);
+  return { asunto, html, texto };
+}
+
+/** HU-10: una oferta con score ≥ 90 (no preliminar), el mismo día en que aparece. */
+export function alertaInmediata(o: OfertaParaEmail, opciones: { prueba?: boolean } = {}): MensajeAMiMismo {
+  const prefijo = opciones.prueba ? "[Prueba] " : "";
+  const asunto = `${prefijo}⭐ ${o.score.score} · ${o.job.title} — ${o.job.company}`;
+  const intro = "Apareció hoy una oferta excelente para tu perfil: si te interesa, aplicá entre los primeros. También va a estar en el resumen del lunes.";
+  const texto = [asunto, "", intro, "", tarjetaTexto(o)].join("\n");
+  const html = pagina(asunto, `<h1 style="font-size:20px;margin:0 0 4px">⭐ Oferta excelente</h1>
+<p style="color:${COLOR.suave};margin:0 0 16px">${escapar(intro)}</p>
+${tarjetaHtml(o)}`);
+  return { asunto, html, texto };
+}
+
+/** HU-11 CA2: la corrida falló por completo. */
+export function errorDeCorrida(e: { motivo: string; urlCorrida?: string }): MensajeAMiMismo {
+  const asunto = "❌ El agente de ofertas falló";
+  const intro = "La corrida de hoy no terminó. No se pierde nada: las ofertas se vuelven a buscar en la próxima.";
+  const link = e.urlCorrida ? linkSeguro(e.urlCorrida) : undefined;
+  const texto = [asunto, "", intro, "", `Motivo: ${e.motivo}`, ...(link ? [`Detalle: ${link}`] : [])].join("\n");
+  const html = pagina(asunto, `<h1 style="font-size:20px;margin:0 0 4px">${asunto}</h1>
+<p style="color:${COLOR.suave};margin:0 0 16px">${escapar(intro)}</p>
+<pre style="white-space:pre-wrap;background:${COLOR.fondo};border:1px solid ${COLOR.borde};border-radius:6px;padding:10px">${escapar(e.motivo)}</pre>
+${link ? `<a href="${escapar(link)}" style="color:${COLOR.acento}">Ver la corrida en GitHub Actions →</a>` : ""}`);
+  return { asunto, html, texto };
+}

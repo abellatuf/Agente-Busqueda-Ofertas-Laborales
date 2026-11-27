@@ -1,0 +1,443 @@
+{
+  "version": 1,
+  "jobs": {
+    "d3bb15faff2b3d23": {
+      "job": {
+        "id": "d3bb15faff2b3d23",
+        "source": "himalayas",
+        "url": "https://himalayas.app/companies/turno/jobs/senior-product-manager-core-experience",
+        "title": "Senior Product Manager, Core Experience",
+        "company": "Turno",
+        "description": "About Turno\n\nSince 2016, Turno has been on a mission to transform the way the world manages short-term rentals, and we're just getting started!\nWe're the leading operations platform for short-term rental hosts and property managers. But we're more than software: we power the largest Marketplace of \"boots on the ground\" services that make the Short Term Rental industry possible. Our SaaS platform and mobile apps automate the high-stakes world of turnover logistics, including scheduling, payments, quality control, and communication, connecting hosts with a network of 65,000+ vetted service professionals across the globe. We're scaling fast, evolving from a single-solution startup into a multi-product platform serving customers worldwide, with 150+ teammates across eight countries building something global, meaningful, and lasting.\nOur Mission\nWe empower hosts to manage rentals effortlessly, anywhere in the world, with reliable, intuitive, proactive, and automated support. We create seamless connections that help hosts maximize ease and service providers grow their businesses, moving with speed, discipline, and innovation driven by customer obsession and a team that genuinely collaborates across every function. If you want to build products that real people depend on every day and do it alongside a team that values creativity, ownership, and impact, Turno is your place.\n\nTurno Source CODE\n\nC - Customer Obsessed\nO - Outcome Focused\nD - Data Driven\nE - Entrusted Ownership\nRole Overview\nAs Senior Product Manager for our Core Experience, you'll own the essential workflows hosts and service providers use every day to run short-term rental operations. This includes how work gets planned, scheduled, communicated, completed, verified, and resolved across features such as task management, checklists, problem reporting, notifications, and operational workflows.\nYou'll spend time understanding how hosts and service providers actually work, identifying friction in their day-to-day routines, and turning those problems into intuitive product experiences.\nThis is a customer-facing product role. You should be comfortable working with technical systems and integrations, but your primary focus will be owning and improving the product experiences our customers depend on to get work done.\nYou'll work daily with Engineering, Design, Operations, Support, and other Product teams, and you'll be accountable for customer and business outcomes.\nKey Responsibilities\nOwn the core operational experience\n\n- Own critical host and service provider workflows end to end. Set the strategy, roadmap, and execution for the experiences hosts and contractors use to manage work across their properties and projects.\n\n- Make daily operations simpler. Simplify multi-step and exception-heavy workflows without losing the flexibility customers need to operate their businesses.\n\n- Balance supply and demand. Make trade-offs that keep the marketplace healthy for everyone. A win for hosts that hurts cleaner retention (or the reverse) is not a win.\n\n- Design for the edge case as if it were the happy path. Substitutions, late arrivals, no-shows, damage reports, and engagement notifications get the same rigor as the primary flow, with workflows Operations can actually run.\n\n- Create consistency across the product. Help ensure Turno feels like one coherent system as we add new products, services, and markets.\n\nProduct strategy, discovery & execution\n\n- Lead continuous discovery. Translate customer behavior, qualitative research, support insights, and product data into clear problem statements, hypotheses, and opportunities.\n\n- Prioritize based on customer and business impact. Balance usability improvements, product growth, operational efficiency, reliability, and longer-term platform needs.\n\n- Define meaningful product outcomes. Establish metrics for adoption, engagement, task completion, reliability, satisfaction, and operational efficiency.\n\n- Ship with Engineering and Design. Partner daily to define solutions, prioritize ruthlessly, and release high-quality work on a steady cadence.\n\n- Drive alignment. Communicate clearly, make decisions in a structured way, and bring stakeholders and leadership along.\n\nSystems & technical fluency\n\n- Think in connected systems. Understand how shared concepts such as properties, projects, users, schedules, tasks, payments, and communications interact across Turno.\n\n- Partner effectively with Engineering. Be comfortable discussing technical tradeoffs, integrations, data models, and platform constraints without needing to be the technical architect.\n\n- Be your own best data analyst. Build Looker dashboards that track the health of your product area, and define the KPIs and instrumentation behind them.\n\n- Use AI pragmatically. Apply AI where it meaningfully reduces customer effort, automates repetitive work, improves quality, or helps users resolve operational problems.\n\nQualifications\nMust-have qualifications\n\n- Experience: 6+ years of product management in B2B SaaS, marketplaces, operations software, or products with complex customer journeys and multi-sided interactions (supply and demand, buyers and sellers).\n\n- Product sense and curiosity: Strong instincts grounded in real user understanding. You keep asking \"why\" until the root problem is clear.\n\n- Systems thinking: Ability to understand how multiple product areas and workflows interact while keeping the customer experience coherent.\n\n- Data fluency: Experience defining KPIs, building instrumentation, and using BI tools to make decisions.\n\n- AI experience: You leverage AI throughout your entire product tasks and planning.\n\n- Communication: Ability to explain complex customer, technical, and operational problems clearly and make thoughtful trade-offs visible.\n\nPreferred qualifications\n\n- Experience owning products involving tasks, projects, scheduling, operational workflows, collaboration, or multi-step processes.\n\n- Experience with mobile-first products where users complete work while on the go.\n\n- Hands-on experience implementing customer engagement solutions such as Braze or Iterable, including lifecycle messaging, push, in-app, and email journeys tied to product events.\n\n- A track record of leading a migration from a legacy tech stack to a modern one, paired with a UX redesign, across both web and mobile apps. You know how to sequence the move, protect existing users, and measure the impact.\n\nOriginally posted on Himalayas",
+        "locationRestrictions": [
+          "Argentina",
+          "Brazil",
+          "United States"
+        ],
+        "timezoneRestrictions": [
+          -10,
+          -9,
+          -8,
+          -7,
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          14
+        ],
+        "seniority": "Senior",
+        "salary": {
+          "min": 150000,
+          "max": 160000,
+          "currency": "USD",
+          "period": "annual"
+        },
+        "publishedAt": "2026-11-19T17:24:52.000Z"
+      },
+      "firstSeenAt": "2026-11-23T11:00:00.000Z",
+      "lastSeenAt": "2026-11-27T11:00:00.000Z",
+      "filtro": {
+        "pasa": true,
+        "descartes": [],
+        "advertencias": []
+      },
+      "score": {
+        "jobId": "d3bb15faff2b3d23",
+        "score": 96,
+        "preliminary": false,
+        "roleType": "product",
+        "productCultureSignals": [
+          "descubrimiento continuo con usuarios",
+          "cultura orientada a outcomes",
+          "uso pragmático de IA"
+        ],
+        "redFlags": [],
+        "seniorityFit": "fit",
+        "topes": [],
+        "whyApply": "Encaja con tus 6+ años en producto, pide uso activo de IA en la gestión de producto y mide por outcomes.",
+        "evaluadoPor": "gemini/gemini-3.6-flash",
+        "evaluadoEn": "2026-11-27T09:00:00.000Z"
+      }
+    },
+    "f83774a8cab8343c": {
+      "job": {
+        "id": "f83774a8cab8343c",
+        "source": "himalayas",
+        "url": "https://himalayas.app/companies/alpaca/jobs/product-manager-trading-api",
+        "title": "Product Manager - Trading API",
+        "company": "Alpaca",
+        "description": "Who We Are:\n\nAlpaca is a US-headquartered, global leader in agent-first brokerage infrastructure for stocks, ETFs, options, crypto, fixed income, 24/5 trading, and more.\n\nAmongst our subsidiaries, Alpaca is a licensed financial services company, serving hundreds of financial institutions across 40 countries with our institutional-grade APIs. This includes broker-dealers, investment advisors, wealth managers, hedge funds, and crypto exchanges, totalling over 10 million brokerage accounts.\n\nOur global team is a diverse group of experienced engineers, traders, and brokerage professionals who are working to achieve our mission of opening financial services to everyone on the planet. We're deeply committed to open-source contributions and fostering a vibrant community, continuously enhancing our award-winning, developer-friendly API and the robust infrastructure behind it.\n\nAlpaca is proudly backed by $400 million in funding from top-tier global investors including Portage Ventures, Spark Capital, Tribe Capital, Social Leverage, Horizons Ventures, Opera Tech Ventures, SBI Group, Derayah Financial, Unbound, Peak XV, Elefund, and Y Combinator.\n\nOur Team Members:\n\nWe're a dynamic team of 400+ globally distributed members who thrive working from our favorite places around the world, with teammates spanning the USA, Canada, Japan, Hungary, Nigeria, Brazil, the UK, and beyond!\n\nWe're searching for passionate individuals eager to contribute to Alpaca's rapid growth. If you align with our core values—Stay Curious, Have Empathy, and Be Accountable—and are ready to make a significant impact, we encourage you to apply.\n\nYour Role:\nOur Trading API product team at Alpaca is looking for a Senior Product Manager to drive growth across Alpaca’s direct channel — from core Trading API products to Alpaca Connect / Marketplace, our ecosystem for third-party apps and partners. In this role, you will define and ship product initiatives that deepen developer and trader engagement, expand the partner ecosystem, and grow trading volume and revenue, while closely collaborating with engineering, design, data, marketing, partnerships, operations, and other cross-functional teams across Alpaca.\nYour Responsibilities:\n\n- Shape the Alpaca Connect / Marketplace roadmap: self-service partner onboarding and approval, app discovery and distribution, OAuth / consent experiences, and platform utilities that help partners get found, adopted, and scaled\n\n- Help drive Trading API product strategy by deeply understanding customer and partner needs and behaviors, analyzing ROI, assessing market competition, and evaluating build-vs-buy opportunities\n\n- Define and own product requirements, partnering with engineering, design, operations, data, partnerships, and other cross-functional teams to deliver high-quality products on time\n\n- Own product metrics by leveraging data analytics to measure success, identify opportunities, and drive continuous improvement\n\n- Guide go-to-market strategy and execution, partnering with marketing, sales, partnerships, and operations to drive product adoption, activation, retention, and revenue growth\n\n- Drive Trading API growth— acquisition, activation, retention, and monetization — by deep-diving the user funnel, removing friction, optimizing conversion, and running experiments that move trading volume and revenue\n\n- Take ownership of ad hoc projects and initiatives as business needs evolve\n\nWho You Are (Must-Haves):\n\n- Excited about what Alpaca is building\n\n- Bachelor’s or Master’s degree in Computer Science, Mathematics, STEM, or a related field\n\n- 6+ years of experience in Product Management, Engineering, Trading, or building a product of your own\n\n- Deep passion for trading, markets, and financial products\n\n- Strong analytical skills with proficiency in SQL\n\n- Sharp business acumen, with the ability to balance user experience, stakeholder needs, technical feasibility, and resource constraints\n\n- Strategic thinker who can zoom in on solving immediate problems while keeping long-term company goals in mind\n\n- Highly self-driven, with exceptional communication skills to bridge technical and non-technical audiences\n\nWho You Might Be (Nice-to-Haves):\n\n- Experience building or scaling trading platforms, brokerage products, developer platforms, or integration marketplaces\n\n- Hands-on experience with algorithmic trading\n\n- Technical background with experience working with APIs or partner ecosystems\n\n- Experience owning growth metrics\n\nHow We Take Care of You:\n\n- Competitive Salary & Stock Options\n\n- Health Benefits\n\n- New Hire Home-Office Setup: One-time USD $500\n\n- Monthly Stipend: USD $150 per month via a Brex Card\n\nAlpaca is proud to be an equal opportunity workplace dedicated to pursuing and hiring a diverse workforce.\n\nRecruitment Privacy Policy\n\nOriginally posted on Himalayas",
+        "locationRestrictions": [],
+        "timezoneRestrictions": [
+          -11,
+          -10,
+          -9.5,
+          -9,
+          -8,
+          -7,
+          -6,
+          -5,
+          -4,
+          -3.5,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          3.5,
+          4,
+          4.5,
+          5,
+          5.5,
+          5.75,
+          6,
+          6.5,
+          7,
+          8,
+          8.75,
+          9,
+          9.5,
+          10,
+          10.5,
+          11,
+          12,
+          12.75,
+          13,
+          14
+        ],
+        "seniority": "Senior",
+        "publishedAt": "2026-11-19T17:32:17.000Z"
+      },
+      "firstSeenAt": "2026-11-24T11:00:00.000Z",
+      "lastSeenAt": "2026-11-27T11:00:00.000Z",
+      "filtro": {
+        "pasa": true,
+        "descartes": [],
+        "advertencias": []
+      },
+      "score": {
+        "jobId": "f83774a8cab8343c",
+        "score": 95,
+        "preliminary": false,
+        "roleType": "product",
+        "productCultureSignals": [
+          "estrategia guiada por datos",
+          "descubrimiento con desarrolladores",
+          "enfoque API-first"
+        ],
+        "redFlags": [],
+        "seniorityFit": "fit",
+        "topes": [],
+        "whyApply": "Combina tu trayectoria en fintech y middleware bancario con tu dominio de APIs y SQL.",
+        "evaluadoPor": "gemini/gemini-3.6-flash",
+        "evaluadoEn": "2026-11-27T09:00:00.000Z"
+      }
+    },
+    "pomelo-product-manager": {
+      "job": {
+        "id": "pomelo-product-manager",
+        "source": "linkedin",
+        "url": "https://www.linkedin.com/jobs/view/4457565515/",
+        "title": "Product Manager",
+        "company": "Pomelo",
+        "location": "Argentina",
+        "workplace": "remoto",
+        "locationRestrictions": [],
+        "publishedAt": "2026-11-25T00:00:00.000Z",
+        "description": "Resumen propio de la oferta (no es el texto literal).\nPomelo: infraestructura de tarjetas de crédito, débito y prepago para fintechs y bancos de LATAM; más de 250 personas; APIs y cloud.\nModalidad: esquema híbrido flexible, elegís tu mejor forma de trabajar, con encuentros presenciales y sin días fijos de oficina.\nRol: PM orientado a clientes y al diseño de soluciones de tarjetas de punta a punta. Relación con C-level de los clientes; traducir necesidades ambiguas en problemas concretos; diseñar soluciones funcionales (flujos, reglas de negocio, configurabilidad); validar con Risk, Legal, Operaciones y Tecnología; proponer estandarización; alimentar el roadmap con el Product Platform Manager y hacer el handoff a los Product Owners.\nCultura: foco en el problema antes que en el pedido del cliente; arquitectura modular; distinguir qué tiene sentido construir.\nRequisitos: 5+ años en producto en fintech, medios de pago o industrias reguladas. Inglés intermedio/avanzado deseable. Portugués es un plus."
+      },
+      "firstSeenAt": "2026-11-25T11:00:00.000Z",
+      "lastSeenAt": "2026-11-27T11:00:00.000Z",
+      "filtro": {
+        "pasa": true,
+        "descartes": [],
+        "advertencias": []
+      },
+      "score": {
+        "jobId": "pomelo-product-manager",
+        "score": 88,
+        "preliminary": false,
+        "roleType": "product",
+        "productCultureSignals": [
+          "foco en el problema",
+          "soluciones end-to-end",
+          "arquitectura modular"
+        ],
+        "redFlags": [
+          "esquema híbrido: confirmar la presencialidad desde Tandil"
+        ],
+        "seniorityFit": "fit",
+        "topes": [],
+        "whyApply": "Tu experiencia en fintech regulada y conectividad bancaria encaja con la infraestructura de tarjetas de Pomelo.",
+        "evaluadoPor": "gemini/gemini-3.6-flash",
+        "evaluadoEn": "2026-11-27T09:00:00.000Z"
+      }
+    },
+    "2cf3edd4314ef5e6": {
+      "job": {
+        "id": "2cf3edd4314ef5e6",
+        "source": "himalayas",
+        "url": "https://himalayas.app/companies/agentic-dream/jobs/senior-product-manager-remote-latam-only",
+        "title": "Senior Product Manager | Remote LATAM Only",
+        "company": "Agentic Dream",
+        "description": "We are Looking a Senior Product Manager responsible for defining and executing end-to-end product strategy for a complex, scalable platform. This role leads product vision, roadmap prioritization, and delivery oversight across multiple product areas, ensuring alignment between business objectives, technical capabilities, and user needs. The position requires strong autonomy, strategic thinking, and the ability to operate in highly complex, data-driven environments.\nKey Responsibilities\n\n- Own the end-to-end product strategy, including vision, roadmap definition, prioritization, and execution oversight across multiple product areas.\n\n- Lead and coordinate product initiatives involving complex, interdependent components and platform capabilities.\n\n- Define and manage requirements, user stories, and acceptance criteria in collaboration with engineering and cross-functional stakeholders.\n\n- Drive platform evolution and modernization efforts, ensuring stability, scalability, and seamless transitions.\n\n- Oversee product workstreams related to data architecture, APIs, integrations, analytics, and core platform services.\n\n- Define, monitor, and analyze product KPIs and OKRs to measure adoption, performance, and value delivery.\n\n- Act as the primary product liaison across technical and non-technical stakeholders, ensuring alignment and clarity.\n\n- Champion data-driven decision-making and user-centric product design while balancing technical and business constraints.\n\n- Ensure product decisions support broader operational, financial, and strategic objectives.\n\n- Risk management, budget, and schedule management.\n\n- Experience managing budgets over COP $200M\n\nRequirements\n\n- 8+ years of experience in Product Management, preferably in B2B SaaS platforms or enterprise software environments.\n\n- PMP, CSM, or equivalent certifications\n\n- Proven experience managing complex products with multiple interconnected domains and stakeholders.\n\n- Strong technical understanding of data architectures, APIs, integrations, and ETL/ELT pipelines.\n\n- Experience leading platform modernization or migration initiatives.\n\n- Demonstrated ability to define and track product metrics, KPIs, and OKRs.\n\n- Strong stakeholder management skills across technical and business audiences.\n\n- Experience working with analytics platforms, dashboards, and reporting layers.\n\n- Familiarity with ERP systems and multi-tenant SaaS architectures.\n\n- Background or exposure to AI/ML-based products, document processing, or OCR solutions is a plus.\n\n- Excellent written and verbal communication skills in English (C1 required).\n\n- High level of autonomy, adaptability, and ability to perform in fast-paced, evolving environments.\n\nOriginally posted on Himalayas",
+        "locationRestrictions": [
+          "Anguilla",
+          "Antigua and Barbuda",
+          "Argentina",
+          "Aruba",
+          "Bahamas",
+          "Barbados",
+          "Belize",
+          "Bermuda",
+          "Bolivia",
+          "Bonaire, Sint Eustatius and Saba",
+          "Brazil",
+          "Cayman Islands",
+          "Chile",
+          "Colombia",
+          "Costa Rica",
+          "Cuba",
+          "Dominica",
+          "Dominican Republic",
+          "Ecuador",
+          "El Salvador",
+          "Falkland Islands (Malvinas)",
+          "Grenada",
+          "Guatemala",
+          "Guyana",
+          "Haiti",
+          "Honduras",
+          "Jamaica",
+          "Mexico",
+          "Montserrat",
+          "Nicaragua",
+          "Panama",
+          "Paraguay",
+          "Peru",
+          "Puerto Rico",
+          "Saint Kitts and Nevis",
+          "Saint Lucia",
+          "Saint Vincent and the Grenadines",
+          "South Georgia and the South Sandwich Islands",
+          "Suriname",
+          "Trinidad and Tobago",
+          "Turks and Caicos Islands",
+          "Uruguay",
+          "Venezuela",
+          "Virgin Islands, British",
+          "Virgin Islands, U.S."
+        ],
+        "timezoneRestrictions": [
+          -8,
+          -7,
+          -6,
+          -5,
+          -4,
+          -3,
+          -2
+        ],
+        "seniority": "Senior",
+        "publishedAt": "2026-11-19T17:07:11.000Z"
+      },
+      "firstSeenAt": "2026-11-26T11:00:00.000Z",
+      "lastSeenAt": "2026-11-27T11:00:00.000Z",
+      "filtro": {
+        "pasa": true,
+        "descartes": [],
+        "advertencias": []
+      },
+      "score": {
+        "jobId": "2cf3edd4314ef5e6",
+        "score": 84,
+        "preliminary": false,
+        "roleType": "mixed",
+        "productCultureSignals": [
+          "OKRs y KPIs",
+          "decisiones basadas en datos",
+          "arquitectura de APIs"
+        ],
+        "redFlags": [
+          "pide gestión de presupuesto y cronograma",
+          "rol mixto producto/proyecto"
+        ],
+        "seniorityFit": "fit",
+        "topes": [],
+        "whyApply": "Tu experiencia en plataformas de datos y APIs encaja con este SaaS B2B con componentes de IA.",
+        "evaluadoPor": "gemini/gemini-3.6-flash",
+        "evaluadoEn": "2026-11-27T09:00:00.000Z"
+      }
+    },
+    "914bde3344939bc6": {
+      "job": {
+        "id": "914bde3344939bc6",
+        "source": "himalayas",
+        "url": "https://himalayas.app/companies/lifted-an-upwork-company/jobs/140205-product-manager",
+        "title": "#140205 - Product Manager",
+        "company": "Lifted (an Upwork Company)",
+        "description": "Key Responsibilities\n\n- Serve as the primary point of coordination between business stakeholders and the development team, coordinating day-to-day activities across both groups.\n\n- Translate business needs into clear Jira user stories with functional requirements and acceptance criteria.\n\n- Gather sufficient business context to define requested functionality, partnering with the technical lead on detailed discovery and technical requirements.\n\n- Own the organization and maintenance of the development backlog in Jira, spanning initiatives, epics, user stories, enhancements, and defects.\n\n- Lead backlog refinement with the development team, clarify business questions, and ensure work is ready for technical review and estimation.\n\n- Track requirements, dependencies, and changes throughout the development lifecycle.\n\n- Track development progress, upcoming deliverables, dependencies, and blockers, helping work move efficiently from requirements through release.\n\n- Maintain delivery timelines in partnership with the technical lead, accounting for development, testing, and release activities.\n\n- Facilitate timely resolution of business questions and proactively communicate progress, risks, delays, and changes in requirements or scope.\n\n- Plan and coordinate user acceptance testing (UAT) with the appropriate business users and stakeholders.\n\n- Organize testing schedules, collect feedback, and document defects or required changes in Jira.\n\n- Coordinate issue resolution, retesting, and release activities with the development team.\n\nMust-Have Skills\n\n- 4+ years of experience as a Product Owner or in a similar role supporting software development.\n\n- Strong experience writing Jira user stories, functional requirements, and acceptance criteria.\n\n- Experience managing development backlogs and coordinating work with software development teams.\n\n- Working knowledge of Agile software development practices, including backlog refinement, iterative delivery, and release planning.\n\n- Experience coordinating user acceptance testing, defect tracking, and release activities.\n\n- Ability to collaborate effectively with both technical and non-technical stakeholders.\n\nNice-to-Have Skills\n\n- Experience supporting internal business applications, operational tools, or workflow management systems.\n\n- Experience working with technology environments that involve multiple systems, integrations, and data flows.\n\n- Familiarity with business process automation and AI-enabled workflows.\n\n- Experience supporting technology development for service delivery or operational teams.\n\n- Experience coordinating development work across small or distributed teams.\n\n- Enterprise experience strongly preferred.\n\nRequired Tools & Platforms\n\n- Jira for user stories, functional requirements, acceptance criteria, backlog management, and defect tracking.\nLocation, Time & Engagement\n\n- Location: Remote within eligible LATAM countries. Country eligibility will be confirmed during screening.\n\n- Allocation: 100%, approximately 40 hours per week.\n\n- Working Hours: Availability to work the required CST hours throughout the contract. The exact daily schedule will be confirmed with the team.\n\n- Engagement: Full-time contract.\n\nWe are seeking a hands-on Product Manager to support internal business applications and workflows across the contractor lifecycle, including sourcing, onboarding, workforce management, and offboarding.\nYou will serve as the primary link between business stakeholders and the software development team, translating business needs into actionable development work, owning the Jira backlog, and coordinating delivery through testing and release.\nYou will partner closely with a business owner who sets strategic direction and priorities, and a technical lead who owns detailed technical discovery, solution design, and development execution.\nYour focus will be on moving business needs smoothly from idea to delivered capability while improving the experience for hiring managers, suppliers, and internal operations teams.\nOriginally posted on Himalayas",
+        "locationRestrictions": [
+          "Anguilla",
+          "Antigua and Barbuda",
+          "Argentina",
+          "Aruba",
+          "Bahamas",
+          "Barbados",
+          "Belize",
+          "Bermuda",
+          "Bolivia",
+          "Bonaire, Sint Eustatius and Saba",
+          "Brazil",
+          "Cayman Islands",
+          "Chile",
+          "Colombia",
+          "Costa Rica",
+          "Cuba",
+          "Dominica",
+          "Dominican Republic",
+          "Ecuador",
+          "El Salvador",
+          "Falkland Islands (Malvinas)",
+          "Grenada",
+          "Guatemala",
+          "Guyana",
+          "Haiti",
+          "Honduras",
+          "Jamaica",
+          "Mexico",
+          "Montserrat",
+          "Nicaragua",
+          "Panama",
+          "Paraguay",
+          "Peru",
+          "Puerto Rico",
+          "Saint Kitts and Nevis",
+          "Saint Lucia",
+          "Saint Vincent and the Grenadines",
+          "South Georgia and the South Sandwich Islands",
+          "Suriname",
+          "Trinidad and Tobago",
+          "Turks and Caicos Islands",
+          "Uruguay",
+          "Venezuela",
+          "Virgin Islands, British",
+          "Virgin Islands, U.S."
+        ],
+        "timezoneRestrictions": [
+          -8,
+          -7,
+          -6,
+          -5,
+          -4,
+          -3,
+          -2
+        ],
+        "seniority": "Mid-level",
+        "publishedAt": "2026-11-19T16:51:16.000Z"
+      },
+      "firstSeenAt": "2026-11-23T11:00:00.000Z",
+      "lastSeenAt": "2026-11-27T11:00:00.000Z",
+      "filtro": {
+        "pasa": true,
+        "descartes": [],
+        "advertencias": [
+          "horario: CST (hasta las 20 h de Argentina)"
+        ]
+      },
+      "score": {
+        "jobId": "914bde3344939bc6",
+        "score": 72,
+        "preliminary": false,
+        "roleType": "mixed",
+        "productCultureSignals": [
+          "metodologías ágiles",
+          "interés en automatización e IA"
+        ],
+        "redFlags": [
+          "rol táctico de ejecución",
+          "rol mixto producto/proyecto"
+        ],
+        "seniorityFit": "fit",
+        "topes": [],
+        "whyApply": "Tu experiencia refinando backlog y entregando herramientas internas te da un arranque rápido, aunque es más operativo que estratégico.",
+        "evaluadoPor": "gemini/gemini-3.6-flash",
+        "evaluadoEn": "2026-11-27T09:00:00.000Z"
+      }
+    },
+    "keppri-product-owner-para-banco": {
+      "job": {
+        "id": "keppri-product-owner-para-banco",
+        "source": "linkedin",
+        "url": "https://www.linkedin.com/jobs/view/4494938222/",
+        "title": "Product Owner para Banco (Remoto) K526",
+        "company": "Keppri",
+        "location": "Medellín, Antioquia, Colombia",
+        "workplace": "remoto",
+        "locationRestrictions": [],
+        "publishedAt": "2026-11-26T00:00:00.000Z",
+        "description": "Resumen propio de la oferta (no es el texto literal).\nKeppri (staffing) busca un Product Owner con más de 5 años en banca, fintech o finanzas, especializado en la gestión integral de productos y proyectos de tarjetas de crédito y débito, para un banco cliente.\nGestión del producto y del proyecto: definir visión, objetivos y estrategia alineados con las metas del banco; gestionar el ciclo de vida desde la ideación hasta la salida a producción; priorizar el backlog, evaluar dependencias y asegurar entregas.\nLiderazgo y coordinación: coordinar equipos de diseño, desarrollo, arquitectura, operaciones y negocio; guiar la ejecución de proyectos complejos con muchos stakeholders.\nEjecución: traducir necesidades del negocio en iniciativas medibles; que cada fase del proyecto sea coherente con la propuesta de valor; monitorear el avance, resolver bloqueos y garantizar el cumplimiento de los hitos del proyecto.\nStakeholders: punto de conexión entre negocio, tecnología y experiencia de cliente; comunicar avances, riesgos y resultados.\nRequisitos: 5+ años en gestión de producto o de proyectos digitales en banca o fintech; experiencia en proyectos de tarjetas; Scrum y Kanban; Jira, Trello o Azure DevOps; coordinar soluciones end-to-end con varios equipos en paralelo. CSM o CSPO deseables.\nOfrecen: trabajo remoto, contrato por tiempo indeterminado, participación en proyectos estratégicos."
+      },
+      "firstSeenAt": "2026-11-24T11:00:00.000Z",
+      "lastSeenAt": "2026-11-27T11:00:00.000Z",
+      "filtro": {
+        "pasa": true,
+        "descartes": [],
+        "advertencias": []
+      },
+      "score": {
+        "jobId": "keppri-product-owner-para-banco",
+        "score": 55,
+        "preliminary": false,
+        "roleType": "project",
+        "productCultureSignals": [
+          "visión de producto",
+          "priorización de backlog"
+        ],
+        "redFlags": [
+          "posible rol de proyecto"
+        ],
+        "seniorityFit": "fit",
+        "topes": [],
+        "whyApply": "La oferta está muy orientada a hitos y entregas en banca tradicional.",
+        "evaluadoPor": "gemini/gemini-3.6-flash",
+        "evaluadoEn": "2026-11-27T09:00:00.000Z"
+      }
+    },
+    "ejemplo-linkedin-1": {
+      "job": {
+        "id": "ejemplo-linkedin-1",
+        "source": "linkedin",
+        "url": "https://www.linkedin.com/jobs/view/0000000000",
+        "title": "Senior Product Owner",
+        "company": "Fintech de ejemplo",
+        "locationRestrictions": [],
+        "location": "Argentina",
+        "workplace": "remoto",
+        "publishedAt": "2026-11-26T12:00:00.000Z"
+      },
+      "firstSeenAt": "2026-11-26T11:00:00.000Z",
+      "lastSeenAt": "2026-11-27T11:00:00.000Z",
+      "filtro": {
+        "pasa": true,
+        "descartes": [],
+        "advertencias": []
+      },
+      "score": {
+        "jobId": "ejemplo-linkedin-1",
+        "score": 78,
+        "preliminary": true,
+        "roleType": "product",
+        "productCultureSignals": [],
+        "redFlags": [],
+        "seniorityFit": "fit",
+        "topes": [],
+        "whyApply": "Título y empresa de fintech, remoto desde Argentina: vale la pena abrir la oferta.",
+        "evaluadoPor": "gemini/gemini-3.6-flash",
+        "evaluadoEn": "2026-11-27T09:00:00.000Z"
+      }
+    }
+  }
+}

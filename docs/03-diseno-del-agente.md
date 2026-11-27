@@ -55,11 +55,13 @@ src/
     dedupe.ts        # id = hash(empresa + título normalizados)
     hard-filters.ts  # reglas de HU-06, cada descarte con motivo
     scoring.ts       # lotes, cola, presupuesto de pedidos
+    seleccion.ts     # qué ofertas van en el resumen y en las alertas
   llm/               # capa de modelos: gemini.ts, openai-compatible.ts (GitHub Models y Groq), cadena.ts
   email/
     smtp.ts          # destinatario fijo = GMAIL_USER
     templates.ts     # resumen semanal, alerta, error
   state/store.ts     # data/seen.json, data/jobs.json
+  digest.ts          # npm run digest: --preview, --prueba, --alertas, --resumen
   run.ts             # orquesta una corrida diaria
 config/
   perfil.md          # perfil sin datos de contacto
@@ -154,6 +156,8 @@ interface JobScore {
 | Resumen semanal | Lunes a la mañana (hora Argentina) | Top 10 con score ≥ 70 |
 | Alerta inmediata | Día en que aparece una oferta ≥ 90 (no preliminar) | Solo esa oferta |
 | Error | Si la corrida falla por completo | Motivo y link a la corrida |
+
+**Reglas de selección (H6):** solo ofertas que pasan los filtros y tienen puntaje. Cada oferta sale una sola vez en un resumen y una sola vez en una alerta (el estado guarda `enviado.resumen` y `enviado.alerta`). El resumen toma las vistas en los últimos 7 días (siguen publicadas). Los avisos repetidos entre el filtro y el modelo se muestran una sola vez. El HTML escapa el texto de las ofertas y solo acepta links http(s). El encabezado del resumen estima la lectura (200 palabras por minuto).
 
 ```
 [87] Senior Product Manager — Empresa X · Remote LATAM · Himalayas

@@ -18,6 +18,8 @@ export interface OfertaGuardada {
   filtro?: ResultadoFiltro;
   /** Puntaje del modelo (H5). Sin puntaje y pasando los filtros = en cola. */
   score?: JobScore;
+  /** Cuándo salió en cada email (H6): no se repite en otro resumen ni en otra alerta. */
+  enviado?: { resumen?: string; alerta?: string };
 }
 
 export interface Estado {

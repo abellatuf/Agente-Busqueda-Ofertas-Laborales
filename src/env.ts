@@ -57,7 +57,19 @@ export function leerEnv(fuente: Record<string, string | undefined> = process.env
   };
 }
 
-export type EnvModelos = Pick<Env, "geminiApiKey" | "geminiModel" | "githubModelsToken" | "githubModelsModel" | "groqApiKey" | "groqModel">;
+export type EnvGmail = Pick<Env, "gmailUser" | "gmailAppPassword">;
+
+/** Solo Gmail (para `npm run digest`, que no usa los modelos). */
+export function leerEnvGmail(fuente: Record<string, string | undefined> = process.env): EnvGmail {
+  const valor = (k: string) => fuente[k]?.trim() || undefined;
+  const faltantes = (["GMAIL_USER", "GMAIL_APP_PASSWORD"] as const).filter((k) => !valor(k));
+  if (faltantes.length > 0) throw new EnvError([...faltantes]);
+  const gmailUser = valor("GMAIL_USER")!;
+  if (!EMAIL_RE.test(gmailUser)) throw new Error("GMAIL_USER no parece una dirección de email válida.");
+  return { gmailUser, gmailAppPassword: valor("GMAIL_APP_PASSWORD")!.replace(/\s+/g, "") };
+}
+
+export type EnvModelos =Pick<Env, "geminiApiKey" | "geminiModel" | "githubModelsToken" | "githubModelsModel" | "groqApiKey" | "groqModel">;
 
 /** Solo lo que necesitan los modelos (para `npm run eval`, que no toca Gmail). */
 export function leerEnvModelos(fuente: Record<string, string | undefined> = process.env): EnvModelos {

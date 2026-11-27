@@ -1,0 +1,141 @@
+import { describe, expect, it } from "vitest";
+import { alertaInmediata, errorDeCorrida, minutosDeLectura, resumenSemanal, type OfertaParaEmail } from "../src/email/templates.ts";
+import type { Job } from "../src/job.ts";
+import type { JobScore } from "../src/pipeline/scoring.ts";
+import { marcarEnviadas, ofertasDelResumen, ofertasParaAlertar } from "../src/pipeline/seleccion.ts";
+import { cargarEstado, type Estado } from "../src/state/store.ts";
+
+const ahora = new Date("2026-11-30T11:00:00Z");
+
+const job = (id: string, cambios: Partial<Job> = {}): Job => ({
+  id,
+  source: "himalayas",
+  url: `https://example.com/${id}`,
+  title: `Product Manager ${id}`,
+  company: "Empresa",
+  description: "Discovery y OKRs.",
+  locationRestrictions: ["Argentina"],
+  publishedAt: "2026-11-28T00:00:00.000Z",
+  ...cambios,
+});
+
+const score = (jobId: string, n: number, cambios: Partial<JobScore> = {}): JobScore => ({
+  jobId,
+  score: n,
+  preliminary: false,
+  roleType: "product",
+  productCultureSignals: ["discovery"],
+  redFlags: [],
+  seniorityFit: "fit",
+  topes: [],
+  whyApply: "Encaja con tu experiencia en fintech.",
+  evaluadoPor: "gemini/x",
+  evaluadoEn: "2026-11-28T00:00:00.000Z",
+  ...cambios,
+});
+
+function estado(ofertas: Array<{ id: string; n?: number; pasa?: boolean; visto?: string; cambios?: Partial<JobScore> }>): Estado {
+  const e: Estado = { version: 1, jobs: {} };
+  for (const o of ofertas) {
+    e.jobs[o.id] = {
+      job: job(o.id),
+      firstSeenAt: "2026-11-28T11:00:00.000Z",
+      lastSeenAt: o.visto ?? "2026-11-29T11:00:00.000Z",
+      filtro: { pasa: o.pasa ?? true, descartes: [], advertencias: [] },
+      ...(o.n === undefined ? {} : { score: score(o.id, o.n, o.cambios) }),
+    };
+  }
+  return e;
+}
+
+const oferta = (id: string, n: number, cambios: Partial<JobScore> = {}, advertencias: string[] = []): OfertaParaEmail => ({ job: job(id), score: score(id, n, cambios), advertencias });
+
+describe("qué ofertas van en cada email", () => {
+  it("resumen: hasta 10 con score ≥ 70, que pasan el filtro, ordenadas, vistas en la última semana (HU-09 CA1)", () => {
+    const e = estado([
+      ...Array.from({ length: 12 }, (_, i) => ({ id: `a${i}`, n: 70 + i })),
+      { id: "baja", n: 69 },
+      { id: "descartada", n: 95, pasa: false },
+      { id: "en-cola" },
+      { id: "vieja", n: 99, visto: "2026-11-10T11:00:00.000Z" },
+    ]);
+    const r = ofertasDelResumen(e, ahora);
+    expect(r).toHaveLength(10);
+    expect(r.map((o) => o.score.score)).toEqual([81, 80, 79, 78, 77, 76, 75, 74, 73, 72]);
+  });
+
+  it("una oferta que ya salió en un resumen no se repite", () => {
+    const e = estado([{ id: "a", n: 80 }, { id: "b", n: 75 }]);
+    marcarEnviadas(e, ofertasDelResumen(e, ahora).slice(0, 1), "resumen", ahora);
+    expect(ofertasDelResumen(e, ahora).map((o) => o.job.id)).toEqual(["b"]);
+  });
+
+  it("alerta: score ≥ 90 y no preliminar, una sola vez; igual queda para el resumen (HU-10)", () => {
+    const e = estado([{ id: "top", n: 93 }, { id: "prelim", n: 95, cambios: { preliminary: true } }, { id: "buena", n: 89 }]);
+    const alertas = ofertasParaAlertar(e);
+    expect(alertas.map((o) => o.job.id)).toEqual(["top"]);
+    marcarEnviadas(e, alertas, "alerta", ahora);
+    expect(ofertasParaAlertar(e)).toEqual([]);
+    expect(ofertasDelResumen(e, ahora).map((o) => o.job.id)).toEqual(["prelim", "top", "buena"]);
+  });
+});
+
+describe("plantillas", () => {
+  it("resumen: muestra todo lo de HU-09 CA2 y avisa si el puntaje es preliminar", () => {
+    const m = resumenSemanal(
+      [oferta("a", 91, { productCultureSignals: ["OKRs"], redFlags: ["consultora"] }, ["horario: CST"]), oferta("b", 72, { preliminary: true })],
+      { ahora },
+    )!;
+    expect(m.asunto).toBe("🗂️ 2 ofertas de Producto para aplicar · semana del 30/11");
+    for (const parte of ["[91]", "Product Manager a — Empresa", "Himalayas", "✅ OKRs", "⚠️ consultora", "⚠️ horario: CST", "Por qué aplicar: Encaja", "https://example.com/a", "[72?]", "Puntaje preliminar"]) {
+      expect(m.texto).toContain(parte);
+    }
+    expect(m.html).toContain('href="https://example.com/a"');
+  });
+
+  it("sin ofertas no hay resumen (HU-09 CA3)", () => {
+    expect(resumenSemanal([], { ahora })).toBeUndefined();
+  });
+
+  it("no repite un aviso que el modelo copió del filtro", () => {
+    const m = resumenSemanal([oferta("a", 80, { redFlags: ["Horario: CST", "consultora"] }, ["horario: CST"])], { ahora })!;
+    expect(m.texto.match(/horario: CST/gi)).toHaveLength(1);
+  });
+
+  it("escapa el HTML de la oferta y no acepta links que no sean http(s)", () => {
+    const o = oferta("a", 95);
+    o.job.title = '<img src=x onerror="alert(1)">';
+    o.job.url = "javascript:alert(1)";
+    const m = alertaInmediata(o);
+    expect(m.html).not.toContain("<img");
+    expect(m.html).toContain("&lt;img");
+    expect(m.html).not.toContain("javascript:");
+  });
+
+  it("10 ofertas se leen en menos de 15 minutos (HU-09 CA4)", () => {
+    const largas = Array.from({ length: 10 }, (_, i) => oferta(`o${i}`, 90 - i, { whyApply: "palabra ".repeat(60), productCultureSignals: ["a", "b", "c", "d"], redFlags: ["x", "y"] }));
+    const m = resumenSemanal(largas, { ahora })!;
+    expect(minutosDeLectura(m.texto)).toBeLessThanOrEqual(15);
+    expect(m.texto).toMatch(/Lectura: ~\d+ min/);
+  });
+
+  it("alerta y prueba: asuntos claros", () => {
+    expect(alertaInmediata(oferta("a", 96)).asunto).toBe("⭐ 96 · Product Manager a — Empresa");
+    expect(alertaInmediata(oferta("a", 96), { prueba: true }).asunto).toMatch(/^\[Prueba\] ⭐/);
+    expect(resumenSemanal([oferta("a", 80)], { ahora, prueba: true })!.asunto).toMatch(/^\[Prueba\] 🗂️ 1 oferta /);
+  });
+
+  it("error: motivo y link a la corrida (HU-11 CA2)", () => {
+    const m = errorDeCorrida({ motivo: "Ningún modelo pudo responder", urlCorrida: "https://github.com/o/r/actions/runs/1" });
+    expect(m.asunto).toBe("❌ El agente de ofertas falló");
+    expect(m.texto).toContain("Motivo: Ningún modelo pudo responder");
+    expect(m.html).toContain('href="https://github.com/o/r/actions/runs/1"');
+  });
+
+  it("el estado de ejemplo de --preview --ejemplo arma un resumen y una alerta", async () => {
+    const e = await cargarEstado(new URL("./fixtures/estado-ejemplo.json", import.meta.url));
+    const r = ofertasDelResumen(e, new Date("2026-11-27T12:00:00Z"));
+    expect(r.map((o) => o.score.score)).toEqual([96, 95, 88, 84, 78, 72]);
+    expect(ofertasParaAlertar(e).map((o) => o.score.score)).toEqual([96, 95]);
+  });
+});

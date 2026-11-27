@@ -24,7 +24,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H3 · Dedupe y filtros duros | ✅ Aprobado por Abel (2026-11-26) | 58 de 168 pasan (Himalayas); 94 tests |
 | H4 · Set de evaluación | ✅ Aprobado por Abel (2026-11-26) | 29 casos: 22 aplicaría, 3 no aplicaría, 3 project reales + testigo |
 | H5 · Scoring | ✅ Cerrado el 2026-11-27 | |
-| H6 · Emails | ⏳ | |
+| H6 · Emails | 🟡 Construido, falta el email de prueba y tu visto bueno al formato | |
 | H7 · Puesta en marcha | ⏳ | |
 | H8 · Validación | ⏳ | |
 
@@ -246,3 +246,19 @@ _Arrancado el 2026-11-26 con la aprobación de Abel._
 
 **H5 cerrado el 2026-11-27** con la aprobación de Abel. Criterio de salida: `npm run eval` con Gemini aprueba (HU-12 CA2 y HU-08 CA2 ajustados) y el consumo queda en 4 de 15 pedidos.
 Pendientes menores, sin bloquear: GitHub Models devolvió `OK` en vez de JSON (ahora sale como error de configuración con el content-type, para diagnosticarlo); el modelo a veces repite avisos del filtro (ej.: el horario de Lifted).
+
+## H6 · Emails
+
+_Arrancado el 2026-11-27 con la aprobación de Abel._
+
+| Archivo | Qué hace | HU / RNF |
+|---|---|---|
+| `src/email/templates.ts` | Resumen semanal, alerta inmediata y error, en HTML (estilos en línea, para Gmail) y texto plano. Cada oferta muestra score, título, empresa, ubicación, fuente, señales, avisos, "por qué aplicar" y link; el puntaje preliminar va con "?" y una nota | HU-09 CA2, HU-10, HU-11 CA2 |
+| `src/pipeline/seleccion.ts` | Resumen: hasta 10 con score ≥ 70, ordenadas, vistas en la última semana y no enviadas antes. Alerta: ≥ 90, no preliminar, una sola vez (y queda para el resumen) | HU-09 CA1, CA3; HU-10 |
+| `src/digest.ts` → `npm run digest` | `--preview` escribe `preview/*.html` sin enviar (`--ejemplo` usa 6 ofertas del set de evaluación con los puntajes de la quinta corrida); `--prueba` envía un resumen y una alerta marcados [Prueba]; `--alertas` y `--resumen` son los envíos reales del H7 | HU-09, HU-10 |
+| `src/env.ts` | `leerEnvGmail`: `digest` solo necesita Gmail | RNF-03 |
+| `.github/workflows/probar-emails.yml` | Workflow manual **Probar emails**: recolecta, puntúa y te envía la prueba | H6 |
+
+El envío sigue pasando por `smtp.ts`, que no acepta destinatario: todo va a tu propia cuenta (RNF-03).
+
+**Tests (133):** selección (umbral, top 10, filtro, semana, sin repetir, alerta no preliminar que igual va al resumen), plantillas (campos de HU-09 CA2, sin ofertas no hay resumen, avisos sin repetir, HTML escapado y links solo http(s), 10 ofertas en ≤ 15 min, asuntos, email de error) y el estado de ejemplo.
