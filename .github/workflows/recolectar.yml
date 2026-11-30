@@ -19,6 +19,7 @@ permissions:
 jobs:
   collect:
     runs-on: ubuntu-latest
+    timeout-minutes: 40 # GitHub corta recién a las 6 h; la primera corrida grande tardó ~30 min
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

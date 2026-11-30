@@ -117,10 +117,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-27 | 5 | **Quinta corrida (Gemini, 4 pedidos): 27 de 29.** Los project detectados y las no_aplicaría debajo de todas las buenas. Abel decide que Infinite Lambda (65) y Talent Connect (58) son **dudosas aceptables**: en el set llevan un piso de 55 (HU-12 CA2 ajustado). |
 | 2026-11-27 | 5 | **H5 cerrado** con la aprobación de Abel. Evaluación con Gemini: 29 de 29 según los criterios ajustados (cero falsos negativos contando las 2 dudosas aceptables, los 4 project detectados, las no_aplicaría debajo de las buenas, 4 pedidos por corrida). Pendientes menores: GitHub Models sin diagnosticar y avisos del filtro que el modelo a veces repite. |
 | 2026-11-27 | 5 | Abel aprueba arrancar el **H6**. Construido: plantillas de resumen semanal, alerta inmediata y error (HTML + texto), selección de ofertas (top 10 ≥ 70 de la semana; alerta ≥ 90 no preliminar; cada una sale una sola vez), `npm run digest` (`--preview`, `--prueba`, `--alertas`, `--resumen`) y el workflow **Probar emails**. 133 tests en verde. |
+| 2026-11-30 | 5 | **Primera corrida de Probar emails:** 94 ofertas puntuadas, el resumen de prueba llegó, pero tardó ~29 min (Gemini saturado; Groq a 3 ofertas por minuto). Abel pide comparar dos modelos pagos. Se agregan **Claude Haiku 5.5** y **OpenAI gpt-6-luna** como proveedores opcionales (primeros en la cadena si tienen clave), con opción propia en **Evaluar scoring**, y un tope de 40 min a los workflows de recolección. 139 tests en verde. |
 
 ### Próximo paso
 
-H6: Abel mira el formato (`npm run digest -- --preview --ejemplo`) y corre **Actions → Probar emails** para recibir un resumen y una alerta de prueba con datos reales (≈8 pedidos de Gemini). Con su visto bueno se cierra el H6. Pendiente menor: diagnosticar GitHub Models (respondió `OK` en vez de JSON el 2026-11-26).
+H6: Abel crea las cuentas de Claude y OpenAI (guía, paso 3.3), carga `ANTHROPIC_API_KEY` y `OPENAI_API_KEY` en Secrets y corre **Evaluar scoring** con `anthropic` y con `openai`. Con los resultados elige el proveedor principal y da el visto bueno al formato del email para cerrar el H6. Pendiente menor: diagnosticar GitHub Models (respondió `OK` en vez de JSON el 2026-11-26).
 
 ### Cómo retomar en otro chat
 

@@ -56,7 +56,7 @@ src/
     hard-filters.ts  # reglas de HU-06, cada descarte con motivo
     scoring.ts       # lotes, cola, presupuesto de pedidos
     seleccion.ts     # qué ofertas van en el resumen y en las alertas
-  llm/               # capa de modelos: gemini.ts, openai-compatible.ts (GitHub Models y Groq), cadena.ts
+  llm/               # capa de modelos: anthropic.ts (Claude), gemini.ts, openai-compatible.ts (OpenAI, GitHub Models y Groq), cadena.ts
   email/
     smtp.ts          # destinatario fijo = GMAIL_USER
     templates.ts     # resumen semanal, alerta, error
@@ -134,6 +134,8 @@ interface JobScore {
 | Respaldo 1 | **GitHub Models** (capa gratuita: ~150 pedidos/día en modelos chicos, ~50 en grandes). Usa la cuenta de GitHub; en Actions se prueba primero el `GITHUB_TOKEN` con permiso `models: read` y, si no alcanza, un token personal con ese permiso. |
 | Respaldo 2 | **Groq** (capa gratuita: ~1.000 pedidos/día por modelo, tope de ~200K tokens/día; ej.: `gpt-oss-120b`). Necesita `GROQ_API_KEY`. |
 | Descartado | OpenRouter `:free`: solo 50 pedidos/día y modelos saturados. |
+
+**Proveedores pagos (2026-11-30, opcionales):** Claude Haiku 5.5 (SDK de Anthropic, salida estructurada) y OpenAI gpt-6-luna. Si tienen clave, van primero en la cadena, con lotes de 10 y la oferta completa. Por ahora solo se usan en **Evaluar scoring**, para compararlos; Abel elige uno después.
 
 **Cadena de respaldo:** Gemini → GitHub Models → Groq. Se pasa al siguiente cuando el anterior responde 429 (cuota) o falla dos veces seguidas. Si fallan los tres, el lote queda en cola. Ambos respaldos exponen una API compatible con OpenAI, así que comparten un solo cliente. Los modelos concretos de cada respaldo se eligen en el H5 con el set de evaluación. Los límites son de noviembre de 2026 y se confirman en cada proveedor al implementar.
 

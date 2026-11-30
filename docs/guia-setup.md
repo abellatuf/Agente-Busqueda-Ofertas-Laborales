@@ -9,6 +9,7 @@ Cubre HU-01. Se usa en el H0 de la Fase 4. Nada de esto tiene costo ni pide medi
 | 3 | API key de Gemini | ~3 min | ✅ Cargada (proyecto propio) |
 | 3.1 | API key de Groq (respaldo 2) | ~3 min | ✅ Cargada |
 | 3.2 | GitHub Models (respaldo 1) | — | Nada que hacer por ahora (se prueba en el H5) |
+| 3.3 | Proveedores pagos para comparar (Claude y OpenAI) | ~10 min | ⏳ Pendiente |
 | 4 | Secrets en GitHub | ~5 min | ✅ `GMAIL_USER`, `GMAIL_APP_PASSWORD` y `GEMINI_API_KEY` cargados |
 
 > 🔒 Las claves se cargan directo en GitHub Secrets. Nunca se suben al repo ni se pegan en el chat.
@@ -104,6 +105,23 @@ Límites verificados de `gemini-3.6-flash`: **20 RPD, 5 RPM, 250K TPM** (por pro
 No requiere cuenta nueva: usa tu cuenta de GitHub. En el H5 se prueba si alcanza con el token propio de Actions (`GITHUB_TOKEN` con permiso `models: read`). Si no alcanza, se crea un token personal fine-grained con permiso **Models: read** en https://github.com/settings/personal-access-tokens y se carga como Secret `GH_MODELS_TOKEN`.
 
 ---
+
+### 3.3 Proveedores pagos: Claude y OpenAI (para comparar con el set de evaluación) ⏳
+
+Pago por uso, sin abono. El saldo vence al año de la compra: cargar el mínimo.
+
+**Claude (Anthropic)**
+1. Crear la cuenta en https://console.anthropic.com.
+2. En **Billing**, cargar el mínimo de crédito. **Dejar apagada la recarga automática.**
+3. En **Settings → Limits** (o *Spend limits*), poner un tope mensual bajo (ej.: USD 5).
+4. En **Settings → API Keys**, crear una clave llamada `Agente Ofertas`. Copiarla una sola vez.
+
+**OpenAI**
+1. Crear la cuenta en https://platform.openai.com.
+2. En **Billing**, cargar USD 5 (el mínimo). **La recarga automática viene activada: apagarla.**
+3. En **API keys**, crear una clave llamada `Agente Ofertas` (con permisos de solo el proyecto por defecto).
+
+**En GitHub:** Settings → Secrets and variables → Actions → New repository secret: `ANTHROPIC_API_KEY` y `OPENAI_API_KEY`. Nunca pegar las claves en el chat.
 
 ## 4. Secrets en GitHub ✅
 

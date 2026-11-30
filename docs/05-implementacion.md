@@ -262,3 +262,17 @@ _Arrancado el 2026-11-27 con la aprobación de Abel._
 El envío sigue pasando por `smtp.ts`, que no acepta destinatario: todo va a tu propia cuenta (RNF-03).
 
 **Tests (133):** selección (umbral, top 10, filtro, semana, sin repetir, alerta no preliminar que igual va al resumen), plantillas (campos de HU-09 CA2, sin ofertas no hay resumen, avisos sin repetir, HTML escapado y links solo http(s), 10 ofertas en ≤ 15 min, asuntos, email de error) y el estado de ejemplo.
+
+### H6 · Proveedores pagos para comparar (2026-11-30)
+
+La primera corrida de **Probar emails** tardó ~29 min: Gemini se saturó en el lote 4 y **Groq** puntuó 54 de 94 ofertas a 3 por pedido con 60 s de pausa (y solo 2.000 caracteres de cada una). El resumen de prueba llegó. Abel pide comparar dos modelos pagos con el set de evaluación antes de elegir uno.
+
+| Archivo | Qué hace |
+|---|---|
+| `src/llm/anthropic.ts` | Claude (`claude-haiku-5-5` por defecto, `ANTHROPIC_MODEL`) con el SDK oficial: salida estructurada con el esquema (cerrado con `additionalProperties: false`), esfuerzo `medium`, sin reintentos del SDK (los maneja la cadena). 529 → saturado; 429 → cuota; rechazo → error |
+| `src/llm/openai-compatible.ts` | `crearProveedorOpenAI` (`gpt-6-luna` por defecto, `OPENAI_MODEL`): mismo cliente, sin `temperature`, lotes de 10 con 6.000 caracteres |
+| `src/llm/proveedores.ts` · `src/env.ts` | Si hay `ANTHROPIC_API_KEY` u `OPENAI_API_KEY`, esos proveedores van primero |
+| `.github/workflows/evaluar.yml` | Opciones `anthropic` y `openai`, con sus secretos. Los workflows de recolección todavía no los reciben |
+| `probar-emails.yml` · `recolectar.yml` | `timeout-minutes: 40` |
+
+**Tests (139).**

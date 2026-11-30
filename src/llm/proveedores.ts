@@ -1,15 +1,19 @@
-/** H5 · Arma la cadena Gemini → GitHub Models → Groq con los proveedores que tengan credencial. */
+/** Arma la cadena [Claude → OpenAI, pagos y opcionales] → Gemini → GitHub Models → Groq con los proveedores que tengan credencial. */
 import type { EnvModelos } from "../env.ts";
 import { Cadena, type OpcionesCadena } from "./cadena.ts";
+import { crearProveedorAnthropic } from "./anthropic.ts";
 import { crearProveedorGemini } from "./gemini.ts";
-import { crearProveedorGithubModels, crearProveedorGroq } from "./openai-compatible.ts";
+import { crearProveedorGithubModels, crearProveedorGroq, crearProveedorOpenAI } from "./openai-compatible.ts";
 import type { Proveedor } from "./tipos.ts";
 
-export const NOMBRES_DE_PROVEEDORES = ["gemini", "github-models", "groq"] as const;
+export const NOMBRES_DE_PROVEEDORES = ["anthropic", "openai", "gemini", "github-models", "groq"] as const;
 
 /** `solo`: usar un único proveedor (para comparar modelos con el set de evaluación). */
 export function proveedoresDisponibles(env: EnvModelos, solo?: string): Proveedor[] {
-  const p: Proveedor[] = [crearProveedorGemini({ apiKey: env.geminiApiKey, modelo: env.geminiModel })];
+  const p: Proveedor[] = [];
+  if (env.anthropicApiKey) p.push(crearProveedorAnthropic({ apiKey: env.anthropicApiKey, modelo: env.anthropicModel }));
+  if (env.openaiApiKey) p.push(crearProveedorOpenAI({ token: env.openaiApiKey, modelo: env.openaiModel }));
+  p.push(crearProveedorGemini({ apiKey: env.geminiApiKey, modelo: env.geminiModel }));
   if (env.githubModelsToken) p.push(crearProveedorGithubModels({ token: env.githubModelsToken, modelo: env.githubModelsModel }));
   if (env.groqApiKey) p.push(crearProveedorGroq({ token: env.groqApiKey, modelo: env.groqModel }));
   if (!solo) return p;

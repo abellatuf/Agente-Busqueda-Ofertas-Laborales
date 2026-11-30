@@ -1,6 +1,6 @@
 /**
- * H5 · Respaldos del scoring con API compatible con OpenAI (chat completions): GitHub Models y Groq.
- * Los dos comparten este cliente; cambian la URL, el token y el modelo.
+ * Proveedores con API compatible con OpenAI (chat completions): GitHub Models y Groq (capas gratuitas) y OpenAI (pago).
+ * Comparten este cliente; cambian la URL, el token y el modelo.
  */
 import { leerJson, LlmError, mensajeDeError, type Fetch, type PedidoJson, type Proveedor } from "./tipos.ts";
 
@@ -14,6 +14,8 @@ interface Config {
   ofertasPorPedido: number;
   caracteresPorOferta: number;
   headers?: Record<string, string>;
+  /** Los modelos de razonamiento de OpenAI no aceptan temperature: se omite. */
+  sinTemperatura?: boolean;
 }
 
 function crear(c: Config, fetchImpl: Fetch): Proveedor {
@@ -30,7 +32,7 @@ function crear(c: Config, fetchImpl: Fetch): Proveedor {
         headers: { "content-type": "application/json", authorization: `Bearer ${c.token}`, ...c.headers },
         body: JSON.stringify({
           model: c.modelo,
-          temperature: 0.2,
+          ...(c.sinTemperatura ? {} : { temperature: 0.2 }),
           // json_object lo aceptan los dos proveedores; el esquema va en el prompt y se valida al recibir.
           response_format: { type: "json_object" },
           messages: [
@@ -84,6 +86,24 @@ export function crearProveedorGroq(opciones: { token: string; modelo: string }, 
       presupuestoDiario: 40,
       ofertasPorPedido: 3,
       caracteresPorOferta: 2000,
+    },
+    fetchImpl,
+  );
+}
+
+/** Pago por uso (gpt-6-luna: USD 0,10 / 0,50 por millón de tokens). Acepta pedidos grandes: lotes de 10 con la oferta completa, como Gemini. */
+export function crearProveedorOpenAI(opciones: { token: string; modelo: string }, fetchImpl: Fetch = fetch): Proveedor {
+  return crear(
+    {
+      nombre: "openai",
+      url: "https://api.openai.com/v1/chat/completions",
+      token: opciones.token,
+      modelo: opciones.modelo,
+      pausaMs: 2_000,
+      presupuestoDiario: 50,
+      ofertasPorPedido: 10,
+      caracteresPorOferta: 6000,
+      sinTemperatura: true,
     },
     fetchImpl,
   );
