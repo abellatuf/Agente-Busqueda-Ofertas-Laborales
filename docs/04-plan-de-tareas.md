@@ -37,7 +37,7 @@ No se guardó el texto de la oferta rechazada. Se reemplaza por:
 
 ```
 H0 ─┬─ H1 ─┐
-    │       ├─ H3 ─ H4 ─ H5 ─ H6 ─ H7 ─ H8
+    │       ├─ H3 ─ H4 ─ H5 ─ H6 ─ H9 ─ H7 ─ H8
     └─ H2 ─┘
          ▲
    alertas de LinkedIn configuradas (Abel, en H0)
@@ -45,9 +45,9 @@ H0 ─┬─ H1 ─┐
 
 **Configurar las alertas de LinkedIn** es lo más urgente: H2 necesita emails reales y tardan 1–2 días en llegar. Mientras tanto se avanza con H0 y H1.
 
-## Corte 2 (después de H8)
+## Corte 2 (después de H8, salvo el H9)
 
 | Hito | Qué | HU |
 |---|---|---|
-| H9 _(Abel pide adelantarlo, 2026-12-02; falta confirmar si va antes o después del H7)_ | Get on Board, Remotive, We Work Remotely, Remote OK, Working Nomads | HU-04 |
+| H9 _(adelantado: va después del H6 y **antes del H7**, decisión de Abel del 2026-12-02)_ | Get on Board, Remotive, We Work Remotely, Remote OK, Working Nomads | HU-04 |
 | H10 | Seguimiento del embudo (a diseñar) | HU-13 |

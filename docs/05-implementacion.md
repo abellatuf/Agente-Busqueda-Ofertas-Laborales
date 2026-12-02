@@ -25,6 +25,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H4 · Set de evaluación | ✅ Aprobado por Abel (2026-11-26) | 29 casos: 22 aplicaría, 3 no aplicaría, 3 project reales + testigo |
 | H5 · Scoring | ✅ Cerrado el 2026-11-27 | |
 | H6 · Emails | 🟡 Construido, falta el email de prueba y tu visto bueno al formato | |
+| H9 · Fuentes nuevas | ⏳ | Adelantado: va antes del H7 (2026-12-02) |
 | H7 · Puesta en marcha | ⏳ | |
 | H8 · Validación | ⏳ | |
 

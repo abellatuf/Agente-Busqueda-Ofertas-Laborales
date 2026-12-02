@@ -126,10 +126,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-12-02 | 5 | **Primera corrida real completa con Claude:** 118 de 118 puntuadas en 12 lotes, sin respaldos. 8 ofertas ≥ 90 (4 alertarían; las otras 4 son preliminares) y 98 ≥ 70. Propuesta: dejar el umbral de alerta en 90, pendiente del OK de Abel. |
 | 2026-12-02 | 5 | Abel aprueba: en Himalayas, **excluir las vencidas y avisar las que ya no aparecen** (HU-09 CA6); **umbral de alerta en 90**. La corrida con Claude duró **6 min 19 s** (antes, 29 min). |
 | 2026-12-02 | 4 | **Fuentes nuevas (H9):** Abel pide incorporar Get on Board, Remotive, We Work Remotely, Remote OK y Working Nomads **ni bien se termine con esto**. Falta confirmar si van antes o después del H7. |
+| 2026-12-02 | 4 | Abel decide el orden: **H6 → H9 (fuentes nuevas) → H7 → H8**. Acepta que el agente tarde más en correr solo a cambio de tener más ofertas desde el primer día. |
 
 ### Próximo paso
 
-H6: con el OK de Abel, mergear a main la antigüedad en los emails y las reglas de Himalayas; correr **Probar emails** y, con su visto bueno al formato, cerrar el H6. **Después: incorporar las 5 fuentes nuevas (H9)**, en el orden respecto del H7 que confirme Abel. Pendientes menores: gasto real en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
+H6: con el OK de Abel, mergear a main la antigüedad en los emails y las reglas de Himalayas; correr **Probar emails** y, con su visto bueno al formato, cerrar el H6. **Después: incorporar las 5 fuentes nuevas (H9), antes del H7**; arranca con su aprobación. Pendientes menores: gasto real en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
 
 ### Cómo retomar en otro chat
 
