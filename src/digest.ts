@@ -24,10 +24,10 @@ async function previsualizar(): Promise<void> {
   const ejemplo = args.has("--ejemplo");
   const estado = await cargarEstado(ejemplo ? RUTA_EJEMPLO : undefined);
   const cuando = ejemplo ? new Date("2026-11-27T12:00:00Z") : ahora; // el ejemplo es de esa semana
-  const mejores = mejoresPuntuadas(estado);
+  const mejores = mejoresPuntuadas(estado, cuando);
   const mensajes: Record<string, MensajeAMiMismo | undefined> = {
     resumen: resumenSemanal(ofertasDelResumen(estado, cuando), { ahora: cuando }),
-    alerta: mejores[0] && alertaInmediata(ofertasParaAlertar(estado)[0] ?? mejores[0], { ahora: cuando }),
+    alerta: mejores[0] && alertaInmediata(ofertasParaAlertar(estado, cuando)[0] ?? mejores[0], { ahora: cuando }),
     error: errorDeCorrida({ motivo: "Ningún modelo pudo responder: gemini: cuota diaria agotada (ejemplo)", urlCorrida: "https://github.com/" }),
   };
   await mkdir(CARPETA_PREVIEW, { recursive: true });
@@ -53,7 +53,7 @@ async function enviar(): Promise<void> {
 
   if (args.has("--prueba")) {
     // No marca nada: las ofertas siguen disponibles para los envíos reales.
-    const mejores = mejoresPuntuadas(estado);
+    const mejores = mejoresPuntuadas(estado, ahora);
     if (!mejores.length) throw new Error("No hay ofertas puntuadas en el estado: corré antes `npm run collect -- --puntuar`.");
     await enviarUno(resumenSemanal(mejores, { ahora, prueba: true })!);
     await enviarUno(alertaInmediata(mejores[0]!, { ahora, prueba: true }));
@@ -61,7 +61,7 @@ async function enviar(): Promise<void> {
   }
 
   if (args.has("--alertas")) {
-    const alertas = ofertasParaAlertar(estado);
+    const alertas = ofertasParaAlertar(estado, ahora);
     for (const o of alertas) {
       await enviarUno(alertaInmediata(o, { ahora }));
       marcarEnviadas(estado, [o], "alerta", ahora);

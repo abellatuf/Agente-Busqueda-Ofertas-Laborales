@@ -22,6 +22,7 @@ interface OfertaHimalayas {
   locationRestrictions?: string[] | null;
   timezoneRestrictions?: number[] | null;
   pubDate?: number | null;
+  expiryDate?: number | null;
   applicationLink?: string | null;
   guid: string;
 }
@@ -64,6 +65,7 @@ export function aJob(o: OfertaHimalayas): Job {
         }
       : undefined,
     publishedAt: new Date((o.pubDate ?? 0) * 1000).toISOString(),
+    expiresAt: o.expiryDate ? new Date(o.expiryDate * 1000).toISOString() : undefined,
   };
 }
 

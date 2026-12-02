@@ -49,5 +49,5 @@ H0 ─┬─ H1 ─┐
 
 | Hito | Qué | HU |
 |---|---|---|
-| H9 | Get on Board, Remotive, We Work Remotely, Remote OK, Working Nomads | HU-04 |
+| H9 _(Abel pide adelantarlo, 2026-12-02; falta confirmar si va antes o después del H7)_ | Get on Board, Remotive, We Work Remotely, Remote OK, Working Nomads | HU-04 |
 | H10 | Seguimiento del embudo (a diseñar) | HU-13 |

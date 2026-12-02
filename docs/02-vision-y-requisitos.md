@@ -85,6 +85,7 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-12 CA2 (dudosas ac
 - CA3: Si no hay ofertas ≥ 70, no se envía nada.
 - CA4: Se lee en ≤ 15 minutos.
 - CA5 _(2026-12-02)_: Cada oferta muestra la fecha (de publicación o de la alerta de LinkedIn) y hace cuántos días fue. Las de LinkedIn no se excluyen por antigüedad: piden confirmar que sigan abiertas y, desde los 7 días, llevan ⚠️. El agente no puede saber si LinkedIn cerró la búsqueda (RNF-04).
+- CA6 _(2026-12-02)_: Las ofertas de Himalayas vencidas no van en ningún email. Las que ya no aparecen en la última lectura llevan un aviso, sin excluirse; si pasan 7 días sin aparecer, salen del resumen.
 
 ### HU-10 · Alerta inmediata
 **Como** Abel, **quiero** enterarme el mismo día de una oferta excelente, **para** aplicar entre los primeros.

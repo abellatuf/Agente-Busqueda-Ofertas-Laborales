@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { alertaInmediata, antiguedad, errorDeCorrida, minutosDeLectura, resumenSemanal, type OfertaParaEmail } from "../src/email/templates.ts";
 import type { Job } from "../src/job.ts";
 import type { JobScore } from "../src/pipeline/scoring.ts";
-import { marcarEnviadas, ofertasDelResumen, ofertasParaAlertar } from "../src/pipeline/seleccion.ts";
+import { marcarEnviadas, mejoresPuntuadas, ofertasDelResumen, ofertasParaAlertar } from "../src/pipeline/seleccion.ts";
 import { cargarEstado, type Estado } from "../src/state/store.ts";
 
 const ahora = new Date("2026-11-30T11:00:00Z");
@@ -69,6 +69,26 @@ describe("qué ofertas van en cada email", () => {
     expect(ofertasDelResumen(e, ahora)).toEqual([]);
     e.jobs.li!.job.source = "linkedin";
     expect(ofertasDelResumen(e, ahora).map((o) => o.job.id)).toEqual(["li"]);
+  });
+
+  it("las vencidas no van en ningún email (HU-09 CA6)", () => {
+    const e = estado([{ id: "vencida", n: 95 }, { id: "vigente", n: 94 }, { id: "sin-fecha", n: 93 }]);
+    e.jobs.vencida!.job.expiresAt = "2026-11-30T10:59:00.000Z";
+    e.jobs.vigente!.job.expiresAt = "2026-11-30T11:01:00.000Z";
+    for (const elegir of [ofertasDelResumen, ofertasParaAlertar, mejoresPuntuadas]) {
+      expect(elegir(e, ahora).map((o) => o.job.id)).toEqual(["vigente", "sin-fecha"]);
+    }
+  });
+
+  it("avisa si ya no aparece en la última lectura de Himalayas, sin excluirla (HU-09 CA6)", () => {
+    const e = estado([{ id: "sigue", n: 92, visto: "2026-11-30T10:00:00.000Z" }, { id: "falta", n: 91 }, { id: "li", n: 90 }]);
+    e.jobs.li!.job.source = "linkedin";
+    const avisadas = () => ofertasDelResumen(e, ahora).filter((o) => o.advertencias.join().includes("ya no aparece")).map((o) => o.job.id);
+    expect(avisadas()).toEqual([]); // sin una lectura registrada no se puede saber
+    e.ultimaLectura = { himalayas: "2026-11-30T10:00:00.000Z", linkedin: "2026-11-30T10:00:00.000Z" };
+    expect(avisadas()).toEqual(["falta"]);
+    expect(ofertasDelResumen(e, ahora)).toHaveLength(3);
+    expect(resumenSemanal(ofertasDelResumen(e, ahora), { ahora })!.html).toContain("ya no aparece en el listado de Himalayas");
   });
 
   it("una oferta que ya salió en un resumen no se repite", () => {

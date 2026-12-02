@@ -308,9 +308,9 @@ En el segundo email de prueba, JustBacked (LinkedIn) ya no aceptaba solicitudes.
 - `templates.ts`: `antiguedad` muestra la fecha y los días; ⚠️ desde los 7 días en LinkedIn. Sale en el resumen, las alertas y las pruebas.
 - `seleccion.ts`: las de LinkedIn ya no tienen límite de días. Antes se usaba la fecha de la corrida, no la de la alerta.
 - `store.ts`: si la misma publicación vuelve en otra alerta, se conserva la primera fecha.
-- **Pendiente de aprobación:** en Himalayas, excluir las vencidas (`expiryDate`) y las que ya no aparecen en la última lectura.
+- **Himalayas (aprobado por Abel el 2026-12-02, HU-09 CA6):** `expiryDate` se guarda en `Job.expiresAt` y las vencidas no van en ningún email. Las que no vinieron en la última lectura sin errores llevan un aviso, no se excluyen: la búsqueda tiene un tope de páginas. Las guardadas antes de este cambio no tienen vencimiento hasta la próxima lectura.
 
-**Primera corrida real completa con Claude Haiku 5.5 (log de Abel, 2026-12-02).** 260 ofertas distintas: 118 pasan los filtros y 142 se descartan. Claude puntuó las 118 en 12 lotes, sin respaldos y sin dejar cola. Falta saber la duración y el gasto real.
+**Primera corrida real completa con Claude Haiku 5.5 (log de Abel, 2026-12-02).** 260 ofertas distintas: 118 pasan los filtros y 142 se descartan. Claude puntuó las 118 en 12 lotes, sin respaldos y sin dejar cola. Duró 6 min 19 s según Abel (la corrida anterior, con capas gratuitas, 29 min). Falta el gasto real.
 
 | Puntaje | Total | Con descripción | Preliminares (LinkedIn) |
 |---|---|---|---|
@@ -319,7 +319,7 @@ En el segundo email de prueba, JustBacked (LinkedIn) ya no aceptaba solicitudes.
 | ≥ 80 | 54 | 33 | 21 |
 | ≥ 70 | 98 | 48 | 50 |
 
-- **Umbral de alerta:** con 90 saldrían 4 alertas (Alpaca ×3 y ASAPP); las preliminares no alertan. Con 85 serían 18. Propuesta: dejarlo en 90 (pendiente del OK de Abel).
+- **Umbral de alerta:** con 90 saldrían 4 alertas (Alpaca ×3 y ASAPP); las preliminares no alertan. Con 85 serían 18. Queda en 90 (OK de Abel, 2026-12-02).
 - **Resumen:** 98 ofertas superan 70 y entran 10 por semana: define el orden, no el umbral. Las de LinkedIn no enviadas siguen compitiendo las semanas siguientes.
 - **Preliminares arriba:** 4 de las 8 más altas son de LinkedIn sin descripción, entre ellas JustBacked (94), que ya no aceptaba solicitudes.
 - **Filtro de idioma:** Scarpel Telecom exige ruso B2+ y pasó el filtro duro; el modelo la dejó en 30. Pendiente menor.
