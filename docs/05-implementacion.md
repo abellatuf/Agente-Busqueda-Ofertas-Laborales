@@ -290,3 +290,12 @@ La primera corrida de **Probar emails** tardó ~29 min: Gemini puntuó 4 lotes (
 - Filtro: un requisito suelto como "- Located in US or Europe" agrega una advertencia, sin descartar, porque Nomina está etiquetada "aplicaría" y la publicación acepta Argentina. En el set solo la recibe Nomina.
 - El test de Claude ahora exige el header exacto (`Authorization: Bearer`); antes aceptaba cualquiera que contuviera la clave.
 - Talent Connect no se tocó: ajustar el prompt para un solo caso sería sobreajustar.
+
+**Segunda corrida con Claude Haiku 5.5, ya calibrado (2026-12-02): 29 de 29, 3 pedidos, sin saturación.**
+- Turno y ASAPP quedan en 90 justo; Alpaca en 88 (antes 87). La calibración mueve poco la franja alta: las alertas van a ser pocas y sensibles a la variación entre corridas.
+- Separación: la "aplicaría" más baja tiene 70 y la "no_aplicaria" más alta, 52.
+- Talent Connect pasó de 52 a 72 sin una regla propia, así que los puntajes pueden variar bastante (por la calibración o por la corrida).
+- Ya no aparecen el "ex-founder" ni el "sin experiencia en pagos". Siguen las atribuciones que no están en el perfil: "marketplaces" en Turno y "reporting para clientes de un banco" en ASAPP.
+- **Gemini no se pudo evaluar:** cuatro 503 seguidos. El prompt calibrado no está probado con Gemini.
+
+**Corrección en `ajustar` (HU-08 CA3):** el aviso "rol mixto producto/proyecto" no se agregaba si otro aviso mencionaba la palabra "proyecto" (LURECRUITER, WRS Health, Diffco). Ahora solo se omite si ya dice "rol mixto"; lo mismo con "posible rol de proyecto".

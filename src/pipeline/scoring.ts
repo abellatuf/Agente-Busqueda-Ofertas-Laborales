@@ -202,10 +202,10 @@ export function ajustar(m: ScoreDelModelo, job: Job, evaluadoPor: string, ahora 
   if (r.topes.length) r.score = Math.min(r.score, criterios.scoreMaximoConTope);
   if (r.roleType === "project") {
     r.score = Math.min(r.score, SCORE_MAXIMO_PROJECT);
-    if (!r.redFlags.some((f) => /proyecto/i.test(f))) r.redFlags.push("posible rol de proyecto");
+    if (!r.redFlags.some((f) => /rol de proyecto/i.test(f))) r.redFlags.push("posible rol de proyecto");
   }
   // Mixto (decisión de Abel, 2026-11-26): aviso, sin tope; ej.: LURECRUITER, que aceptaría si no tuviera nada mejor.
-  if (r.roleType === "mixed" && !r.redFlags.some((f) => /proyecto|mixto/i.test(f))) r.redFlags.push("rol mixto producto/proyecto");
+  if (r.roleType === "mixed" && !r.redFlags.some((f) => /rol mixto/i.test(f))) r.redFlags.push("rol mixto producto/proyecto");
   const sal = salarioMensual(job);
   const minimo = sal && (criterios.salarioMinimo as Record<string, number>)[sal.moneda];
   if (sal && minimo && sal.monto < minimo) r.redFlags.push(`salario publicado por debajo de tu mínimo (${sal.moneda} ${Math.round(sal.monto)}/mes)`);

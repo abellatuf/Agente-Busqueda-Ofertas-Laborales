@@ -83,6 +83,12 @@ describe("ajustar: reglas determinísticas", () => {
     expect(r.redFlags).toContain("posible rol de proyecto");
   });
 
+  it("el aviso de tipo de rol sale aunque otro aviso mencione la palabra proyecto (HU-08 CA3)", () => {
+    const con = (roleType: string) => ajustar({ ...score("a", { roleType, redFlags: ["baselines de proyecto"] }) } as never, job("a"), "x").redFlags;
+    expect(con("mixed")).toContain("rol mixto producto/proyecto");
+    expect(con("project")).toContain("posible rol de proyecto");
+  });
+
   it("rol mixto → aviso sin bajar el score", () => {
     const r = ajustar({ ...base, score: 78, roleType: "mixed" }, job("a"), "g");
     expect(r.score).toBe(78);

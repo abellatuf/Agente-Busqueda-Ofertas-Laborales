@@ -120,10 +120,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-30 | 5 | **Primera corrida de Probar emails:** 94 ofertas puntuadas, el resumen de prueba llegó, pero tardó ~29 min (Gemini saturado; Groq a 3 ofertas por minuto). Abel pide comparar dos modelos pagos. Se agregan **Claude Haiku 5.5** y **OpenAI gpt-6-luna** como proveedores opcionales (primeros en la cadena si tienen clave), con opción propia en **Evaluar scoring**, y un tope de 40 min a los workflows de recolección. 139 tests en verde. |
 | 2026-12-02 | 5 | **Eval con Claude Haiku 5.5: 28 de 29** (3 pedidos, sin saturación). Falla Talent Connect (52, piso 55). El puntaje máximo es 88, así que con el umbral de 90 no saldrían alertas: falta decidir cómo calibrarlo. Detectó que Nomina pide estar en EE.UU. o Europa (el filtro no lo ve). Corrección: en la corrida del 30/11 Gemini puntuó 4 lotes y se saturó en el quinto. |
 | 2026-12-02 | 5 | **Calibración para Haiku** (aprobada por Abel): la franja 90–100 arranca en 95 cuando el calce es excelente, el modelo no inventa ni niega experiencia, y el filtro advierte "Located in US or Europe". El umbral de alerta sigue en 90. 139 tests en verde. Falta repetir **Evaluar scoring**. |
+| 2026-12-02 | 5 | **Eval con Haiku calibrado: 29 de 29** (3 pedidos, sin saturación). Turno y ASAPP en 90, Alpaca en 88: las alertas van a ser pocas. **Gemini: cuatro 503, sin evaluar** con el prompt nuevo. Corregido el aviso "rol mixto", que se omitía si otro aviso mencionaba "proyecto". |
 
 ### Próximo paso
 
-H6: Abel eligió **Claude Haiku 5.5** y ya cargó `ANTHROPIC_API_KEY`. Repetir **Evaluar scoring** con `anthropic` desde la rama `h0-esqueleto` (y con `gemini`, que comparte el prompt). Si sale bien y Abel aprueba: sumar la clave a **Probar emails** y a la recolección, y mergear a main. Para cerrar el H6 falta su visto bueno al formato del email. Pendiente menor: diagnosticar GitHub Models (respondió `OK` en vez de JSON).
+H6: con la aprobación de Abel, sumar `ANTHROPIC_API_KEY` a **Probar emails** y a la recolección y mergear a main. Después, correr **Probar emails** y que Abel dé el visto bueno al formato, para cerrar el H6. Pendientes menores: evaluar Gemini con el prompt calibrado cuando no esté saturado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
 
 ### Cómo retomar en otro chat
 
