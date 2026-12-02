@@ -46,7 +46,7 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | Perfil | CV de Abel (EN). El agente usa una versión en texto **sin datos de contacto** (`config/perfil.md`). |
 | Caso testigo | Oferta de "PO" aceptada en el proceso y rechazada por Abel: en la práctica era un rol de Project Manager sin cultura de producto. **No se guardó el texto**: se reconstruye con Abel en el H4. |
 | Set de evaluación | Candidatos: [OneClick Code · Platform PO](evals/candidatos/oneclick-code-platform-po.md) y [Pomelo · PM](evals/candidatos/pomelo-product-manager.md) (ambos positivos). |
-| Modelos | Gemini (`gemini-3.6-flash`, capa gratuita) como principal; respaldo en cadena con **GitHub Models** y **Groq** (capas gratuitas). |
+| Modelos | **Claude Haiku 5.5** (pago por uso) como principal; respaldo en cadena con Gemini (`gemini-3.6-flash`), **GitHub Models** y **Groq** (capas gratuitas). |
 | Ejecución | GitHub Actions (cron diario, 8:00 hora Argentina). |
 | Email | Gmail con **contraseña de aplicación** "Agente Ofertas": IMAP para leer las alertas de LinkedIn (solo lectura) y SMTP para enviarle los resúmenes a Abel. |
 | Alertas de LinkedIn | PM · Argentina · Remoto; PO · Argentina · Remoto; PO · Todo el mundo (preexistente). |
@@ -121,10 +121,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-12-02 | 5 | **Eval con Claude Haiku 5.5: 28 de 29** (3 pedidos, sin saturación). Falla Talent Connect (52, piso 55). El puntaje máximo es 88, así que con el umbral de 90 no saldrían alertas: falta decidir cómo calibrarlo. Detectó que Nomina pide estar en EE.UU. o Europa (el filtro no lo ve). Corrección: en la corrida del 30/11 Gemini puntuó 4 lotes y se saturó en el quinto. |
 | 2026-12-02 | 5 | **Calibración para Haiku** (aprobada por Abel): la franja 90–100 arranca en 95 cuando el calce es excelente, el modelo no inventa ni niega experiencia, y el filtro advierte "Located in US or Europe". El umbral de alerta sigue en 90. 139 tests en verde. Falta repetir **Evaluar scoring**. |
 | 2026-12-02 | 5 | **Eval con Haiku calibrado: 29 de 29** (3 pedidos, sin saturación). Turno y ASAPP en 90, Alpaca en 88: las alertas van a ser pocas. **Gemini: cuatro 503, sin evaluar** con el prompt nuevo. Corregido el aviso "rol mixto", que se omitía si otro aviso mencionaba "proyecto". |
+| 2026-12-02 | 5 | Abel aprueba **Claude Haiku 5.5 como modelo principal**: la clave se suma a **Probar emails** y **Probar recolección**, y se mergea a main. RNF-01 pasa de costo $0 a costo mínimo (menos de USD 1 por mes, estimado). |
 
 ### Próximo paso
 
-H6: con la aprobación de Abel, sumar `ANTHROPIC_API_KEY` a **Probar emails** y a la recolección y mergear a main. Después, correr **Probar emails** y que Abel dé el visto bueno al formato, para cerrar el H6. Pendientes menores: evaluar Gemini con el prompt calibrado cuando no esté saturado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
+H6: correr **Probar emails** desde main (ahora puntúa Claude) y que Abel dé el visto bueno al formato, para cerrar el H6. Con esos puntajes, revisar si el umbral de alerta de 90 es muy alto. Pendientes menores: evaluar Gemini con el prompt calibrado cuando no esté saturado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
 
 ### Cómo retomar en otro chat
 

@@ -184,8 +184,8 @@ _Las señales con tope las evalúa el modelo (no son filtros duros, porque se ex
 
 | ID | Requisito |
 |---|---|
-| RNF-01 | **Costo $0**: solo capas gratuitas y servicios sin cargo. |
-| RNF-02 | **Presupuesto de pedidos al modelo** compatible con la capa gratuita de Gemini (`gemini-3.6-flash`: 20 pedidos/día, 5 por minuto y 250K tokens por minuto, verificado en AI Studio; cuota por proyecto de Google Cloud). Respaldo: GitHub Models y, después, Groq (capas gratuitas). |
+| RNF-01 | **Costo mínimo**: capas gratuitas y servicios sin cargo, salvo el modelo principal (Claude Haiku 5.5, pago por uso, estimado en menos de USD 1 por mes). Ajustado el 2026-12-02 por decisión de Abel; antes era costo $0. |
+| RNF-02 | **Presupuesto de pedidos al modelo.** Principal desde el 2026-12-02: Claude Haiku 5.5, con un tope de 50 pedidos/día en el agente. Primer respaldo: Gemini, compatible con la capa gratuita de Gemini (`gemini-3.6-flash`: 20 pedidos/día, 5 por minuto y 250K tokens por minuto, verificado en AI Studio; cuota por proyecto de Google Cloud). Después, GitHub Models y Groq (capas gratuitas). |
 | RNF-03 | **Privacidad y seguridad**: perfil sin datos de contacto al modelo; credenciales fuera del repo y del chat. La contraseña de aplicación de Gmail da acceso completo al buzón, por eso: (a) vive solo en GitHub Secrets / `.env` local, (b) el código abre el buzón en **solo lectura** y busca solo emails de LinkedIn, (c) solo envía emails a la propia cuenta de Abel, (d) se revoca desde https://myaccount.google.com/apppasswords. |
 | RNF-04 | **Legalidad**: sin scraping; se respetan los términos de cada fuente. |
 | RNF-05 | **Confiabilidad**: una fuente caída no corta la corrida; la cuota agotada no pierde ofertas. |

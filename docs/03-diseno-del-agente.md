@@ -130,14 +130,15 @@ interface JobScore {
 
 | Pieza | Elección |
 |---|---|
-| Principal | Gemini `gemini-3.6-flash`, capa gratuita, salida estructurada (JSON schema) |
+| Principal (desde el 2026-12-02) | **Claude Haiku 5.5** (`claude-haiku-5-5`, pago por uso, salida estructurada). Necesita `ANTHROPIC_API_KEY`. |
+| Primer respaldo | Gemini `gemini-3.6-flash`, capa gratuita, salida estructurada (JSON schema) |
 | Respaldo 1 | **GitHub Models** (capa gratuita: ~150 pedidos/día en modelos chicos, ~50 en grandes). Usa la cuenta de GitHub; en Actions se prueba primero el `GITHUB_TOKEN` con permiso `models: read` y, si no alcanza, un token personal con ese permiso. |
 | Respaldo 2 | **Groq** (capa gratuita: ~1.000 pedidos/día por modelo, tope de ~200K tokens/día; ej.: `gpt-oss-120b`). Necesita `GROQ_API_KEY`. |
 | Descartado | OpenRouter `:free`: solo 50 pedidos/día y modelos saturados. |
 
-**Proveedores pagos (2026-11-30, opcionales):** Claude Haiku 5.5 (SDK de Anthropic, salida estructurada) y OpenAI gpt-6-luna. Si tienen clave, van primero en la cadena, con lotes de 10 y la oferta completa. Por ahora solo se usan en **Evaluar scoring**, para compararlos; Abel elige uno después.
+**Proveedores pagos (2026-11-30, opcionales):** Claude Haiku 5.5 (SDK de Anthropic, salida estructurada) y OpenAI gpt-6-luna. Si tienen clave, van primero en la cadena, con lotes de 10 y la oferta completa. Abel eligió **Claude**: es el principal en la recolección y en Probar emails. OpenAI queda disponible solo en **Evaluar scoring**, si se carga su clave.
 
-**Cadena de respaldo:** Gemini → GitHub Models → Groq. Se pasa al siguiente cuando el anterior responde 429 (cuota) o falla dos veces seguidas. Si fallan los tres, el lote queda en cola. Ambos respaldos exponen una API compatible con OpenAI, así que comparten un solo cliente. Los modelos concretos de cada respaldo se eligen en el H5 con el set de evaluación. Los límites son de noviembre de 2026 y se confirman en cada proveedor al implementar.
+**Cadena de respaldo:** Claude → Gemini → GitHub Models → Groq. Se pasa al siguiente cuando el anterior responde 429 (cuota) o falla dos veces seguidas. Si fallan los tres, el lote queda en cola. Ambos respaldos exponen una API compatible con OpenAI, así que comparten un solo cliente. Los modelos concretos de cada respaldo se eligen en el H5 con el set de evaluación. Los límites son de noviembre de 2026 y se confirman en cada proveedor al implementar.
 
 **Restricción (verificada en AI Studio el 2026-11-25):** 20 pedidos por día (RPD), 5 por minuto (RPM) y 250K tokens por minuto (TPM). La cuota es **por proyecto de Google Cloud**: si otros agentes usan una clave del mismo proyecto, la comparten.
 
@@ -176,7 +177,7 @@ Por qué aplicar: <1–2 líneas conectadas con el perfil>
 | Lenguaje | TypeScript (Node 24), como AgenteKPIs | — |
 | Ejecución | GitHub Actions, cron diario | Gratis |
 | Email | Gmail IMAP (lectura) + SMTP (envío) con contraseña de aplicación | Gratis |
-| LLM | Gemini capa gratuita → GitHub Models → Groq (capas gratuitas) | Gratis |
+| LLM | Claude Haiku 5.5 (pago por uso) → Gemini → GitHub Models → Groq (capas gratuitas) | Menos de USD 1 por mes (estimado) |
 | Estado | JSON en el repo | Gratis |
 | Pruebas | Vitest + CI en cada push (RNF-07) | Gratis |
 | Secretos | GitHub Actions secrets | `GEMINI_API_KEY`, `GROQ_API_KEY`, `GH_MODELS_TOKEN` (solo si el `GITHUB_TOKEN` no alcanza), `GMAIL_USER`, `GMAIL_APP_PASSWORD` |

@@ -299,3 +299,5 @@ La primera corrida de **Probar emails** tardó ~29 min: Gemini puntuó 4 lotes (
 - **Gemini no se pudo evaluar:** cuatro 503 seguidos. El prompt calibrado no está probado con Gemini.
 
 **Corrección en `ajustar` (HU-08 CA3):** el aviso "rol mixto producto/proyecto" no se agregaba si otro aviso mencionaba la palabra "proyecto" (LURECRUITER, WRS Health, Diffco). Ahora solo se omite si ya dice "rol mixto"; lo mismo con "posible rol de proyecto".
+
+**Claude pasa a ser el principal (2026-12-02, aprobado por Abel).** `probar-emails.yml` y `recolectar.yml` reciben `ANTHROPIC_API_KEY`. Se ajustan RNF-01 (costo mínimo, ya no $0) y RNF-02.

@@ -1,6 +1,6 @@
 # Guía de setup (una sola vez)
 
-Cubre HU-01. Se usa en el H0 de la Fase 4. Nada de esto tiene costo ni pide medios de pago.
+Cubre HU-01. Se usa en el H0 de la Fase 4. Nada de esto tiene costo ni pide medios de pago, salvo el paso 3.3 (Claude, pago por uso).
 
 | # | Qué | Tiempo | Estado |
 |---|---|---|---|
@@ -9,7 +9,7 @@ Cubre HU-01. Se usa en el H0 de la Fase 4. Nada de esto tiene costo ni pide medi
 | 3 | API key de Gemini | ~3 min | ✅ Cargada (proyecto propio) |
 | 3.1 | API key de Groq (respaldo 2) | ~3 min | ✅ Cargada |
 | 3.2 | GitHub Models (respaldo 1) | — | Nada que hacer por ahora (se prueba en el H5) |
-| 3.3 | Proveedores pagos para comparar (Claude y OpenAI) | ~10 min | ⏳ Pendiente |
+| 3.3 | Claude (modelo principal, pago). OpenAI es opcional | ~10 min | ✅ Claude cargada; OpenAI no se usa |
 | 4 | Secrets en GitHub | ~5 min | ✅ `GMAIL_USER`, `GMAIL_APP_PASSWORD` y `GEMINI_API_KEY` cargados |
 
 > 🔒 Las claves se cargan directo en GitHub Secrets. Nunca se suben al repo ni se pegan en el chat.
@@ -106,7 +106,7 @@ No requiere cuenta nueva: usa tu cuenta de GitHub. En el H5 se prueba si alcanza
 
 ---
 
-### 3.3 Proveedores pagos: Claude y OpenAI (para comparar con el set de evaluación) ⏳
+### 3.3 Claude (modelo principal) ✅ y OpenAI (opcional)
 
 Pago por uso, sin abono. El saldo vence al año de la compra: cargar el mínimo.
 
@@ -133,6 +133,7 @@ https://github.com/abellatuf/Agente-Busqueda-Ofertas-Laborales/settings/secrets/
 | `GMAIL_APP_PASSWORD` | La contraseña de aplicación del paso 2 | ✅ |
 | `GEMINI_API_KEY` | Paso 3 | ✅ |
 | `GROQ_API_KEY` | Paso 3.1 | ✅ |
+| `ANTHROPIC_API_KEY` | Paso 3.3 | ✅ |
 | `GH_MODELS_TOKEN` | Paso 3.2, solo si el `GITHUB_TOKEN` no alcanza | — |
 
 Para correr en local, los mismos valores van en un archivo `.env` (está en `.gitignore`).
