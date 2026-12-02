@@ -265,7 +265,7 @@ El envío sigue pasando por `smtp.ts`, que no acepta destinatario: todo va a tu 
 
 ### H6 · Proveedores pagos para comparar (2026-11-30)
 
-La primera corrida de **Probar emails** tardó ~29 min: Gemini se saturó en el lote 4 y **Groq** puntuó 54 de 94 ofertas a 3 por pedido con 60 s de pausa (y solo 2.000 caracteres de cada una). El resumen de prueba llegó. Abel pide comparar dos modelos pagos con el set de evaluación antes de elegir uno.
+La primera corrida de **Probar emails** tardó ~29 min: Gemini puntuó 4 lotes (40 ofertas), se saturó en el 5 y **Groq** puntuó 54 de 94 ofertas a 3 por pedido con 60 s de pausa (y solo 2.000 caracteres de cada una). El resumen de prueba llegó. Abel pide comparar dos modelos pagos con el set de evaluación antes de elegir uno.
 
 | Archivo | Qué hace |
 |---|---|
@@ -276,3 +276,9 @@ La primera corrida de **Probar emails** tardó ~29 min: Gemini se saturó en el 
 | `probar-emails.yml` · `recolectar.yml` | `timeout-minutes: 40` |
 
 **Tests (139).**
+
+**Primera corrida del eval con Claude Haiku 5.5 (2026-12-02): 28 de 29, 3 pedidos, sin saturación.**
+- Falla Talent Connect: 52 (piso 55). Gemini le había dado 58; con los criterios actuales, la quinta corrida de Gemini habría dado 29 de 29 (los pisos se fijaron mirando esos puntajes).
+- **El máximo fue 88:** ninguna oferta llega a 90, así que no saldría ninguna alerta inmediata. Gemini había dado 96 a Turno y 95 a Alpaca.
+- A favor: detectó que Nomina pide "Located in US or Europe", que el filtro duro no detecta.
+- En contra: en Tires-Easy le atribuye al candidato un perfil "ex-founder" que no está en el perfil, y en Maxana dice que no tiene experiencia directa en pagos (tiene CEDIP, eCheq y middleware de pagos).
