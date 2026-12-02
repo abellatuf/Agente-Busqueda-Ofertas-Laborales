@@ -28,7 +28,7 @@ describe("proveedores pagos", () => {
     const p = crearProveedorAnthropic({ apiKey: "k", modelo: "claude-haiku-5-5" }, fetchFalso(200, mensaje('{"scores":[]}'), visto));
     expect(await p.generarJson(pedido)).toBe('{"scores":[]}');
     expect(visto.url).toContain("/v1/messages");
-    expect(visto.headers?.get("x-api-key") ?? visto.headers?.get("authorization")).toMatch(/k/);
+    expect(visto.headers?.get("authorization")).toBe("Bearer k"); // así manda la clave el SDK 1.x
     expect(visto.body).not.toHaveProperty("temperature");
     const formato = (visto.body?.output_config as { format: { schema: Record<string, unknown> } }).format;
     expect(formato.schema.additionalProperties).toBe(false);

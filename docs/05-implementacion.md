@@ -282,3 +282,11 @@ La primera corrida de **Probar emails** tardó ~29 min: Gemini puntuó 4 lotes (
 - **El máximo fue 88:** ninguna oferta llega a 90, así que no saldría ninguna alerta inmediata. Gemini había dado 96 a Turno y 95 a Alpaca.
 - A favor: detectó que Nomina pide "Located in US or Europe", que el filtro duro no detecta.
 - En contra: en Tires-Easy le atribuye al candidato un perfil "ex-founder" que no está en el perfil, y en Maxana dice que no tiene experiencia directa en pagos (tiene CEDIP, eCheq y middleware de pagos).
+
+**Calibración (2026-12-02, aprobada por Abel; falta repetir el eval).** El prompt lo comparten todos los modelos, así que también conviene repetirlo con Gemini.
+- Franja 90–100: si se cumplen las cuatro condiciones (producto real, dominio o tipo de producto fuerte, remoto, seniority), el puntaje arranca en 95. El umbral de alerta sigue en 90.
+- No restan: salario alto, título universitario afín, herramienta reemplazable por otra que ya usa.
+- El modelo usa solo lo que dice el perfil, y no le niega a Abel la experiencia en pagos.
+- Filtro: un requisito suelto como "- Located in US or Europe" agrega una advertencia, sin descartar, porque Nomina está etiquetada "aplicaría" y la publicación acepta Argentina. En el set solo la recibe Nomina.
+- El test de Claude ahora exige el header exacto (`Authorization: Bearer`); antes aceptaba cualquiera que contuviera la clave.
+- Talent Connect no se tocó: ajustar el prompt para un solo caso sería sobreajustar.

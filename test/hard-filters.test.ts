@@ -183,6 +183,12 @@ describe("elegibilidad (HU-06 CA2)", () => {
   });
 
   it("una preferencia no es una exigencia (caso OKX): pasa con advertencia", () => {
+    const lista = filtrar({ description: "Requirements\n- User research\n- Located in US or Europe\n- Discovery" });
+    expect(lista.pasa).toBe(true);
+    expect(lista.advertencias).toContain("la descripción pide estar en US or Europe: confirmar si contrata desde Argentina");
+    for (const description of ["Based in London, UK, we build APIs.", "- Located in US or Latin America\n", "Our team is based in Europe."]) {
+      expect(filtrar({ description }).advertencias.join()).not.toContain("la descripción pide estar");
+    }
     const r = filtrar({ description: "We will be prioritising applicants who have a current right to work in Singapore." });
     expect(r.pasa).toBe(true);
     expect(r.advertencias[0]).toMatch(/prefiere candidatos que puedan trabajar en Singapore/);

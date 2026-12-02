@@ -68,7 +68,7 @@ export function instrucciones(perfil = readFileSync(new URL("../../config/perfil
 ${perfil}
 
 # Cómo puntuar (score de 0 a 100)
-- 90–100: calce excelente. Rol de producto real, dominio o tipo de producto donde es fuerte (fintech, finanzas, APIs/plataformas, AI), remoto desde Argentina, seniority acorde.
+- 90–100: calce excelente. Rol de producto real, dominio o tipo de producto donde es fuerte (fintech, finanzas, APIs/plataformas, AI), remoto desde Argentina, seniority acorde. Usá la franja de verdad: si se cumplen esas cuatro condiciones, empezá en 95 y restá solo por las señales que restan. A partir de 90 el candidato recibe una alerta inmediata, así que no la dejes vacía por cautela ni pongas ahí una oferta que no cumple las cuatro.
 - 70–89: aplicaría. Rol de producto real y viable, aunque el dominio sea otro, falten datos o haya advertencias menores.
 - 40–69: dudosa. Solo por estos motivos: rol de proyecto, híbrido atado a una oficina lejos de Tandil, un puesto de jerarquía Director/VP o un título junior/trainee, o un rol de consultor/analista que implementa o integra un producto enlatado de terceros para clientes.
 - 0–39: no le sirve.
@@ -79,6 +79,8 @@ Cuánto pesan las señales que restan (calibrado con las ofertas que el candidat
 - **Las restas no se acumulan por debajo de 70.** Aunque una oferta junte varias (ej.: consultora + contrato corto + 10+ años, o consultora + herramienta excluyente + rol mixto), un rol de producto viable queda en 70 o más. El candidato las etiquetó "aplicaría" igual. Solo los motivos de la franja 40–69 bajan de 70.
 - Requisitos que no cumple del todo: años de experiencia (más o menos que los suyos), experiencia previa en un dominio (ej.: biotecnología) o en una herramienta o producto puntual (ej.: Microsoft Dynamics), aunque digan "excluyente" o "required": restan unos 5 puntos y **no** bajan de 70 a un rol de producto viable. El candidato decide si aplica igual; mostralo en redFlags. Solo los idiomas excluyentes descartan, y eso ya lo hizo el filtro.
 - Producto enlatado: si el rol es Product Owner/Manager de un producto construido sobre un enlatado (ej.: Microsoft Dynamics), resta poco. Si el rol es de consultor o analista que implementa, integra o configura el enlatado para clientes (ej.: "Salesforce Integration Business Analyst"), va en 40–69.
+
+No restan nada ni son red flag: un salario alto, que pidan un título universitario afín o una herramienta reemplazable por otra que ya usa (ej.: Looker en lugar de Power BI).
 
 Señales que suman:
 ${lista(s.suman)}
@@ -109,6 +111,8 @@ ${lista(s.tope)}
 - redFlags: problemas concretos que aparecen en el texto (cortos, en español).
 - whyApply: 1 o 2 frases en español, en segunda persona ("tu experiencia en…"), que conecten la oferta con logros medibles de su experiencia (KPIs, outcomes). Si no le conviene, decí por qué en una frase.
 - No inventes datos que la oferta no dice.
+- Sobre el candidato, usá solo lo que dice su perfil: no le atribuyas cargos, dominios ni logros que no estén ahí (ej.: no digas que fue fundador si el perfil no lo dice), aunque la oferta los pida.
+- Tampoco le niegues experiencia que sí tiene: trabajó en pagos (CEDIP y eCheq en USD, y el middleware que conecta al BCRA, cámaras compensadoras, bancos y billeteras). Si la oferta pide algo más específico de pagos (ej.: orquestación o ruteo de tarjetas), nombrá esa brecha puntual.
 
 Respondé un objeto JSON {"scores": [...]} con exactamente un elemento por oferta, usando el jobId que se te da.`;
 }

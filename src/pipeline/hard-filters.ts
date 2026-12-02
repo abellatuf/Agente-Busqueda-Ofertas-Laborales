@@ -161,6 +161,12 @@ const EXIGE_RESIDENCIA = [
   /\b(?:authori[sz]ed|authori[sz]ation|eligible|eligibility|legally\s+able|right)\s+to\s+work\s+in\s+([^.;:\n]{2,40})/gi,
   /\b(?:residir|residencia|vivir)\s+en\s+([^.;:\n]{2,40})/gi,
 ];
+/**
+ * Requisito suelto en una lista: "- Located in US or Europe". Solo advierte, porque la publicación puede aceptar Argentina.
+ * Exige que la línea termine ahí, para no confundirlo con la empresa ("Based in London, we build…").
+ */
+const UBICACION_EN_LISTA =
+  /(?:^|\n|\s[-–•*·])\s*(?:[-–•*·]\s*)?(?:currently\s+)?(?:located|based|residing)\s+in\s+([^.;:,\n]{2,40}?)(?=\s*(?:[.;\n]|$|\s[-–•*·]\s))/gi;
 const SOLO_RESIDENTES = /\b(us|u\.s\.|usa|eu|uk|canada|canadian|european|american)[- ](?:based\s+)?(?:residents?|citizens?|candidates?)\s+only\b/i;
 const CIUDADANIA_EEUU = /\b(?:us|u\.s\.)\s+(?:citizen(?:ship)?|work authori[sz]ation|green card|person)\b|\bsecurity clearance\b/i;
 
@@ -200,6 +206,13 @@ export function revisarElegibilidad(job: Job, r: ResultadoFiltro): void {
   if (ciudadania && !esBlanda(oracionDe(d, ciudadania.index))) {
     r.descartes.push(`exige ciudadanía o autorización de EE.UU. ("${ciudadania[0]}")`);
     return;
+  }
+
+  for (const m of d.matchAll(UBICACION_EN_LISTA)) {
+    const lugar = m[1]!.trim();
+    if (LUGAR_OK.test(lugar) || !LUGARES_AJENOS.test(lugar)) continue;
+    r.advertencias.push(`la descripción pide estar en ${lugar}: confirmar si contrata desde Argentina`);
+    break;
   }
 
   // LinkedIn: sin descripción, solo hay la ubicación publicada.
