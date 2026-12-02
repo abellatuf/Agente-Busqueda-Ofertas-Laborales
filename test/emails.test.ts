@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertaInmediata, errorDeCorrida, minutosDeLectura, resumenSemanal, type OfertaParaEmail } from "../src/email/templates.ts";
+import { alertaInmediata, antiguedad, errorDeCorrida, minutosDeLectura, resumenSemanal, type OfertaParaEmail } from "../src/email/templates.ts";
 import type { Job } from "../src/job.ts";
 import type { JobScore } from "../src/pipeline/scoring.ts";
 import { marcarEnviadas, ofertasDelResumen, ofertasParaAlertar } from "../src/pipeline/seleccion.ts";
@@ -64,6 +64,13 @@ describe("qué ofertas van en cada email", () => {
     expect(r.map((o) => o.score.score)).toEqual([81, 80, 79, 78, 77, 76, 75, 74, 73, 72]);
   });
 
+  it("las de LinkedIn no tienen límite de días: se avisa la antigüedad en lugar de excluirlas", () => {
+    const e = estado([{ id: "li", n: 80, visto: "2026-11-10T11:00:00.000Z" }]);
+    expect(ofertasDelResumen(e, ahora)).toEqual([]);
+    e.jobs.li!.job.source = "linkedin";
+    expect(ofertasDelResumen(e, ahora).map((o) => o.job.id)).toEqual(["li"]);
+  });
+
   it("una oferta que ya salió en un resumen no se repite", () => {
     const e = estado([{ id: "a", n: 80 }, { id: "b", n: 75 }]);
     marcarEnviadas(e, ofertasDelResumen(e, ahora).slice(0, 1), "resumen", ahora);
@@ -91,6 +98,20 @@ describe("plantillas", () => {
       expect(m.texto).toContain(parte);
     }
     expect(m.html).toContain('href="https://example.com/a"');
+  });
+
+  it("muestra la antigüedad y avisa si la alerta de LinkedIn es vieja (HU-09 CA5)", () => {
+    const de = (source: string, publishedAt: string) => antiguedad(job("a", { source, publishedAt }), ahora);
+    expect(de("linkedin", "2026-11-26T11:00:00Z")).toBe("📅 Alerta del 26/11, hace 4 días. Confirmá que siga abierta.");
+    expect(de("linkedin", "2026-11-20T11:00:00Z")).toBe("⚠️ Alerta del 20/11, hace 10 días: puede que ya no acepte solicitudes. Confirmá que siga abierta.");
+    expect(de("himalayas", "2026-11-20T11:00:00Z")).toBe("📅 Publicada el 20/11, hace 10 días");
+    expect(de("himalayas", new Date(0).toISOString())).toBeUndefined();
+    const o = oferta("a", 95);
+    o.job = { ...o.job, source: "linkedin", publishedAt: "2026-11-20T11:00:00Z" };
+    for (const m of [resumenSemanal([o], { ahora })!, alertaInmediata(o, { ahora })]) {
+      expect(m.texto).toContain("hace 10 días");
+      expect(m.html).toContain("hace 10 días");
+    }
   });
 
   it("sin ofertas no hay resumen (HU-09 CA3)", () => {

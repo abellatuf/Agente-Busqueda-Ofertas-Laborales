@@ -44,16 +44,36 @@ function avisos(o: OfertaParaEmail): string[] {
 const etiquetaScore = (s: JobScore) => `${s.score}${s.preliminary ? "?" : ""}`;
 const NOTA_PRELIMINAR = "Puntaje preliminar: LinkedIn no publica la descripción en la alerta. Revisala antes de aplicar.";
 
+/** Desde cuántos días una alerta de LinkedIn se marca con ⚠️ (decisión de Abel del 2026-12-02: avisar, no excluir). */
+export const DIAS_PARA_AVISAR = 7;
+
+/**
+ * Antigüedad de la oferta. LinkedIn no avisa cuando cierra una búsqueda y no se lee su web (RNF-04),
+ * así que solo se sabe la fecha de la alerta: la oferta lleva abierta al menos esos días.
+ */
+export function antiguedad(j: Job, ahora: Date): string | undefined {
+  const fecha = new Date(j.publishedAt);
+  if (!(fecha.getTime() > 0)) return undefined; // sin fecha publicada
+  const dias = Math.max(0, Math.floor((ahora.getTime() - fecha.getTime()) / 86_400_000));
+  const hace = dias === 0 ? "hace menos de 1 día" : dias === 1 ? "hace 1 día" : `hace ${dias} días`;
+  if (j.source !== "linkedin") return `📅 Publicada el ${fechaCorta(fecha)}, ${hace}`;
+  return dias >= DIAS_PARA_AVISAR
+    ? `⚠️ Alerta del ${fechaCorta(fecha)}, ${hace}: puede que ya no acepte solicitudes. Confirmá que siga abierta.`
+    : `📅 Alerta del ${fechaCorta(fecha)}, ${hace}. Confirmá que siga abierta.`;
+}
+
 const COLOR = { texto: "#1f2328", suave: "#59636e", borde: "#d1d9e0", fondo: "#f6f8fa", acento: "#0b6bcb", alto: "#1a7f37", medio: "#9a6700" };
 
 function colorDelScore(s: number): string {
   return s >= 90 ? COLOR.alto : s >= 70 ? COLOR.acento : COLOR.medio;
 }
 
-function tarjetaHtml(o: OfertaParaEmail): string {
+function tarjetaHtml(o: OfertaParaEmail, ahora: Date): string {
   const { job: j, score: s } = o;
   const otros = (j.alsoAt ?? []).map((u, i) => ` · <a href="${escapar(linkSeguro(u))}" style="color:${COLOR.acento}">otra fuente ${i + 1}</a>`).join("");
   const filas: string[] = [];
+  const edad = antiguedad(j, ahora);
+  if (edad) filas.push(`<div style="margin:4px 0;color:${edad.startsWith("⚠️") ? COLOR.medio : COLOR.suave}">${escapar(edad)}</div>`);
   if (s.productCultureSignals.length) filas.push(`<div style="margin:6px 0">✅ ${s.productCultureSignals.map(escapar).join(" · ")}</div>`);
   for (const a of avisos(o)) filas.push(`<div style="margin:4px 0;color:${COLOR.medio}">⚠️ ${escapar(a)}</div>`);
   if (s.preliminary) filas.push(`<div style="margin:4px 0;color:${COLOR.suave}">ℹ️ ${NOTA_PRELIMINAR}</div>`);
@@ -69,9 +89,11 @@ function tarjetaHtml(o: OfertaParaEmail): string {
 </div>`;
 }
 
-function tarjetaTexto(o: OfertaParaEmail): string {
+function tarjetaTexto(o: OfertaParaEmail, ahora: Date): string {
   const { job: j, score: s } = o;
   const lineas = [`[${etiquetaScore(s)}] ${j.title} — ${j.company} · ${donde(j)} · ${fuente(j.source)}`];
+  const edad = antiguedad(j, ahora);
+  if (edad) lineas.push(edad);
   if (s.productCultureSignals.length) lineas.push(`✅ ${s.productCultureSignals.join(" · ")}`);
   for (const a of avisos(o)) lineas.push(`⚠️ ${a}`);
   if (s.preliminary) lineas.push(`ℹ️ ${NOTA_PRELIMINAR}`);
@@ -103,25 +125,26 @@ export function resumenSemanal(ofertas: OfertaParaEmail[], opciones: { ahora?: D
   const prefijo = opciones.prueba ? "[Prueba] " : "";
   const cuantas = ofertas.length === 1 ? "1 oferta" : `${ofertas.length} ofertas`;
   const asunto = `${prefijo}🗂️ ${cuantas} de Producto para aplicar · semana del ${fechaCorta(ahora)}`;
-  const tarjetas = ofertas.map(tarjetaTexto);
+  const tarjetas = ofertas.map((o) => tarjetaTexto(o, ahora));
   const minutos = minutosDeLectura(tarjetas.join("\n"));
   const intro = `Las mejores de la semana, ordenadas por puntaje (de 0 a 100). Lectura: ~${minutos} min.`;
   const texto = [asunto, "", intro, "", tarjetas.join("\n\n")].join("\n");
   const html = pagina(asunto, `<h1 style="font-size:20px;margin:0 0 4px">${escapar(cuantas)} para aplicar esta semana</h1>
 <p style="color:${COLOR.suave};margin:0 0 16px">${escapar(intro)}</p>
-${ofertas.map(tarjetaHtml).join("\n")}`);
+${ofertas.map((o) => tarjetaHtml(o, ahora)).join("\n")}`);
   return { asunto, html, texto };
 }
 
 /** HU-10: una oferta con score ≥ 90 (no preliminar), el mismo día en que aparece. */
-export function alertaInmediata(o: OfertaParaEmail, opciones: { prueba?: boolean } = {}): MensajeAMiMismo {
+export function alertaInmediata(o: OfertaParaEmail, opciones: { ahora?: Date; prueba?: boolean } = {}): MensajeAMiMismo {
+  const ahora = opciones.ahora ?? new Date();
   const prefijo = opciones.prueba ? "[Prueba] " : "";
   const asunto = `${prefijo}⭐ ${o.score.score} · ${o.job.title} — ${o.job.company}`;
   const intro = "Apareció hoy una oferta excelente para tu perfil: si te interesa, aplicá entre los primeros. También va a estar en el resumen del lunes.";
-  const texto = [asunto, "", intro, "", tarjetaTexto(o)].join("\n");
+  const texto = [asunto, "", intro, "", tarjetaTexto(o, ahora)].join("\n");
   const html = pagina(asunto, `<h1 style="font-size:20px;margin:0 0 4px">⭐ Oferta excelente</h1>
 <p style="color:${COLOR.suave};margin:0 0 16px">${escapar(intro)}</p>
-${tarjetaHtml(o)}`);
+${tarjetaHtml(o, ahora)}`);
   return { asunto, html, texto };
 }
 

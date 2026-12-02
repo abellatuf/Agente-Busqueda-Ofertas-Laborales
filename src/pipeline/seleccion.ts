@@ -15,12 +15,13 @@ const porScore = (a: OfertaGuardada, b: OfertaGuardada) => b.score!.score - a.sc
 
 /**
  * HU-09 CA1: hasta 10 con score ≥ 70, ordenadas por score, que no salieron en un resumen anterior
- * y siguen publicadas (vistas en la última semana).
+ * y, si no son de LinkedIn, aparecieron en la fuente en la última semana. Las de LinkedIn no tienen límite de días
+ * (decisión de Abel del 2026-12-02): el email muestra la fecha de la alerta y avisa si es vieja.
  */
 export function ofertasDelResumen(estado: Estado, ahora = new Date()): OfertaParaEmail[] {
   const desde = ahora.getTime() - 7 * DIA;
   return puntuadas(estado)
-    .filter((o) => o.score!.score >= criterios.umbrales.resumenSemanal && !o.enviado?.resumen && Date.parse(o.lastSeenAt) >= desde)
+    .filter((o) => o.score!.score >= criterios.umbrales.resumenSemanal && !o.enviado?.resumen && (o.job.source === "linkedin" || Date.parse(o.lastSeenAt) >= desde))
     .sort(porScore)
     .slice(0, MAXIMO_EN_RESUMEN)
     .map(paraEmail);

@@ -32,6 +32,16 @@ describe("store", () => {
     });
   });
 
+  it("LinkedIn: si la misma publicación se repite en otra alerta, conserva la primera fecha", () => {
+    const estado = estadoVacio();
+    const li = (url: string, publishedAt: string) => ({ id: "li", source: "linkedin", url, title: "PM", company: "E", locationRestrictions: [], publishedAt });
+    registrarOfertas(estado, [li("u1", "2026-11-20T00:00:00.000Z")]);
+    registrarOfertas(estado, [li("u1", "2026-11-27T00:00:00.000Z")]);
+    expect(estado.jobs.li!.job.publishedAt).toBe("2026-11-20T00:00:00.000Z");
+    registrarOfertas(estado, [li("u2", "2026-11-30T00:00:00.000Z")]); // otra publicación: vale la fecha nueva
+    expect(estado.jobs.li!.job.publishedAt).toBe("2026-11-30T00:00:00.000Z");
+  });
+
   it("guarda y vuelve a cargar el estado; si no existe el archivo, arranca vacío", async () => {
     const dir = await mkdtemp(join(tmpdir(), "agente-ofertas-"));
     const ruta = join(dir, "data", "jobs.json");

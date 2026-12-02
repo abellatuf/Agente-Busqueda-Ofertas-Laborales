@@ -122,10 +122,12 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-12-02 | 5 | **Calibración para Haiku** (aprobada por Abel): la franja 90–100 arranca en 95 cuando el calce es excelente, el modelo no inventa ni niega experiencia, y el filtro advierte "Located in US or Europe". El umbral de alerta sigue en 90. 139 tests en verde. Falta repetir **Evaluar scoring**. |
 | 2026-12-02 | 5 | **Eval con Haiku calibrado: 29 de 29** (3 pedidos, sin saturación). Turno y ASAPP en 90, Alpaca en 88: las alertas van a ser pocas. **Gemini: cuatro 503, sin evaluar** con el prompt nuevo. Corregido el aviso "rol mixto", que se omitía si otro aviso mencionaba "proyecto". |
 | 2026-12-02 | 5 | Abel aprueba **Claude Haiku 5.5 como modelo principal**: la clave se suma a **Probar emails** y **Probar recolección**, y se mergea a main. RNF-01 pasa de costo $0 a costo mínimo (menos de USD 1 por mes, estimado). |
+| 2026-12-02 | 5 | Segundo **Probar emails**. Una oferta de LinkedIn del resumen ya no aceptaba solicitudes. Abel decide **avisar la antigüedad, no excluir** (HU-09 CA5): cada oferta muestra fecha y días, con ⚠️ desde los 7 días en LinkedIn. Pendiente de su OK: excluir en Himalayas las vencidas y las que ya no aparecen. |
+| 2026-12-02 | 5 | **Primera corrida real completa con Claude:** 118 de 118 puntuadas en 12 lotes, sin respaldos. 8 ofertas ≥ 90 (4 alertarían; las otras 4 son preliminares) y 98 ≥ 70. Propuesta: dejar el umbral de alerta en 90, pendiente del OK de Abel. |
 
 ### Próximo paso
 
-H6: correr **Probar emails** desde main (ahora puntúa Claude) y que Abel dé el visto bueno al formato, para cerrar el H6. Con esos puntajes, revisar si el umbral de alerta de 90 es muy alto. Pendientes menores: evaluar Gemini con el prompt calibrado cuando no esté saturado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
+H6: Abel decide (1) si en Himalayas se excluyen las vencidas y las que ya no aparecen, (2) si el umbral de alerta queda en 90 y (3) el merge a main de la antigüedad en los emails. Con su visto bueno al formato se cierra el H6. Pendientes menores: filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
 
 ### Cómo retomar en otro chat
 

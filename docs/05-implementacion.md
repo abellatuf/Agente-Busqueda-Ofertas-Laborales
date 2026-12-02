@@ -301,3 +301,25 @@ La primera corrida de **Probar emails** tardó ~29 min: Gemini puntuó 4 lotes (
 **Corrección en `ajustar` (HU-08 CA3):** el aviso "rol mixto producto/proyecto" no se agregaba si otro aviso mencionaba la palabra "proyecto" (LURECRUITER, WRS Health, Diffco). Ahora solo se omite si ya dice "rol mixto"; lo mismo con "posible rol de proyecto".
 
 **Claude pasa a ser el principal (2026-12-02, aprobado por Abel).** `probar-emails.yml` y `recolectar.yml` reciben `ANTHROPIC_API_KEY`. Se ajustan RNF-01 (costo mínimo, ya no $0) y RNF-02.
+
+### H6 · Ofertas que ya no aceptan solicitudes (2026-12-02)
+
+En el segundo email de prueba, JustBacked (LinkedIn) ya no aceptaba solicitudes. LinkedIn no lo informa en las alertas y no se lee su web (RNF-04). Abel decide **avisar, no excluir** (HU-09 CA5):
+- `templates.ts`: `antiguedad` muestra la fecha y los días; ⚠️ desde los 7 días en LinkedIn. Sale en el resumen, las alertas y las pruebas.
+- `seleccion.ts`: las de LinkedIn ya no tienen límite de días. Antes se usaba la fecha de la corrida, no la de la alerta.
+- `store.ts`: si la misma publicación vuelve en otra alerta, se conserva la primera fecha.
+- **Pendiente de aprobación:** en Himalayas, excluir las vencidas (`expiryDate`) y las que ya no aparecen en la última lectura.
+
+**Primera corrida real completa con Claude Haiku 5.5 (log de Abel, 2026-12-02).** 260 ofertas distintas: 118 pasan los filtros y 142 se descartan. Claude puntuó las 118 en 12 lotes, sin respaldos y sin dejar cola. Falta saber la duración y el gasto real.
+
+| Puntaje | Total | Con descripción | Preliminares (LinkedIn) |
+|---|---|---|---|
+| ≥ 90 | 8 | 4 | 4 |
+| ≥ 85 | 32 | 18 | 14 |
+| ≥ 80 | 54 | 33 | 21 |
+| ≥ 70 | 98 | 48 | 50 |
+
+- **Umbral de alerta:** con 90 saldrían 4 alertas (Alpaca ×3 y ASAPP); las preliminares no alertan. Con 85 serían 18. Propuesta: dejarlo en 90 (pendiente del OK de Abel).
+- **Resumen:** 98 ofertas superan 70 y entran 10 por semana: define el orden, no el umbral. Las de LinkedIn no enviadas siguen compitiendo las semanas siguientes.
+- **Preliminares arriba:** 4 de las 8 más altas son de LinkedIn sin descripción, entre ellas JustBacked (94), que ya no aceptaba solicitudes.
+- **Filtro de idioma:** Scarpel Telecom exige ruso B2+ y pasó el filtro duro; el modelo la dejó en 30. Pendiente menor.

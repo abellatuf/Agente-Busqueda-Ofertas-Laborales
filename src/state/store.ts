@@ -66,7 +66,9 @@ export function registrarOfertas(estado: Estado, ofertas: Job[], ahora = new Dat
   for (const job of ofertas) {
     const previa = estado.jobs[job.id];
     if (previa) {
-      previa.job = job;
+      // LinkedIn: si la misma publicación vuelve en otra alerta, vale la fecha de la primera (cuánto lleva abierta).
+      const mismaAlerta = job.source === "linkedin" && previa.job.url === job.url && previa.job.publishedAt < job.publishedAt;
+      previa.job = mismaAlerta ? { ...job, publishedAt: previa.job.publishedAt } : job;
       previa.lastSeenAt = cuando;
     } else {
       estado.jobs[job.id] = { job, firstSeenAt: cuando, lastSeenAt: cuando };
