@@ -5,13 +5,17 @@
  *   npm run digest -- --prueba             → envía un resumen y una alerta marcados [Prueba] con las mejores puntuadas
  *   npm run digest -- --alertas            → envía las alertas pendientes (score ≥ 90, no preliminar) — HU-10
  *   npm run digest -- --resumen            → envía el resumen semanal si hay ofertas ≥ 70 — HU-09
- * Los envíos reales (--alertas, --resumen) marcan las ofertas para no repetirlas y guardan el estado.
+ *   npm run digest -- --diaria             → la corrida automática (H7): alertas, resumen si toca (lunes) y fuentes caídas
+ *   npm run digest -- --error corrida.log  → avisa que la corrida falló, con los errores del log — HU-11
+ * Los envíos reales (--alertas, --resumen, --diaria) marcan las ofertas para no repetirlas y guardan el estado.
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { crearEnviador, crearTransporteGmail, type MensajeAMiMismo } from "./email/smtp.ts";
-import { alertaInmediata, errorDeCorrida, resumenSemanal } from "./email/templates.ts";
+import { alertaInmediata, errorDeCorrida, fuenteCaida, motivoDelLog, resumenSemanal } from "./email/templates.ts";
 import { leerEnvGmail } from "./env.ts";
+import { fechaArgentina } from "./llm/cadena.ts";
+import { fuentesCaidas, tocaResumen } from "./pipeline/diaria.ts";
 import { marcarEnviadas, mejoresPuntuadas, ofertasDelResumen, ofertasParaAlertar } from "./pipeline/seleccion.ts";
 import { cargarEstado, guardarEstado } from "./state/store.ts";
 
@@ -45,11 +49,21 @@ async function previsualizar(): Promise<void> {
 async function enviar(): Promise<void> {
   const env = leerEnvGmail();
   const enviador = crearEnviador(env.gmailUser, crearTransporteGmail(env.gmailUser, env.gmailAppPassword));
-  const estado = await cargarEstado();
   const enviarUno = async (m: MensajeAMiMismo) => {
     await enviador.enviarAMiMismo(m);
     console.log(`📧 Enviado: ${m.asunto}`);
   };
+  const urlCorrida = process.env.URL_CORRIDA;
+
+  if (args.has("--error")) {
+    // No lee el estado: puede ser justamente lo que falló.
+    const ruta = process.argv[process.argv.indexOf("--error") + 1];
+    const log = ruta ? await readFile(ruta, "utf8").catch(() => "") : "";
+    await enviarUno(errorDeCorrida({ motivo: motivoDelLog(log), urlCorrida }));
+    return;
+  }
+
+  const estado = await cargarEstado();
 
   if (args.has("--prueba")) {
     // No marca nada: las ofertas siguen disponibles para los envíos reales.
@@ -60,28 +74,35 @@ async function enviar(): Promise<void> {
     return;
   }
 
-  if (args.has("--alertas")) {
+  const diaria = args.has("--diaria");
+  if (diaria || args.has("--alertas")) {
     const alertas = ofertasParaAlertar(estado, ahora);
     for (const o of alertas) {
       await enviarUno(alertaInmediata(o, { ahora }));
       marcarEnviadas(estado, [o], "alerta", ahora);
+      await guardarEstado(estado); // después de cada envío: si el siguiente falla, este no se repite
     }
     if (!alertas.length) console.log("Alertas: ninguna oferta nueva con 90 o más.");
   }
-  if (args.has("--resumen")) {
+  if (args.has("--resumen") || (diaria && tocaResumen(estado, ahora))) {
     const ofertas = ofertasDelResumen(estado, ahora);
     const m = resumenSemanal(ofertas, { ahora });
     if (m) {
       await enviarUno(m);
       marcarEnviadas(estado, ofertas, "resumen", ahora);
     } else console.log("Resumen: ninguna oferta con 70 o más esta semana, no se envía (HU-09 CA3).");
+    estado.ultimoResumen = fechaArgentina(ahora);
+  } else if (diaria) {
+    estado.ultimoResumen ??= fechaArgentina(ahora); // primera corrida: el resumen empieza el próximo lunes
+    console.log("Resumen: hoy no toca.");
   }
   await guardarEstado(estado);
+  if (diaria) for (const f of fuentesCaidas(estado, ahora)) await enviarUno(fuenteCaida(f, urlCorrida));
 }
 
 if (args.has("--preview")) await previsualizar();
-else if (args.has("--prueba") || args.has("--alertas") || args.has("--resumen")) await enviar();
+else if (["--prueba", "--alertas", "--resumen", "--diaria", "--error"].some((a) => args.has(a))) await enviar();
 else {
-  console.error("Indicá qué hacer: --preview [--ejemplo], --prueba, --alertas o --resumen.");
+  console.error("Indicá qué hacer: --preview [--ejemplo], --prueba, --alertas, --resumen, --diaria o --error <log>.");
   process.exitCode = 1;
 }

@@ -7,6 +7,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Job } from "../job.ts";
 import type { UsoDiario } from "../llm/cadena.ts";
+import { unificar } from "../pipeline/dedupe.ts";
 import type { ResultadoFiltro } from "../pipeline/hard-filters.ts";
 import type { JobScore } from "../pipeline/scoring.ts";
 
@@ -29,6 +30,8 @@ export interface Estado {
   ultimaLectura?: Record<string, string>;
   /** Pedidos a los modelos usados hoy, para respetar el presupuesto diario entre corridas (RNF-02). */
   usoModelos?: UsoDiario;
+  /** Día (AAAA-MM-DD, hora Argentina) del último resumen semanal resuelto: enviado, o sin ofertas para enviar. */
+  ultimoResumen?: string;
 }
 
 export const RUTA_POR_DEFECTO = new URL("../../data/jobs.json", import.meta.url);
@@ -59,6 +62,15 @@ export async function guardarEstado(estado: Estado, ruta: URL | string = RUTA_PO
   await rename(tmp, destino);
 }
 
+/**
+ * Otra fuente trae la misma oferta sin descripción (ej.: LinkedIn, un día en que Himalayas no respondió): se conserva
+ * la versión completa, que es la que leyeron los filtros y el modelo. Get on Board no: pide no retener lo que su API ya no devuelve.
+ */
+function conservarCompleta(previa: Job, job: Job, ahora: Date): boolean {
+  const vencida = previa.expiresAt !== undefined && Date.parse(previa.expiresAt) <= ahora.getTime();
+  return Boolean(previa.description) && !job.description && previa.source !== job.source && previa.source !== "getonbrd" && !vencida;
+}
+
 /** Suma las ofertas al estado. Devuelve las que no se habían visto nunca. */
 export function registrarOfertas(estado: Estado, ofertas: Job[], ahora = new Date()): Job[] {
   const cuando = ahora.toISOString();
@@ -68,7 +80,8 @@ export function registrarOfertas(estado: Estado, ofertas: Job[], ahora = new Dat
     if (previa) {
       // LinkedIn: si la misma publicación vuelve en otra alerta, vale la fecha de la primera (cuánto lleva abierta).
       const mismaAlerta = job.source === "linkedin" && previa.job.url === job.url && previa.job.publishedAt < job.publishedAt;
-      previa.job = mismaAlerta ? { ...job, publishedAt: previa.job.publishedAt } : job;
+      if (mismaAlerta) previa.job = { ...job, publishedAt: previa.job.publishedAt };
+      else previa.job = conservarCompleta(previa.job, job, ahora) ? unificar([previa.job, job])[0]! : job;
       previa.lastSeenAt = cuando;
     } else {
       estado.jobs[job.id] = { job, firstSeenAt: cuando, lastSeenAt: cuando };

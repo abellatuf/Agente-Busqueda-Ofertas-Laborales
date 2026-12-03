@@ -6,3 +6,6 @@ credentials.json
 *.log
 coverage/
 preview/
+# El estado vive en la rama `estado` (scripts/estado.sh), no en el código
+data/
+corrida.log

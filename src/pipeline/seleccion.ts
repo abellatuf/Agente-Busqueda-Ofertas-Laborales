@@ -21,7 +21,7 @@ const desaparecida = (o: OfertaGuardada, e: Estado) => {
 };
 
 /** Get on Board exige actualizar cada 24 h y sacar las ofertas que su API ya no devuelve (HU-04 CA1). */
-const fueraDeGetOnBrd = (o: OfertaGuardada, e: Estado, ahora: Date) =>
+export const fueraDeGetOnBrd = (o: OfertaGuardada, e: Estado, ahora: Date) =>
   o.job.source === "getonbrd" && (desaparecida(o, e) || ahora.getTime() - Date.parse(o.lastSeenAt) > DIA);
 
 /** Es un indicio, no una prueba (la búsqueda de Himalayas tiene un tope de páginas): se avisa, no se excluye. */
@@ -36,15 +36,27 @@ const paraEmail = (e: Estado) => (o: OfertaGuardada): OfertaParaEmail => ({
 const puntuadas = (e: Estado, ahora: Date) => Object.values(e.jobs).filter((o) => o.filtro?.pasa && o.score && !vencida(o, ahora) && !fueraDeGetOnBrd(o, e, ahora));
 const porScore = (a: OfertaGuardada, b: OfertaGuardada) => b.score!.score - a.score!.score || a.firstSeenAt.localeCompare(b.firstSeenAt);
 
+/** Siguen publicadas: vistas en la última semana. Las de LinkedIn llegan una sola vez por alerta, así que no tienen límite de días. */
+const vigente = (o: OfertaGuardada, ahora: Date) => o.job.source === "linkedin" || Date.parse(o.lastSeenAt) >= ahora.getTime() - 7 * DIA;
+
+/**
+ * Cola de puntaje (RNF-05): sale del estado y no solo de lo leído hoy, para no perder lo que ayer quedó sin puntuar.
+ * Una preliminar que ahora tiene descripción se vuelve a puntuar.
+ */
+export function colaDePuntaje(estado: Estado, ahora = new Date()): Array<{ job: OfertaGuardada["job"]; advertencias: string[] }> {
+  return Object.values(estado.jobs)
+    .filter((o) => o.filtro?.pasa && (!o.score || (o.score.preliminary && o.job.description)) && vigente(o, ahora) && !vencida(o, ahora) && !fueraDeGetOnBrd(o, estado, ahora))
+    .map((o) => ({ job: o.job, advertencias: o.filtro!.advertencias }));
+}
+
 /**
  * HU-09 CA1: hasta 10 con score ≥ 70, ordenadas por score, que no salieron en un resumen anterior
  * y, si no son de LinkedIn, aparecieron en la fuente en la última semana. Las de LinkedIn no tienen límite de días
  * (decisión de Abel del 2026-12-02): el email muestra la fecha de la alerta y avisa si es vieja.
  */
 export function ofertasDelResumen(estado: Estado, ahora = new Date()): OfertaParaEmail[] {
-  const desde = ahora.getTime() - 7 * DIA;
   return puntuadas(estado, ahora)
-    .filter((o) => o.score!.score >= criterios.umbrales.resumenSemanal && !o.enviado?.resumen && (o.job.source === "linkedin" || Date.parse(o.lastSeenAt) >= desde))
+    .filter((o) => o.score!.score >= criterios.umbrales.resumenSemanal && !o.enviado?.resumen && vigente(o, ahora))
     .sort(porScore)
     .slice(0, MAXIMO_EN_RESUMEN)
     .map(paraEmail(estado));

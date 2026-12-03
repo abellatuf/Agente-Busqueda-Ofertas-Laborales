@@ -26,7 +26,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H5 · Scoring | ✅ Cerrado el 2026-11-27 | |
 | H6 · Emails | ✅ Cerrado el 2026-12-03 | Formato aprobado por Abel |
 | H9 · Fuentes nuevas | ✅ Cerrado el 2026-12-03 | Verificado en Actions: 75 de 331 pasan; 160 tests |
-| H7 · Puesta en marcha | ⏳ | |
+| H7 · Puesta en marcha | 🟡 Construido el 2026-12-03 | Faltan el merge, el fallo forzado y 3 corridas seguidas; 172 tests |
 | H8 · Validación | ⏳ | |
 
 ## H0 · Esqueleto y conexiones
@@ -73,7 +73,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 - Por título: 92 de PM, 9 de PO y 64 "otros" (Product Marketing, Product Support Engineer, Director/VP de Producto, pasantías…). **El H3 tiene que filtrar por familia de rol.**
 - Seniority: 67 Senior, 38 Mid-level, 30 Manager, 8 Director, 5 Entry-level, resto combinados.
 - 32 publican salario; 16 no tienen restricción de país.
-- `data/jobs.json` no se sube todavía: se versiona desde el H7, cuando corra en Actions.
+- `data/jobs.json` no se sube con el código: desde el H7 vive en la rama `estado`.
 
 ## H2 · LinkedIn
 
@@ -373,3 +373,28 @@ Errores menores del filtro, reproducidos y sin corregir. En esta corrida no cost
 - El doble género se quita del título antes de comparar: "Jefe(a)", "Jefe/a", "Dueño (a)".
 - El nivel puede ir entre los dos idiomas: "Inglés avanzado o portugués", "English C1 or fluent Portuguese". "Inglés avanzado y portugués avanzado" sigue descartando. Con barra ("inglés avanzado / portugués avanzado") también, porque suele ser una lista de requisitos.
 - Comparación con 255 ofertas reales (sin We Work Remotely, cuyo texto no se guarda, ni LinkedIn): cambian 3 (dos Product Designer de WiTi y "Jefe(a) de Producto y Proyectos" de Vain). Las tres siguen descartadas por otros motivos.
+
+## H7 · Puesta en marcha
+
+Aprobado por Abel el 2026-12-03. El horario sale de la Fase 4 (8:00 AR); queda a las **7:53** porque GitHub recomienda evitar la hora en punto. GitHub puede demorar las corridas programadas.
+
+**`.github/workflows/daily.yml`, en orden**
+1. Trae el estado. Si GitHub no responde, la corrida se corta: tomarlo como vacío repetiría los emails y pisaría lo guardado.
+2. Recolecta, filtra y puntúa (`collect -- --puntuar --diaria`). Termina con error solo si no respondió ninguna fuente o no se pudo puntuar nada; un error parcial queda en el log (RNF-05).
+3. Manda las alertas y, si toca, el resumen (`digest -- --diaria`). Guarda después de cada alerta, para no repetirla si falla la siguiente.
+4. Guarda el estado, aunque haya fallado un paso anterior.
+5. Si algo falló, manda el email de error con los errores del log y el link (HU-11 CA2). Si falla la instalación o el propio Gmail, queda la notificación de GitHub.
+
+**Estado en la rama `estado` (`scripts/estado.sh`), no en main.** La Fase 3 decía "commit en el repo". Va en una rama aparte, con un único commit que se reemplaza en cada corrida, por dos motivos: Get on Board pide sacar las ofertas cerradas, y un historial las conservaría; y main queda solo para código aprobado. La contra: no hay versiones anteriores del estado para volver atrás.
+
+**Permiso nuevo:** `contents: write`, para subir esa rama. Se instala con `--ignore-scripts`, así las dependencias no ejecutan código de instalación con ese permiso.
+
+**Reglas (`src/pipeline/diaria.ts`, `seleccion.ts`, `store.ts`)**
+- **Resumen:** los lunes (hora Argentina). Si el lunes no hubo corrida o falló, sale en la siguiente. La primera vez espera al lunes.
+- **Cola de puntaje:** sale del estado y no solo de lo leído hoy. Antes, una oferta de LinkedIn sin puntuar se perdía.
+- **Preliminares:** si más tarde aparece la descripción, se vuelven a puntuar.
+- **Misma oferta en otra fuente, sin descripción:** se conserva la versión completa.
+- **Depuración:** Get on Board, lo que su API ya no devuelve o no se vio en 24 h (si ya salió en un email, queda el registro sin la descripción); descripciones de ofertas no vistas hace 30 días.
+- **Fuente caída** (agregado, no estaba en la spec): un email único cuando una fuente cumple 3 días sin leerse bien. Límite: no avisa si la fuente no se leyó bien nunca.
+
+**Probado en local:** `estado.sh` contra un repo temporal (primera vez, guardar dos veces, recuperar igual, un solo commit, origen caído = error); la corrida diaria dos veces (0 nuevas en la segunda) y sin modelos (error, como corresponde). **Sin probar hasta el merge:** el workflow en Actions, el envío del email de error y el guardado contra GitHub, porque GitHub no deja correr un workflow nuevo que no está en la rama principal.

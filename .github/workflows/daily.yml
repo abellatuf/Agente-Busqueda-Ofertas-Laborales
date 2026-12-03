@@ -1,0 +1,81 @@
+name: Corrida diaria
+
+# H7 · Todos los días, cerca de las 8:00 de Argentina (HU-11): recolecta, filtra, puntúa, manda las alertas (≥ 90)
+# y, los lunes, el resumen. El estado queda en la rama "estado". También se puede correr a mano.
+on:
+  schedule:
+    - cron: "53 10 * * *" # 7:53 AR: GitHub recomienda evitar la hora en punto, cuando más se demora
+  workflow_dispatch:
+    inputs:
+      forzar_fallo:
+        description: "Forzar un fallo, para probar el email de error (no recolecta ni gasta)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # solo para subir el estado a la rama "estado"
+  models: read # GitHub Models con el GITHUB_TOKEN (respaldo del scoring)
+
+# Dos corridas a la vez se pisarían el estado.
+concurrency:
+  group: corrida-diaria
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash # con pipefail: si falla el comando antes de "tee", falla el paso
+
+jobs:
+  diaria:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      URL_CORRIDA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --omit=dev --ignore-scripts
+
+      - name: Fallo forzado
+        if: inputs.forzar_fallo
+        run: |
+          echo "❌ fallo forzado para probar el email de error" | tee -a corrida.log
+          exit 1
+
+      - name: Traer el estado
+        id: estado
+        run: bash scripts/estado.sh traer 2>&1 | tee -a corrida.log
+
+      - name: Recolectar y puntuar
+        timeout-minutes: 40
+        run: npm run collect -- --puntuar --diaria 2>&1 | tee -a corrida.log
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GH_MODELS_TOKEN: ${{ secrets.GH_MODELS_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Enviar alertas y resumen
+        # Aunque haya fallado el paso anterior: lo ya puntuado se puede enviar. Sin el estado, no.
+        if: ${{ !cancelled() && steps.estado.outcome == 'success' }}
+        run: npm run digest -- --diaria 2>&1 | tee -a corrida.log
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+
+      - name: Guardar el estado
+        if: ${{ always() && steps.estado.outcome == 'success' }}
+        run: bash scripts/estado.sh guardar 2>&1 | tee -a corrida.log
+
+      - name: Avisar el fallo por email
+        if: failure()
+        run: npm run digest -- --error corrida.log
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}

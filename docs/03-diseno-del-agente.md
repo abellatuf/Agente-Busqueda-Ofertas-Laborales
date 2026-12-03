@@ -33,7 +33,7 @@ No es un chat: es un **pipeline batch** que corre una vez por día sin intervenc
    ┌───────────────────┴────────────────────┐
    │ 1. Collectors (LinkedIn vía IMAP,       │
    │    Himalayas, …) → esquema `Job`       │
-   │ 2. Dedupe + ya vistas (data/seen.json)  │
+   │ 2. Dedupe + ya vistas (data/jobs.json)  │
    │ 3. Filtros duros (código)               │
    │ 4. Scoring LLM en lotes                 │
    │    (cola: pendientes si no hay cuota)   │
@@ -44,7 +44,7 @@ No es un chat: es un **pipeline batch** que corre una vez por día sin intervenc
            Gmail SMTP (envía solo a Abel)
 ```
 
-El estado se guarda en archivos JSON del propio repo (privado); la Action hace commit al final de cada corrida.
+El estado se guarda en un JSON del propio repo (privado), en la rama `estado`, con un solo commit que cada corrida reemplaza (H7, 2026-12-03; ver Fase 5).
 
 ### Módulos del código
 
@@ -60,7 +60,7 @@ src/
   email/
     smtp.ts          # destinatario fijo = GMAIL_USER
     templates.ts     # resumen semanal, alerta, error
-  state/store.ts     # data/seen.json, data/jobs.json
+  state/store.ts     # data/jobs.json
   digest.ts          # npm run digest: --preview, --prueba, --alertas, --resumen
   run.ts             # orquesta una corrida diaria
 config/

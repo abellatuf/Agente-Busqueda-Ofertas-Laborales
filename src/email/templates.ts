@@ -159,3 +159,22 @@ export function errorDeCorrida(e: { motivo: string; urlCorrida?: string }): Mens
 ${link ? `<a href="${escapar(link)}" style="color:${COLOR.acento}">Ver la corrida en GitHub Actions →</a>` : ""}`);
   return { asunto, html, texto };
 }
+
+/** Una fuente lleva 3 días sin leerse bien: el resto del agente sigue andando (RNF-05). */
+export function fuenteCaida(fuente: string, urlCorrida?: string): MensajeAMiMismo {
+  const nombre = nombreFuente(fuente);
+  const asunto = `⚠️ ${nombre} no se lee bien hace 3 días`;
+  const intro = `El agente sigue con las demás fuentes, pero puede estar perdiendo ofertas de ${nombre}. Este aviso llega una sola vez por caída.`;
+  const link = urlCorrida ? linkSeguro(urlCorrida) : undefined;
+  const texto = [asunto, "", intro, ...(link ? ["", `El error está en el log: ${link}`] : [])].join("\n");
+  const html = pagina(asunto, `<h1 style="font-size:20px;margin:0 0 4px">${escapar(asunto)}</h1>
+<p style="color:${COLOR.suave};margin:0 0 16px">${escapar(intro)}</p>
+${link ? `<a href="${escapar(link)}" style="color:${COLOR.acento}">Ver el error en el log de GitHub Actions →</a>` : ""}`);
+  return { asunto, html, texto };
+}
+
+/** Las líneas de error de un log, para el email: las últimas 8, recortadas. */
+export function motivoDelLog(log: string): string {
+  const errores = log.split(/\r?\n/).filter((l) => /^(?:❌|⚠️|fatal:|\w*Error\b)/.test(l)).map((l) => l.slice(0, 300));
+  return errores.slice(-8).join("\n") || "Sin detalle: mirá el log de la corrida.";
+}

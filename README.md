@@ -12,7 +12,7 @@ Este repositorio documenta el diseño y la construcción del agente con **Spec D
 | 2 | [Visión y requisitos](docs/02-vision-y-requisitos.md) (historias, criterios de aceptación, RNF, métricas, reglas de filtrado y scoring) | ✅ Aprobada |
 | 3 | [Diseño del agente](docs/03-diseno-del-agente.md) (fuentes, arquitectura, módulos, modelos, presupuesto de pedidos, salida, evals, trazabilidad) | ✅ Aprobada |
 | 4 | [Plan de tareas por hitos](docs/04-plan-de-tareas.md) | ✅ Aprobada |
-| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 ✅, H4 ✅, H5 ✅, H6 ✅, H9 ✅ |
+| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 ✅, H4 ✅, H5 ✅, H6 ✅, H9 ✅, H7 construido (falta el merge y las 3 corridas) |
 
 Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md) · [Candidatos al set de evaluación](evals/candidatos/)
 
@@ -136,10 +136,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-12-03 | 5 | **H9 cerrado** con la aprobación de Abel, con el merge a main incluido. |
 | 2026-12-03 | 5 | **Corregidos los dos errores del filtro** (pedido de Abel): "Jefe(a) de Producto" se reconoce como producto, y "Inglés avanzado o portugués" ya no descarta. De 255 ofertas reales comparadas cambian solo las 3 afectadas, que siguen descartadas por otros motivos. 162 tests en verde. En la rama; falta el OK para mergear. |
 | 2026-12-03 | 5 | Abel aprueba el **merge a main** de la corrección del filtro. |
+| 2026-12-03 | 5 | Abel aprueba arrancar el **H7**. Construido en la rama: workflow **Corrida diaria** (7:53 AR, para evitar la hora pico de GitHub), estado en la rama `estado` con un solo commit, email de error y aviso de fuente caída. Corregidos antes de salir: la cola de puntaje perdía ofertas de LinkedIn sin puntuar, y un lunes fallido perdía el resumen. 172 tests en verde. |
 
 ### Próximo paso
 
-**H7 (corrida diaria)**: arranca con la aprobación de Abel. Horario ya definido en la Fase 4: todos los días a las 8:00 de Argentina, con el resumen los lunes. Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
+**H7:** con el OK de Abel, mergear a main (desde ahí corre solo todos los días). Después: una corrida con `forzar_fallo` para verificar el email de error, y 3 corridas diarias seguidas sin intervención. Con eso y su visto bueno se cierra, y sigue el H8 (validación). Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
 
 ### Cómo retomar en otro chat
 

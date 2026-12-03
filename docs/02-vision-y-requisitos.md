@@ -97,6 +97,7 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-12 CA2 (dudosas ac
 - CA1: Corre una vez por día en GitHub Actions.
 - CA2: Si una corrida falla por completo, Abel se entera (email de error o notificación de GitHub).
 - CA3: El estado (ofertas vistas y evaluadas) se conserva entre corridas.
+- CA4 _(propuesto en el H7, 2026-12-03; falta el OK de Abel)_: Si una fuente cumple 3 días sin leerse bien, llega un aviso, una sola vez por caída.
 
 ### HU-12 · Set de evaluación
 **Como** Abel, **quiero** comprobar que el puntaje coincide con mi criterio antes de confiar en él, **para** no perder ofertas buenas.

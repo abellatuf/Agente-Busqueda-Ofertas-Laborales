@@ -2,6 +2,8 @@
  * H1–H5 · `npm run collect`: trae las ofertas de las fuentes, saca las repetidas, aplica los filtros duros
  * y lista las que pasan (con advertencias) y las descartadas (con motivo).
  * `npm run collect -- --puntuar`: además puntúa con el modelo las que pasan y todavía no tienen puntaje (H5).
+ * `npm run collect -- --puntuar --diaria`: la corrida automática (H7). Termina con error solo si falla por completo
+ * (no respondió ninguna fuente o ningún modelo); un error parcial queda en el log (RNF-05).
  */
 import { criterios } from "../config/criterios.ts";
 import { recolectarHimalayas } from "./collectors/himalayas.ts";
@@ -17,8 +19,10 @@ import { crearCadena } from "./llm/proveedores.ts";
 import type { ResultadoRecoleccion } from "./collectors/tipos.ts";
 import type { Job } from "./job.ts";
 import { unificar } from "./pipeline/dedupe.ts";
+import { depurar } from "./pipeline/diaria.ts";
 import { filtrarConTextoAparte, motivoCorto, type ResultadoFiltro } from "./pipeline/hard-filters.ts";
 import { puntuarOfertas } from "./pipeline/scoring.ts";
+import { colaDePuntaje } from "./pipeline/seleccion.ts";
 import { cargarEstado, guardarEstado, registrarOfertas, type Estado } from "./state/store.ts";
 
 const DIA = 24 * 60 * 60 * 1000;
@@ -76,6 +80,8 @@ async function main() {
   const estado = await cargarEstado();
   const ahora = new Date();
   let huboErrores = false;
+  let fuentesLeidas = 0;
+  const fallasTotales: string[] = [];
   const recolectadas: Job[] = [];
   const textosSoloParaFiltrar = new Map<string, string>(); // no se guardan
 
@@ -89,6 +95,7 @@ async function main() {
       huboErrores = true;
       continue;
     }
+    fuentesLeidas++;
     console.log(`${fuente}: ${resultado.ofertas.length} ofertas${resultado.detalle ? ` (${resultado.detalle})` : ""}`);
     recolectadas.push(...resultado.ofertas);
     for (const [id, texto] of resultado.textosSoloParaFiltrar ?? []) textosSoloParaFiltrar.set(id, texto);
@@ -101,6 +108,8 @@ async function main() {
     }
   }
 
+  if (!fuentesLeidas) fallasTotales.push("no respondió ninguna fuente");
+
   // HU-05: la misma oferta en varias fuentes cuenta una vez.
   const unicas = unificar(recolectadas);
   const nuevas = new Set(registrarOfertas(estado, unicas, ahora).map((j) => j.id));
@@ -109,20 +118,26 @@ async function main() {
   // HU-06: filtros duros, cada descarte con su motivo.
   const pasan: Array<[Job, ResultadoFiltro]> = [];
   const descartadas: Array<[Job, ResultadoFiltro]> = [];
-  for (const job of unicas) {
+  for (const { id } of unicas) {
+    const { job } = estado.jobs[id]!; // puede ser una versión más completa que la de hoy
     const r = filtrarConTextoAparte(job, textosSoloParaFiltrar.get(job.id));
     estado.jobs[job.id]!.filtro = r;
     (r.pasa ? pasan : descartadas).push([job, r]);
   }
 
+  depurar(estado, ahora);
+  await guardarEstado(estado); // si el puntaje se corta, lo leído no se pierde y la cola sigue mañana
+
   // HU-07 / HU-08: puntaje del modelo para las que pasan y no tienen puntaje (la cola).
   if (process.argv.includes("--puntuar")) {
-    const cola = pasan.filter(([j]) => !estado.jobs[j.id]!.score).map(([job, r]) => ({ job, advertencias: r.advertencias }));
+    const cola = colaDePuntaje(estado, ahora);
+    let puntuadas = 0;
     console.log(`\nPuntuando ${cola.length} ofertas (en cola)…`);
     try {
       const cadena = crearCadena(leerEnvModelos(), { uso: estado.usoModelos, log: (l) => console.log(l) });
       const r = await puntuarOfertas(cola, cadena, { log: (l) => console.log(l) });
       for (const s of r.scores) estado.jobs[s.jobId]!.score = s;
+      puntuadas = r.scores.length;
       estado.usoModelos = cadena.uso;
       for (const e of r.errores) {
         console.error(`⚠️  ${e}`);
@@ -133,9 +148,10 @@ async function main() {
       console.error(`❌ scoring: ${(e as Error).message}`);
       huboErrores = true;
     }
+    if (cola.length && !puntuadas) fallasTotales.push(`no se pudo puntuar ninguna de las ${cola.length} ofertas en cola`);
   }
 
-  const scoreDe = (j: Job) => estado.jobs[j.id]!.score;
+  const scoreDe = (j: Job) => estado.jobs[j.id]?.score;
   pasan.sort(([a], [b]) => (scoreDe(b)?.score ?? -1) - (scoreDe(a)?.score ?? -1));
   const marca = (j: Job) => (nuevas.has(j.id) ? "🆕" : "  ");
   console.log(`\n## ✅ Pasan: ${pasan.length}\n`);
@@ -169,7 +185,8 @@ async function main() {
 
   await guardarEstado(estado);
   console.log(`\nEstado guardado: ${Object.keys(estado.jobs).length} ofertas vistas en total (data/jobs.json).`);
-  if (huboErrores) process.exitCode = 1;
+  for (const f of fallasTotales) console.error(`❌ falla total: ${f}`);
+  if (process.argv.includes("--diaria") ? fallasTotales.length : huboErrores) process.exitCode = 1;
 }
 
 await main();
