@@ -1,8 +1,8 @@
 /**
  * H9 · We Work Remotely (RSS público de Product). https://weworkremotely.com/remote-job-rss-feed
  * Cualquiera puede usar el RSS si los links van a We Work Remotely. Los términos de su API prohíben almacenar datos
- * y no aclaran si alcanzan al RSS: por las dudas no se guarda la descripción (decisión de Abel, 2026-12-03).
- * El puntaje queda preliminar, como en LinkedIn.
+ * y no aclaran si alcanzan al RSS: por las dudas la descripción no se guarda ni se manda al modelo; solo la leen
+ * los filtros duros en el momento (decisión de Abel, 2026-12-03). El puntaje queda preliminar, como en LinkedIn.
  */
 import { htmlATexto, idDeOferta, type Job } from "../job.ts";
 import { conJornada, convertir, pedir, type OpcionesFuente } from "./comun.ts";
@@ -30,7 +30,8 @@ export function lugaresWwr(region: string, paises: string, sede: string): string
   return sedeRestringe ? [...lista, sede] : lista;
 }
 
-export function aJobWwr(item: string): Job {
+/** Incluye la descripción: `recolectarWwr` la separa antes de devolver la oferta. */
+function aJobWwr(item: string): Job {
   const [empresa, ...resto] = campo(item, "title").split(": ");
   const titulo = resto.join(": ").trim();
   const url = campo(item, "link");
@@ -44,7 +45,7 @@ export function aJobWwr(item: string): Job {
     url,
     title: titulo,
     company: empresa.trim(),
-    description: conJornada(undefined, campo(item, "type")),
+    description: conJornada(htmlATexto(html) || undefined, campo(item, "type")),
     locationRestrictions: lugaresWwr(campo(item, "region"), campo(item, "country"), sede),
     workplace: "remoto",
     publishedAt: new Date(campo(item, "pubDate")).toISOString(),
@@ -55,5 +56,11 @@ export function aJobWwr(item: string): Job {
 export async function recolectarWwr({ fetchImpl }: OpcionesFuente = {}): Promise<ResultadoRecoleccion> {
   const xml = await (await pedir(URL_WWR, fetchImpl)).text();
   if (!/<rss\b/.test(xml)) throw new Error("respuesta inesperada: no es un RSS");
-  return convertir("weworkremotely", xml.split("<item>").slice(1), (i) => campo(i, "title").split(": ").slice(1).join(": "), aJobWwr);
+  const r = convertir("weworkremotely", xml.split("<item>").slice(1), (i) => campo(i, "title").split(": ").slice(1).join(": "), aJobWwr);
+  const textosSoloParaFiltrar = new Map<string, string>();
+  const ofertas = r.ofertas.map(({ description, ...job }) => {
+    if (description) textosSoloParaFiltrar.set(job.id, description);
+    return job;
+  });
+  return { ...r, ofertas, textosSoloParaFiltrar };
 }

@@ -17,7 +17,7 @@ import { crearCadena } from "./llm/proveedores.ts";
 import type { ResultadoRecoleccion } from "./collectors/tipos.ts";
 import type { Job } from "./job.ts";
 import { unificar } from "./pipeline/dedupe.ts";
-import { aplicarFiltrosDuros, type ResultadoFiltro } from "./pipeline/hard-filters.ts";
+import { filtrarConTextoAparte, motivoCorto, type ResultadoFiltro } from "./pipeline/hard-filters.ts";
 import { puntuarOfertas } from "./pipeline/scoring.ts";
 import { cargarEstado, guardarEstado, registrarOfertas, type Estado } from "./state/store.ts";
 
@@ -67,14 +67,6 @@ function lugares(j: Job): string {
   return l.length > 4 ? `${l.slice(0, 4).join(", ")} y ${l.length - 4} más` : l.join(", ");
 }
 
-/** "rol excluido: \"IT Project Manager\" es de project manager" → "rol excluido (project manager)", para agrupar. */
-function motivoCorto(descarte: string): string {
-  if (descarte.startsWith("horario")) return "horario fuera de 8–19";
-  const excluido = descarte.match(/^rol excluido: .* es de (.+)$/);
-  if (excluido) return `rol excluido (${excluido[1]})`;
-  return descarte.replace(/:\s.*$/, "").replace(/\s*[("].*$/, "");
-}
-
 function linea(j: Job): string {
   const donde = j.location ? `${j.location}${j.workplace ? ` (${j.workplace})` : ""}` : lugares(j);
   return `${j.title} — ${j.company} · ${j.seniority ?? "?"}${salario(j)} · ${donde} · ${j.source}`;
@@ -85,6 +77,7 @@ async function main() {
   const ahora = new Date();
   let huboErrores = false;
   const recolectadas: Job[] = [];
+  const textosSoloParaFiltrar = new Map<string, string>(); // no se guardan
 
   for (const { fuente, correr } of recolectores(estado, ahora)) {
     let resultado: ResultadoRecoleccion;
@@ -98,6 +91,7 @@ async function main() {
     }
     console.log(`${fuente}: ${resultado.ofertas.length} ofertas${resultado.detalle ? ` (${resultado.detalle})` : ""}`);
     recolectadas.push(...resultado.ofertas);
+    for (const [id, texto] of resultado.textosSoloParaFiltrar ?? []) textosSoloParaFiltrar.set(id, texto);
     for (const err of resultado.errores) {
       console.error(`⚠️  ${err}`);
       huboErrores = true;
@@ -116,7 +110,7 @@ async function main() {
   const pasan: Array<[Job, ResultadoFiltro]> = [];
   const descartadas: Array<[Job, ResultadoFiltro]> = [];
   for (const job of unicas) {
-    const r = aplicarFiltrosDuros(job);
+    const r = filtrarConTextoAparte(job, textosSoloParaFiltrar.get(job.id));
     estado.jobs[job.id]!.filtro = r;
     (r.pasa ? pasan : descartadas).push([job, r]);
   }

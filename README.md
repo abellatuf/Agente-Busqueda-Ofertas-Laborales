@@ -131,10 +131,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-12-03 | 5 | Abel aprueba arrancar el **H9**. Construidas las 5 fuentes. Prueba en vivo: 146 ofertas con posible título de producto, **5 pasan los filtros** (4 de Get on Board, 1 de We Work Remotely; 0 de Remote OK, Remotive y Working Nomads). Dudas de términos: We Work Remotely y Remote OK. Ver la Fase 5. |
 | 2026-12-03 | 5 | **Error corregido en Himalayas, anterior al H9:** si una página traía menos de 20 ofertas, la lectura se cortaba sin avisar (32 ofertas en vez de 180). 159 tests en verde. |
 | 2026-12-03 | 5 | Abel aprueba **no guardar las descripciones de We Work Remotely** (duda de términos): puntaje preliminar, sin alertas. Pasan 3 en vez de 1, porque el filtro ya no lee el texto. Aprueba también el **merge del H9 a main**. |
+| 2026-12-03 | 5 | Abel aprueba que el filtro **lea la descripción de We Work Remotely en el momento, sin guardarla ni mandarla al modelo**. Vuelven a descartarse OKX (chino) y Lithic (EE.UU.): pasan 68, 1 de esa fuente. 160 tests en verde. En la rama; falta el OK para mergear. |
 
 ### Próximo paso
 
-H9: correr **Probar recolección** o **Probar emails** desde main para verificar las fuentes nuevas en Actions; con su visto bueno, cerrar el H9. Después, el **H7 (corrida diaria)**, que arranca con su aprobación. Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
+H9: correr **Probar recolección** desde la rama `h0-esqueleto` (tiene el filtro de We Work Remotely, todavía sin mergear) para verificar las fuentes nuevas en Actions; con el OK de Abel, mergear a main; con su visto bueno, cerrar el H9. Después, el **H7 (corrida diaria)**, que arranca con su aprobación. Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
 
 ### Cómo retomar en otro chat
 

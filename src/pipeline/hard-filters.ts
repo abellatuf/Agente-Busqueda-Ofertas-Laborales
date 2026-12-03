@@ -366,3 +366,24 @@ export function aplicarFiltrosDuros(job: Job): ResultadoFiltro {
   r.pasa = r.descartes.length === 0;
   return r;
 }
+
+/** "rol excluido: \"IT Project Manager\" es de project manager" → "rol excluido (project manager)": agrupa y saca las citas. */
+export function motivoCorto(descarte: string): string {
+  if (descarte.startsWith("horario")) return "horario fuera de 8–19";
+  const excluido = descarte.match(/^rol excluido: .* es de (.+)$/);
+  if (excluido) return `rol excluido (${excluido[1]})`;
+  return descarte.replace(/:\s.*$/s, "").replace(/\s*[("].*$/s, "");
+}
+
+/**
+ * Filtra leyendo un texto que no se puede guardar ni mandar al modelo (We Work Remotely).
+ * Ese texto solo puede descartar, con el motivo sin citas. No agrega advertencias, porque llegan al modelo.
+ * Si la oferta ya trae descripción de otra fuente, vale esa.
+ */
+export function filtrarConTextoAparte(job: Job, texto: string | undefined): ResultadoFiltro {
+  const r = aplicarFiltrosDuros(job);
+  if (!texto || job.description) return r;
+  const porTexto = aplicarFiltrosDuros({ ...job, description: texto }).descartes.filter((d) => !r.descartes.includes(d));
+  const descartes = [...r.descartes, ...new Set(porTexto.map((d) => `${motivoCorto(d)} (según la descripción)`))];
+  return { ...r, descartes, pasa: descartes.length === 0 };
+}

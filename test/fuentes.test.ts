@@ -8,7 +8,7 @@ import { recolectarWorkingNomads } from "../src/collectors/workingnomads.ts";
 import { fuenteDelLink } from "../src/fuentes.ts";
 import type { Job } from "../src/job.ts";
 import { unificar } from "../src/pipeline/dedupe.ts";
-import { aplicarFiltrosDuros } from "../src/pipeline/hard-filters.ts";
+import { aplicarFiltrosDuros, filtrarConTextoAparte } from "../src/pipeline/hard-filters.ts";
 
 // Respuestas mínimas con la forma real de cada fuente (vista el 2026-12-03), con empresas inventadas.
 const responde = (cuerpo: unknown, status = 200) =>
@@ -72,6 +72,21 @@ describe("We Work Remotely", () => {
     expect(r.errores).toEqual([]);
     expect(r.ofertas[0]).toMatchObject({ company: "Acme", title: "Product Manager: Pagos & APIs", locationRestrictions: [], expiresAt: "2027-01-02T11:00:05.000Z" });
     expect(r.ofertas[0]!.description).toBeUndefined(); // no se guarda (términos de We Work Remotely)
+  });
+
+  it("la descripción solo sirve para descartar: no queda en la oferta, en el motivo ni en las advertencias", async () => {
+    const correr = async (texto: string) => {
+      const r = await recolectarWwr({ fetchImpl: responde("<rss>" + item("Remote").replace("A&amp;nbsp;B", texto)) });
+      const job = r.ofertas[0]!;
+      return { job, filtro: filtrarConTextoAparte(job, r.textosSoloParaFiltrar!.get(job.id)) };
+    };
+    const eeuu = await correr("You must be located in the United States zzz");
+    expect(eeuu.filtro).toEqual({ pasa: false, descartes: ["exige estar o trabajar legalmente en United States (según la descripción)"], advertencias: [] });
+    expect((await correr("Proficiency in Mandarin zzz")).filtro.pasa).toBe(false);
+    expect((await correr("Overlap with US business hours zzz")).filtro).toEqual({ pasa: true, descartes: [], advertencias: [] });
+    expect(JSON.stringify(eeuu)).not.toMatch(/zzz|must be located/);
+    // Con descripción de otra fuente, vale esa.
+    expect(filtrarConTextoAparte({ ...eeuu.job, description: "Remote" }, "You must be located in the United States").pasa).toBe(true);
   });
 
   it("toma el lugar real del país o de la sede cuando dice Anywhere in the World", () => {
