@@ -12,7 +12,7 @@ Este repositorio documenta el diseño y la construcción del agente con **Spec D
 | 2 | [Visión y requisitos](docs/02-vision-y-requisitos.md) (historias, criterios de aceptación, RNF, métricas, reglas de filtrado y scoring) | ✅ Aprobada |
 | 3 | [Diseño del agente](docs/03-diseno-del-agente.md) (fuentes, arquitectura, módulos, modelos, presupuesto de pedidos, salida, evals, trazabilidad) | ✅ Aprobada |
 | 4 | [Plan de tareas por hitos](docs/04-plan-de-tareas.md) | ✅ Aprobada |
-| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 ✅, H4 ✅, H5 ✅, H6 ✅, H9 construido (falta la verificación en Actions) |
+| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 ✅, H4 ✅, H5 ✅, H6 ✅, H9 construido y verificado en Actions (falta el OK para cerrarlo) |
 
 Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md) · [Candidatos al set de evaluación](evals/candidatos/)
 
@@ -115,7 +115,7 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-11-26 | 5 | **Tercera corrida: Gemini saturado (503) en los dos intentos, nada evaluado.** La cadena ahora espera hasta ~5 min (20, 40, 80 y 160 s) antes de dejar a un proveedor saturado. |
 | 2026-11-26 | 5 | **Cuarta corrida: cuota diaria de Gemini agotada (429).** Google cuenta los 503: los reintentos del día gastaron los 20 pedidos. La cadena ahora los cuenta y reintenta menos (30, 60 y 120 s). Del lote evaluado, 2 falsos negativos por restas acumuladas: el prompt ahora dice que no se acumulan por debajo de 70. |
 | 2026-11-27 | 5 | **Quinta corrida (Gemini, 4 pedidos): 27 de 29.** Los project detectados y las no_aplicaría debajo de todas las buenas. Abel decide que Infinite Lambda (65) y Talent Connect (58) son **dudosas aceptables**: en el set llevan un piso de 55 (HU-12 CA2 ajustado). |
-| 2026-11-27 | 5 | **H5 cerrado** con la aprobación de Abel. Evaluación con Gemini: 29 de 29 según los criterios ajustados (cero falsos negativos contando las 2 dudosas aceptables, los 4 project detectados, las no_aplicaría debajo de las buenas, 4 pedidos por corrida). Pendientes menores: GitHub Models sin diagnosticar y avisos del filtro que el modelo a veces repite. |
+| 2026-11-27 | 5 | **H5 cerrado** con la aprobación de Abel. Evaluación con Gemini: 29 de 29 según los criterios ajustados (cero falsos negativos contando las 2 dudosas aceptables, los 4 project detectados, las no_aplicaría debajo de las buenas, 4 pedidos por corrida). Pendientes menores: filtro que descarta "Jefe(a) de Producto" y toma "Inglés avanzado o portugués" como portugués excluyente; GitHub Models sin diagnosticar y avisos del filtro que el modelo a veces repite. |
 | 2026-11-27 | 5 | Abel aprueba arrancar el **H6**. Construido: plantillas de resumen semanal, alerta inmediata y error (HTML + texto), selección de ofertas (top 10 ≥ 70 de la semana; alerta ≥ 90 no preliminar; cada una sale una sola vez), `npm run digest` (`--preview`, `--prueba`, `--alertas`, `--resumen`) y el workflow **Probar emails**. 133 tests en verde. |
 | 2026-11-30 | 5 | **Primera corrida de Probar emails:** 94 ofertas puntuadas, el resumen de prueba llegó, pero tardó ~29 min (Gemini saturado; Groq a 3 ofertas por minuto). Abel pide comparar dos modelos pagos. Se agregan **Claude Haiku 5.5** y **OpenAI gpt-6-luna** como proveedores opcionales (primeros en la cadena si tienen clave), con opción propia en **Evaluar scoring**, y un tope de 40 min a los workflows de recolección. 139 tests en verde. |
 | 2026-12-02 | 5 | **Eval con Claude Haiku 5.5: 28 de 29** (3 pedidos, sin saturación). Falla Talent Connect (52, piso 55). El puntaje máximo es 88, así que con el umbral de 90 no saldrían alertas: falta decidir cómo calibrarlo. Detectó que Nomina pide estar en EE.UU. o Europa (el filtro no lo ve). Corrección: en la corrida del 30/11 Gemini puntuó 4 lotes y se saturó en el quinto. |
@@ -132,10 +132,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-12-03 | 5 | **Error corregido en Himalayas, anterior al H9:** si una página traía menos de 20 ofertas, la lectura se cortaba sin avisar (32 ofertas en vez de 180). 159 tests en verde. |
 | 2026-12-03 | 5 | Abel aprueba **no guardar las descripciones de We Work Remotely** (duda de términos): puntaje preliminar, sin alertas. Pasan 3 en vez de 1, porque el filtro ya no lee el texto. Aprueba también el **merge del H9 a main**. |
 | 2026-12-03 | 5 | Abel aprueba que el filtro **lea la descripción de We Work Remotely en el momento, sin guardarla ni mandarla al modelo**. Vuelven a descartarse OKX (chino) y Lithic (EE.UU.): pasan 68, 1 de esa fuente. 160 tests en verde. En la rama; falta el OK para mergear. |
+| 2026-12-03 | 5 | **Probar recolección en Actions (log de Abel, con el filtro de We Work Remotely):** las 7 fuentes respondieron sin errores; 337 ofertas → 331 distintas, **75 pasan** (63 Himalayas, 7 LinkedIn, 4 Get on Board, 1 We Work Remotely). Dos errores menores del filtro encontrados, sin corregir: "Jefe(a) de Producto" e "Inglés avanzado o portugués". Falta el OK para mergear y cerrar el H9. |
 
 ### Próximo paso
 
-H9: correr **Probar recolección** desde la rama `h0-esqueleto` (tiene el filtro de We Work Remotely, todavía sin mergear) para verificar las fuentes nuevas en Actions; con el OK de Abel, mergear a main; con su visto bueno, cerrar el H9. Después, el **H7 (corrida diaria)**, que arranca con su aprobación. Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
+H9: verificado en Actions; con el OK de Abel, mergear `h0-esqueleto` a main y cerrarlo. Después, el **H7 (corrida diaria)**, que arranca con su aprobación. Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
 
 ### Cómo retomar en otro chat
 

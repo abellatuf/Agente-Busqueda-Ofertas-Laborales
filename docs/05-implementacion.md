@@ -25,7 +25,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H4 · Set de evaluación | ✅ Aprobado por Abel (2026-11-26) | 29 casos: 22 aplicaría, 3 no aplicaría, 3 project reales + testigo |
 | H5 · Scoring | ✅ Cerrado el 2026-11-27 | |
 | H6 · Emails | ✅ Cerrado el 2026-12-03 | Formato aprobado por Abel |
-| H9 · Fuentes nuevas | 🟡 Construido el 2026-12-03; merge aprobado; falta verificarlo en Actions | 5 ofertas nuevas pasan los filtros; 159 tests |
+| H9 · Fuentes nuevas | 🟡 Construido el 2026-12-03; verificado en Actions; falta el OK para mergear el último ajuste y cerrarlo | 5 ofertas nuevas pasan los filtros; 159 tests |
 | H7 · Puesta en marcha | ⏳ | |
 | H8 · Validación | ⏳ | |
 
@@ -360,3 +360,9 @@ El rendimiento es bajo: 5 ofertas nuevas sobre 68 que pasan en total (las otras 
 **Ajuste (2026-12-03, aprobado por Abel):** los filtros duros leen la descripción en el momento y la descartan. Viaja aparte de la oferta (`textosSoloParaFiltrar`), así que no llega al estado ni al modelo. Solo puede descartar, y el motivo queda sin citas ("exige estar o trabajar legalmente en United States (según la descripción)"). No agrega advertencias, porque esas llegan al modelo: un horario dudoso no se avisa en esta fuente. Si la oferta trae descripción de otra fuente, vale esa. En vivo: 68 pasan, 1 de We Work Remotely; 0 descripciones guardadas en 67 ofertas. Sigue abierta la duda de si los términos de su API, que también prohíben armar buscadores de empleo, alcanzan al RSS.
 
 **Error corregido en Himalayas (anterior al H9).** El recolector tomaba una página con menos de 20 ofertas como la última. El 2026-12-03 la primera página de "Product Manager" trajo 19 de un total de 175 y la lectura terminó con 32 ofertas, sin error. Como contaba como lectura completa, las demás guardadas se habrían marcado "ya no aparece". Ahora corta solo con una página vacía o al cubrir el total. Verificado en vivo: 180 ofertas.
+
+**Verificación en Actions (log de Abel, 2026-12-03, sin puntuar).** Las 7 fuentes respondieron sin errores. Himalayas 180, Get on Board 65, We Work Remotely 70, Remote OK 11, LinkedIn 11 (3 emails), Remotive y Working Nomads 0. Total: 337 → 331 distintas; 75 pasan y 256 se descartan. OKX (Product Director) y Lithic se descartan con el motivo sin citas.
+
+Errores menores del filtro, reproducidos y sin corregir. En esta corrida no costaron ninguna oferta, porque las afectadas tenían además otro motivo de descarte:
+- "Jefe(a) de Producto" no se reconoce como rol de producto ("Jefe de Producto" sí): los paréntesis parten la frase.
+- "Inglés avanzado o portugués" se lee como portugués excluyente: la palabra "avanzado" queda entre los dos idiomas y no se detecta la alternativa.
