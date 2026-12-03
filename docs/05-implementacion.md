@@ -25,7 +25,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H4 · Set de evaluación | ✅ Aprobado por Abel (2026-11-26) | 29 casos: 22 aplicaría, 3 no aplicaría, 3 project reales + testigo |
 | H5 · Scoring | ✅ Cerrado el 2026-11-27 | |
 | H6 · Emails | ✅ Cerrado el 2026-12-03 | Formato aprobado por Abel |
-| H9 · Fuentes nuevas | 🟡 Construido el 2026-12-03; verificado en Actions; falta el OK para mergear el último ajuste y cerrarlo | 5 ofertas nuevas pasan los filtros; 159 tests |
+| H9 · Fuentes nuevas | ✅ Cerrado el 2026-12-03 | Verificado en Actions: 75 de 331 pasan; 160 tests |
 | H7 · Puesta en marcha | ⏳ | |
 | H8 · Validación | ⏳ | |
 
@@ -366,3 +366,5 @@ El rendimiento es bajo: 5 ofertas nuevas sobre 68 que pasan en total (las otras 
 Errores menores del filtro, reproducidos y sin corregir. En esta corrida no costaron ninguna oferta, porque las afectadas tenían además otro motivo de descarte:
 - "Jefe(a) de Producto" no se reconoce como rol de producto ("Jefe de Producto" sí): los paréntesis parten la frase.
 - "Inglés avanzado o portugués" se lee como portugués excluyente: la palabra "avanzado" queda entre los dos idiomas y no se detecta la alternativa.
+
+**H9 cerrado el 2026-12-03** con la aprobación de Abel.
