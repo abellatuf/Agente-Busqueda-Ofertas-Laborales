@@ -12,7 +12,7 @@ Este repositorio documenta el diseño y la construcción del agente con **Spec D
 | 2 | [Visión y requisitos](docs/02-vision-y-requisitos.md) (historias, criterios de aceptación, RNF, métricas, reglas de filtrado y scoring) | ✅ Aprobada |
 | 3 | [Diseño del agente](docs/03-diseno-del-agente.md) (fuentes, arquitectura, módulos, modelos, presupuesto de pedidos, salida, evals, trazabilidad) | ✅ Aprobada |
 | 4 | [Plan de tareas por hitos](docs/04-plan-de-tareas.md) | ✅ Aprobada |
-| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 ✅, H4 ✅, H5 ✅, H6 ✅, H9 construido (falta el merge y la verificación en Actions) |
+| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 ✅, H4 ✅, H5 ✅, H6 ✅, H9 construido (falta la verificación en Actions) |
 
 Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md) · [Candidatos al set de evaluación](evals/candidatos/)
 
@@ -130,10 +130,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-12-03 | 5 | **H6 cerrado** con la aprobación de Abel al formato de los emails. La consola de Anthropic muestra **USD 0,10** con fecha 2-12; el gasto del 3-12 todavía no figura. |
 | 2026-12-03 | 5 | Abel aprueba arrancar el **H9**. Construidas las 5 fuentes. Prueba en vivo: 146 ofertas con posible título de producto, **5 pasan los filtros** (4 de Get on Board, 1 de We Work Remotely; 0 de Remote OK, Remotive y Working Nomads). Dudas de términos: We Work Remotely y Remote OK. Ver la Fase 5. |
 | 2026-12-03 | 5 | **Error corregido en Himalayas, anterior al H9:** si una página traía menos de 20 ofertas, la lectura se cortaba sin avisar (32 ofertas en vez de 180). 159 tests en verde. |
+| 2026-12-03 | 5 | Abel aprueba **no guardar las descripciones de We Work Remotely** (duda de términos): puntaje preliminar, sin alertas. Pasan 3 en vez de 1, porque el filtro ya no lee el texto. Aprueba también el **merge del H9 a main**. |
 
 ### Próximo paso
 
-H9: con el OK de Abel, mergear a main y correr **Probar recolección** o **Probar emails** para verificar las fuentes nuevas en Actions; con su visto bueno, cerrar el H9. Después, el **H7 (corrida diaria)**, que arranca con su aprobación. **Antes del H7:** decidir si se guardan las descripciones de We Work Remotely en el repo (duda de términos). Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
+H9: correr **Probar recolección** o **Probar emails** desde main para verificar las fuentes nuevas en Actions; con su visto bueno, cerrar el H9. Después, el **H7 (corrida diaria)**, que arranca con su aprobación. Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
 
 ### Cómo retomar en otro chat
 

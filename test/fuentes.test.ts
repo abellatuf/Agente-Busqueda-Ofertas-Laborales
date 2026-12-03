@@ -67,11 +67,11 @@ describe("Remotive", () => {
 describe("We Work Remotely", () => {
   const item = (sede: string, titulo = "Acme: Product Manager: Pagos &amp;amp; APIs".replace("&amp;amp;", "&amp;")) => `<item><title>${titulo}</title><region>Anywhere in the World</region><country></country><type>Full-Time</type><description>&lt;p&gt;&lt;strong&gt;Headquarters:&lt;/strong&gt; ${sede}&lt;/p&gt;&lt;div&gt;A&amp;nbsp;B&lt;/div&gt;</description><pubDate>Thu, 03 Dec 2026 11:00:11 +0000</pubDate><expires_at>Sat, 02 Jan 2027 11:00:05 +0000</expires_at><link>https://weworkremotely.com/remote-jobs/x</link></item>`;
 
-  it("lee título, empresa, vencimiento y descripción del RSS", async () => {
+  it("lee título, empresa y vencimiento del RSS, sin guardar la descripción", async () => {
     const r = await recolectarWwr({ fetchImpl: responde("<rss>" + item("Remote")) });
     expect(r.errores).toEqual([]);
     expect(r.ofertas[0]).toMatchObject({ company: "Acme", title: "Product Manager: Pagos & APIs", locationRestrictions: [], expiresAt: "2027-01-02T11:00:05.000Z" });
-    expect(r.ofertas[0]!.description).toContain("A B");
+    expect(r.ofertas[0]!.description).toBeUndefined(); // no se guarda (términos de We Work Remotely)
   });
 
   it("toma el lugar real del país o de la sede cuando dice Anywhere in the World", () => {

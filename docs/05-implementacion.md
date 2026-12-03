@@ -25,7 +25,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H4 · Set de evaluación | ✅ Aprobado por Abel (2026-11-26) | 29 casos: 22 aplicaría, 3 no aplicaría, 3 project reales + testigo |
 | H5 · Scoring | ✅ Cerrado el 2026-11-27 | |
 | H6 · Emails | ✅ Cerrado el 2026-12-03 | Formato aprobado por Abel |
-| H9 · Fuentes nuevas | 🟡 Construido el 2026-12-03; falta el merge y verificarlo en Actions | 5 ofertas nuevas pasan los filtros; 159 tests |
+| H9 · Fuentes nuevas | 🟡 Construido el 2026-12-03; merge aprobado; falta verificarlo en Actions | 5 ofertas nuevas pasan los filtros; 159 tests |
 | H7 · Puesta en marcha | ⏳ | |
 | H8 · Validación | ⏳ | |
 
@@ -354,6 +354,7 @@ El rendimiento es bajo: 5 ofertas nuevas sobre 68 que pasan en total (las otras 
 - **We Work Remotely:** el lugar real sale del país o de "Headquarters" cuando menciona remoto; la etiqueta de región sola no alcanza.
 - **Get on Board:** se excluye lo que desaparece (arriba).
 
-**Duda abierta: términos de We Work Remotely.** La [página del RSS](https://weworkremotely.com/remote-job-rss-feed) permite usar el feed con links atribuidos. Los [términos de su API](https://weworkremotely.com/api-terms-and-guidelines), que es otro acceso, prohíben almacenar datos y armar servicios de búsqueda de empleo; no dicen si alcanzan al RSS. Importa para el H7, cuando el estado con descripciones se guarde en el repo privado.
+**Términos de We Work Remotely (resuelto el 2026-12-03).** La [página del RSS](https://weworkremotely.com/remote-job-rss-feed) permite usar el feed con links atribuidos. Los [términos de su API](https://weworkremotely.com/api-terms-and-guidelines), que es otro acceso, prohíben almacenar datos y armar servicios de búsqueda de empleo; no dicen si alcanzan al RSS. Importa para el H7, cuando el estado con descripciones se guarde en el repo privado.
+**Decisión de Abel (2026-12-03):** no se guardan ni se mandan al modelo sus descripciones. El puntaje es preliminar y esas ofertas no generan alertas. Efecto en vivo: pasan 3 en vez de 1 (70 en total en lugar de 68). Se suman OKX (Senior Product Director) y Lithic (Staff PM, Privacy), que antes se descartaban por la descripción. La tabla de arriba es anterior a este cambio.
 
 **Error corregido en Himalayas (anterior al H9).** El recolector tomaba una página con menos de 20 ofertas como la última. El 2026-12-03 la primera página de "Product Manager" trajo 19 de un total de 175 y la lectura terminó con 32 ofertas, sin error. Como contaba como lectura completa, las demás guardadas se habrían marcado "ya no aparece". Ahora corta solo con una página vacía o al cubrir el total. Verificado en vivo: 180 ofertas.

@@ -1,6 +1,8 @@
 /**
  * H9 · We Work Remotely (RSS público de Product). https://weworkremotely.com/remote-job-rss-feed
- * Cualquiera puede usar el RSS si los links van a We Work Remotely.
+ * Cualquiera puede usar el RSS si los links van a We Work Remotely. Los términos de su API prohíben almacenar datos
+ * y no aclaran si alcanzan al RSS: por las dudas no se guarda la descripción (decisión de Abel, 2026-12-03).
+ * El puntaje queda preliminar, como en LinkedIn.
  */
 import { htmlATexto, idDeOferta, type Job } from "../job.ts";
 import { conJornada, convertir, pedir, type OpcionesFuente } from "./comun.ts";
@@ -42,7 +44,7 @@ export function aJobWwr(item: string): Job {
     url,
     title: titulo,
     company: empresa.trim(),
-    description: conJornada(htmlATexto(html) || undefined, campo(item, "type")),
+    description: conJornada(undefined, campo(item, "type")),
     locationRestrictions: lugaresWwr(campo(item, "region"), campo(item, "country"), sede),
     workplace: "remoto",
     publishedAt: new Date(campo(item, "pubDate")).toISOString(),
