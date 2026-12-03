@@ -139,7 +139,7 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 
 ### Próximo paso
 
-**H7 (corrida diaria)**: arranca con la aprobación de Abel. Falta que defina la hora de la corrida (propuesta: 7:00 de Argentina) y el día del resumen semanal. Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
+**H7 (corrida diaria)**: arranca con la aprobación de Abel. Horario ya definido en la Fase 4: todos los días a las 8:00 de Argentina, con el resumen los lunes. Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
 
 ### Cómo retomar en otro chat
 
