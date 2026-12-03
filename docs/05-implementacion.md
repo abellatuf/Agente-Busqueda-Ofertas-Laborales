@@ -368,3 +368,8 @@ Errores menores del filtro, reproducidos y sin corregir. En esta corrida no cost
 - "Inglés avanzado o portugués" se lee como portugués excluyente: la palabra "avanzado" queda entre los dos idiomas y no se detecta la alternativa.
 
 **H9 cerrado el 2026-12-03** con la aprobación de Abel.
+
+**Corrección de los dos errores del filtro (2026-12-03, pedido de Abel).** En `hard-filters.ts`:
+- El doble género se quita del título antes de comparar: "Jefe(a)", "Jefe/a", "Dueño (a)".
+- El nivel puede ir entre los dos idiomas: "Inglés avanzado o portugués", "English C1 or fluent Portuguese". "Inglés avanzado y portugués avanzado" sigue descartando. Con barra ("inglés avanzado / portugués avanzado") también, porque suele ser una lista de requisitos.
+- Comparación con 255 ofertas reales (sin We Work Remotely, cuyo texto no se guarda, ni LinkedIn): cambian 3 (dos Product Designer de WiTi y "Jefe(a) de Producto y Proyectos" de Vain). Las tres siguen descartadas por otros motivos.

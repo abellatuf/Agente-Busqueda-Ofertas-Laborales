@@ -134,10 +134,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-12-03 | 5 | Abel aprueba que el filtro **lea la descripción de We Work Remotely en el momento, sin guardarla ni mandarla al modelo**. Vuelven a descartarse OKX (chino) y Lithic (EE.UU.): pasan 68, 1 de esa fuente. 160 tests en verde. En la rama; falta el OK para mergear. |
 | 2026-12-03 | 5 | **Probar recolección en Actions (log de Abel, con el filtro de We Work Remotely):** las 7 fuentes respondieron sin errores; 337 ofertas → 331 distintas, **75 pasan** (63 Himalayas, 7 LinkedIn, 4 Get on Board, 1 We Work Remotely). Dos errores menores del filtro encontrados, sin corregir: "Jefe(a) de Producto" e "Inglés avanzado o portugués". Falta el OK para mergear y cerrar el H9. |
 | 2026-12-03 | 5 | **H9 cerrado** con la aprobación de Abel, con el merge a main incluido. |
+| 2026-12-03 | 5 | **Corregidos los dos errores del filtro** (pedido de Abel): "Jefe(a) de Producto" se reconoce como producto, y "Inglés avanzado o portugués" ya no descarta. De 255 ofertas reales comparadas cambian solo las 3 afectadas, que siguen descartadas por otros motivos. 162 tests en verde. En la rama; falta el OK para mergear. |
 
 ### Próximo paso
 
-**H7 (corrida diaria)**: arranca con la aprobación de Abel. Conviene corregir antes los dos errores del filtro (primer pendiente). Pendientes menores: filtro que descarta "Jefe(a) de Producto" y toma "Inglés avanzado o portugués" como portugués excluyente; gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
+Con el OK de Abel, mergear a main la corrección del filtro. Después, el **H7 (corrida diaria)**, que arranca con su aprobación. Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
 
 ### Cómo retomar en otro chat
 

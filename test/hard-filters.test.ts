@@ -66,6 +66,20 @@ describe("familia de rol (HU-06 CA3)", () => {
   });
 });
 
+it("reconoce los títulos con doble género", () => {
+  for (const title of ["Jefe(a) de Producto y Proyectos", "Jefe/a de Producto", "Dueño (a) de Producto"]) expect(filtrar({ title }).descartes).toEqual([]);
+  for (const title of ["Jefe(a) de Ventas", "Diseñador/a de Producto"]) expect(filtrar({ title }).pasa).toBe(false);
+});
+
+it("inglés con nivel o portugués: alcanza con inglés; si pide los dos, descarta", () => {
+  for (const description of ["Inglés avanzado o portugués", "Inglés (avanzado) o portugués", "English C1 or fluent Portuguese", "Portugués avanzado o inglés"]) {
+    expect(filtrar({ description }).descartes, description).toEqual([]);
+  }
+  for (const description of ["Inglés avanzado y portugués avanzado", "Inglés avanzado / portugués avanzado", "Portugués intermedio o avanzado"]) {
+    expect(filtrar({ description }).pasa, description).toBe(false);
+  }
+});
+
 describe("jornada: solo tiempo completo", () => {
   it.each(["Product Manager Intern, ShopX(Rewards)", "Product Management Intern", "Pasantía Product Owner", "Product Owner (Part-time)"])(
     "se descarta: %s",

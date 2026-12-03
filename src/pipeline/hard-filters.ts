@@ -33,8 +33,11 @@ function contieneFrase(texto: string, frase: string): boolean {
   return ` ${texto} `.includes(` ${frase} `);
 }
 
+/** "Jefe(a) de Producto", "Dueño/a de Producto" → "Jefe de Producto", "Dueño de Producto". */
+const sinDobleGenero = (titulo: string) => titulo.replace(/(?<=\p{L}{3})(?:\s*\((?:a|o|as|os)\)|\/(?:a|o|as|os)(?!\p{L}))/giu, "");
+
 export function revisarRol(job: Job, r: ResultadoFiltro): void {
-  const titulo = normalizar(job.title);
+  const titulo = normalizar(sinDobleGenero(job.title));
   const esProducto =
     criterios.familiaDeRol.incluye.some((f) => contieneFrase(titulo, f)) &&
     !criterios.familiaDeRol.excluye.some((f) => contieneFrase(titulo, f));
@@ -84,7 +87,11 @@ const NO_ES_EXIGENCIA = /^\s*-?\s*(?:speaking|market|clients?|customers?|teams?|
 /** "Spanish and/or Portuguese", "English or German": alcanza con el idioma que sí habla. */
 const HABLA = "english|spanish|ingl[eé]s|espa[nñ]ol|espanhol";
 const CONECTOR = "\\s*(?:and\\/or|y\\/o|e\\/ou|or|o|ou|\\/)\\s*";
+/** "Inglés avanzado o portugués": el nivel puede ir en el medio. Acá no vale la barra: "inglés avanzado / portugués avanzado" suele ser una lista. */
+const NIVEL = "(?:\\s*\\(?(?:avanzad[oa]|intermedi[oa]|fluid[oa]|nativ[oa]|fluente|advanced|fluent|native|[abc][12])\\b\\)?)?";
+const O = "\\s+(?:and\\/or|y\\/o|e\\/ou|or|o|ou)\\s+(?:(?:advanced|fluent|native)\\s+)?";
 const esAlternativa = (oracion: string, nombres: string) =>
+  new RegExp(`\\b(?:${HABLA})${NIVEL}${O}(?:${nombres})(?!\\p{L})|(?<!\\p{L})(?:${nombres})${NIVEL}${O}(?:${HABLA})(?!\\p{L})`, "iu").test(oracion) ||
   new RegExp(`\\b(?:${HABLA})${CONECTOR}(?:${nombres})\\b|\\b(?:${nombres})${CONECTOR}(?:${HABLA})\\b`, "i").test(oracion);
 
 export function revisarIdiomas(job: Job, r: ResultadoFiltro): void {
