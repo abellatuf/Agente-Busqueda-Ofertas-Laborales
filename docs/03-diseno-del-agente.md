@@ -13,17 +13,17 @@ _Estado: 🟡 En revisión — 2026-11-25_
 
 No es un chat: es un **pipeline batch** que corre una vez por día sin intervención. El único punto de contacto con Abel es el email. El LLM cumple un solo rol, **evaluador**, con salida estructurada.
 
-## Fuentes (validadas el 2026-11-25)
+## Fuentes (validadas el 2026-11-25; las del corte 2, revisadas el 2026-12-03 en el H9)
 
 | Fuente | Corte | Acceso | Resultado de la prueba | Notas / términos |
 |---|---|---|---|---|
 | **LinkedIn** | 1 | Alertas de empleo en Gmail → IMAP (solo lectura) | — | Sin descripción → puntaje preliminar. |
 | **Himalayas** | 1 | API JSON (`/jobs/api/search?q=...&country=AR`) | ✅ **159 ofertas de producto elegibles desde Argentina** | Trae `locationRestrictions` y `seniority` estructurados. |
-| Get on Board | 2 | API JSON (`/api/v0/search/jobs`) | ✅ Responde | Foco LATAM. Categoría `innovation-agile`. |
-| Remotive | 2 | API JSON (`?category=product`) | ✅ 15 ofertas (6 "Worldwide") | Uso personal OK; no redistribuir; linkear al original. |
-| We Work Remotely | 2 | RSS categoría Product | ✅ Responde | Mayormente EE.UU. |
-| Remote OK | 2 | API JSON | ✅ Responde | Exige mencionar y linkear a Remote OK. |
-| Working Nomads | 2 | API JSON | ✅ Responde | Mezcla de categorías. |
+| Get on Board | 2 (H9) | API JSON (`/api/v0/search/jobs`) | ✅ 65 con título de producto, 4 pasan | [Permite productos con IA](https://www.getonbrd.com/help/how-can-i-use-get-on-board-public-api-to-show-jobs-on-my-site). Nombrar la fuente, linkear a `public_url`, no alterar los datos, quitar en 24 h lo que desaparece. 20 pedidos cada 5 s. No entrenar modelos. |
+| Remotive | 2 (H9) | API JSON | ✅ Responde: 15 ofertas, 0 de producto | [API](https://remotive.com/api-documentation): nombrar y linkear; no redistribuir; hasta 4 pedidos por día; 24 h de demora. El filtro `category` ya no funciona. |
+| We Work Remotely | 2 (H9) | RSS | ✅ 70 con título de producto, 1 pasa | [RSS](https://weworkremotely.com/remote-job-rss-feed) con links atribuidos. Duda abierta sobre los términos de su API: ver Fase 5, H9. |
+| Remote OK | 2 (H9) | API JSON | ✅ 11 con título de producto, 0 pasan | Exige mencionar y linkear, sin logo. No se guarda la descripción (robots.txt: `use=reference`): puntaje preliminar. |
+| Working Nomads | 2 (H9) | API JSON | ✅ Responde: 39 ofertas, 0 de producto | Una búsqueda por palabras en sus términos no encontró restricciones a la API; no se leyeron completos. |
 
 ## Arquitectura
 

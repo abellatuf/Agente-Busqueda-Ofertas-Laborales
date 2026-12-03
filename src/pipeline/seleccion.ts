@@ -4,6 +4,7 @@
  */
 import { criterios } from "../../config/criterios.ts";
 import type { OfertaParaEmail } from "../email/templates.ts";
+import { nombreFuente } from "../fuentes.ts";
 import type { Estado, OfertaGuardada } from "../state/store.ts";
 
 export const MAXIMO_EN_RESUMEN = 10;
@@ -12,22 +13,27 @@ const DIA = 24 * 60 * 60 * 1000;
 /** La fuente publicó un vencimiento y ya pasó: no va en ningún email (decisión de Abel del 2026-12-02). */
 const vencida = (o: OfertaGuardada, ahora: Date) => o.job.expiresAt !== undefined && Date.parse(o.job.expiresAt) <= ahora.getTime();
 
-/**
- * Himalayas se relee entero en cada corrida: si la oferta no vino en la última lectura sin errores, puede haber cerrado.
- * Es un indicio, no una prueba (la búsqueda tiene un tope de páginas): se avisa, no se excluye.
- */
-function avisoDesaparecida(o: OfertaGuardada, e: Estado): string[] {
-  const ultima = e.ultimaLectura?.himalayas;
-  if (o.job.source !== "himalayas" || !ultima || Date.parse(o.lastSeenAt) >= Date.parse(ultima)) return [];
-  return ["ya no aparece en el listado de Himalayas: puede que haya cerrado, confirmá antes de aplicar"];
-}
+/** Fuentes que publican su listado completo: si una oferta falta en la última lectura sin errores, puede haber cerrado. */
+const LISTADO_COMPLETO = new Set(["himalayas", "remotive", "getonbrd"]);
+const desaparecida = (o: OfertaGuardada, e: Estado) => {
+  const ultima = e.ultimaLectura?.[o.job.source];
+  return LISTADO_COMPLETO.has(o.job.source) && ultima !== undefined && Date.parse(o.lastSeenAt) < Date.parse(ultima);
+};
+
+/** Get on Board exige actualizar cada 24 h y sacar las ofertas que su API ya no devuelve (HU-04 CA1). */
+const fueraDeGetOnBrd = (o: OfertaGuardada, e: Estado, ahora: Date) =>
+  o.job.source === "getonbrd" && (desaparecida(o, e) || ahora.getTime() - Date.parse(o.lastSeenAt) > DIA);
+
+/** Es un indicio, no una prueba (la búsqueda de Himalayas tiene un tope de páginas): se avisa, no se excluye. */
+const avisoDesaparecida = (o: OfertaGuardada, e: Estado): string[] =>
+  desaparecida(o, e) ? [`ya no aparece en el listado de ${nombreFuente(o.job.source)}: puede que haya cerrado, confirmá antes de aplicar`] : [];
 
 const paraEmail = (e: Estado) => (o: OfertaGuardada): OfertaParaEmail => ({
   job: o.job,
   score: o.score!,
   advertencias: [...avisoDesaparecida(o, e), ...(o.filtro?.advertencias ?? [])],
 });
-const puntuadas = (e: Estado, ahora: Date) => Object.values(e.jobs).filter((o) => o.filtro?.pasa && o.score && !vencida(o, ahora));
+const puntuadas = (e: Estado, ahora: Date) => Object.values(e.jobs).filter((o) => o.filtro?.pasa && o.score && !vencida(o, ahora) && !fueraDeGetOnBrd(o, e, ahora));
 const porScore = (a: OfertaGuardada, b: OfertaGuardada) => b.score!.score - a.score!.score || a.firstSeenAt.localeCompare(b.firstSeenAt);
 
 /**

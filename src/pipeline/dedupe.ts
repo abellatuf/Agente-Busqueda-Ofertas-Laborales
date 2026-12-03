@@ -4,9 +4,22 @@
  * los campos que le falten con las otras; los links de las demás fuentes quedan en `alsoAt`.
  */
 import type { Job } from "../job.ts";
+import { LUGAR_OK } from "./hard-filters.ts";
 
 function completitud(j: Job): number {
   return (j.description ? 10 : 0) + (j.salary ? 2 : 0) + (j.workplace ? 1 : 0) + (j.location ? 1 : 0);
+}
+
+/** La fuente dice que se puede trabajar desde Argentina (a Himalayas se le piden solo ofertas elegibles desde acá). */
+const abiertaAArgentina = (j: Job) => j.source === "himalayas" || [j.location ?? "", ...j.locationRestrictions].some((l) => LUGAR_OK.test(l));
+
+/**
+ * Las fuentes pueden contradecirse (Himalayas: "Argentina"; We Work Remotely: "North America Only").
+ * Alcanza con que una la dé por abierta: se descarta solo ante evidencia clara (HU-06).
+ */
+function paises(a: Job, b: Job): string[] {
+  const abierta = [a, b].find(abiertaAArgentina);
+  return abierta ? abierta.locationRestrictions : [...new Set([...a.locationRestrictions, ...b.locationRestrictions])];
 }
 
 function fusionar(base: Job, otra: Job): Job {
@@ -22,7 +35,7 @@ function fusionar(base: Job, otra: Job): Job {
     location: base.location ?? otra.location,
     workplace: base.workplace ?? otra.workplace,
     timezoneRestrictions: base.timezoneRestrictions ?? otra.timezoneRestrictions,
-    locationRestrictions: base.locationRestrictions.length ? base.locationRestrictions : otra.locationRestrictions,
+    locationRestrictions: paises(base, otra),
     alsoAt: alsoAt.length ? alsoAt : undefined,
   };
 }

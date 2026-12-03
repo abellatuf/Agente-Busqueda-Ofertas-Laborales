@@ -12,7 +12,7 @@ Este repositorio documenta el diseño y la construcción del agente con **Spec D
 | 2 | [Visión y requisitos](docs/02-vision-y-requisitos.md) (historias, criterios de aceptación, RNF, métricas, reglas de filtrado y scoring) | ✅ Aprobada |
 | 3 | [Diseño del agente](docs/03-diseno-del-agente.md) (fuentes, arquitectura, módulos, modelos, presupuesto de pedidos, salida, evals, trazabilidad) | ✅ Aprobada |
 | 4 | [Plan de tareas por hitos](docs/04-plan-de-tareas.md) | ✅ Aprobada |
-| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 ✅, H4 ✅, H5 ✅, H6 en curso |
+| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 ✅, H4 ✅, H5 ✅, H6 ✅, H9 construido (falta el merge y la verificación en Actions) |
 
 Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md) · [Candidatos al set de evaluación](evals/candidatos/)
 
@@ -127,10 +127,13 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-12-02 | 5 | Abel aprueba: en Himalayas, **excluir las vencidas y avisar las que ya no aparecen** (HU-09 CA6); **umbral de alerta en 90**. La corrida con Claude duró **6 min 19 s** (antes, 29 min). |
 | 2026-12-02 | 4 | **Fuentes nuevas (H9):** Abel pide incorporar Get on Board, Remotive, We Work Remotely, Remote OK y Working Nomads **ni bien se termine con esto**. Falta confirmar si van antes o después del H7. |
 | 2026-12-02 | 4 | Abel decide el orden: **H6 → H9 (fuentes nuevas) → H7 → H8**. Acepta que el agente tarde más en correr solo a cambio de tener más ofertas desde el primer día. |
+| 2026-12-03 | 5 | **H6 cerrado** con la aprobación de Abel al formato de los emails. La consola de Anthropic muestra **USD 0,10** con fecha 2-12; el gasto del 3-12 todavía no figura. |
+| 2026-12-03 | 5 | Abel aprueba arrancar el **H9**. Construidas las 5 fuentes. Prueba en vivo: 146 ofertas con posible título de producto, **5 pasan los filtros** (4 de Get on Board, 1 de We Work Remotely; 0 de Remote OK, Remotive y Working Nomads). Dudas de términos: We Work Remotely y Remote OK. Ver la Fase 5. |
+| 2026-12-03 | 5 | **Error corregido en Himalayas, anterior al H9:** si una página traía menos de 20 ofertas, la lectura se cortaba sin avisar (32 ofertas en vez de 180). 159 tests en verde. |
 
 ### Próximo paso
 
-H6: con el OK de Abel, mergear a main la antigüedad en los emails y las reglas de Himalayas; correr **Probar emails** y, con su visto bueno al formato, cerrar el H6. **Después: incorporar las 5 fuentes nuevas (H9), antes del H7**; arranca con su aprobación. Pendientes menores: gasto real en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
+H9: con el OK de Abel, mergear a main y correr **Probar recolección** o **Probar emails** para verificar las fuentes nuevas en Actions; con su visto bueno, cerrar el H9. Después, el **H7 (corrida diaria)**, que arranca con su aprobación. **Antes del H7:** decidir si se guardan las descripciones de We Work Remotely en el repo (duda de términos). Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
 
 ### Cómo retomar en otro chat
 

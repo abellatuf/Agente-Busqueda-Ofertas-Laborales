@@ -149,7 +149,7 @@ export function revisarModalidad(job: Job, r: ResultadoFiltro): void {
 
 // ─── Elegibilidad (CA2) ──────────────────────────────────────────────────────
 
-const LUGAR_OK = /argentin|buenos aires|latam|latin ?america|am[eé]rica latina|latinoam[eé]rica|south america|sudam[eé]rica|sur ?am[eé]rica|americas\b|anywhere|worldwide|todo el mundo|global/i;
+export const LUGAR_OK = /argentin|buenos aires|latam|latin ?america|am[eé]rica latina|latinoam[eé]rica|south america|sudam[eé]rica|sur ?am[eé]rica|americas\b|anywhere|worldwide|todo el mundo|global/i;
 
 /** Países o regiones que, si se exigen, dejan afuera a alguien que vive en Argentina. */
 const LUGARES_AJENOS =

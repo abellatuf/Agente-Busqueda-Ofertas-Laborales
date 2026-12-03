@@ -2,6 +2,7 @@
  * H6 · Plantillas de los emails (HU-09, HU-10, HU-11 CA2): resumen semanal, alerta inmediata y error.
  * Cada plantilla devuelve HTML (estilos en línea, para Gmail) y texto plano.
  */
+import { fuenteDelLink, nombreFuente } from "../fuentes.ts";
 import type { Job } from "../job.ts";
 import type { JobScore } from "../pipeline/scoring.ts";
 import type { MensajeAMiMismo } from "./smtp.ts";
@@ -13,8 +14,6 @@ export interface OfertaParaEmail {
   advertencias: string[];
 }
 
-const FUENTES: Record<string, string> = { himalayas: "Himalayas", linkedin: "LinkedIn" };
-const fuente = (s: string) => FUENTES[s] ?? s;
 
 export function escapar(texto: string): string {
   return texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -42,7 +41,7 @@ function avisos(o: OfertaParaEmail): string[] {
 }
 
 const etiquetaScore = (s: JobScore) => `${s.score}${s.preliminary ? "?" : ""}`;
-const NOTA_PRELIMINAR = "Puntaje preliminar: LinkedIn no publica la descripción en la alerta. Revisala antes de aplicar.";
+const notaPreliminar = (j: Job) => `Puntaje preliminar: se calculó sin la descripción de ${nombreFuente(j.source)}. Revisala antes de aplicar.`;
 
 /** Desde cuántos días una alerta de LinkedIn se marca con ⚠️ (decisión de Abel del 2026-12-02: avisar, no excluir). */
 export const DIAS_PARA_AVISAR = 7;
@@ -70,19 +69,19 @@ function colorDelScore(s: number): string {
 
 function tarjetaHtml(o: OfertaParaEmail, ahora: Date): string {
   const { job: j, score: s } = o;
-  const otros = (j.alsoAt ?? []).map((u, i) => ` · <a href="${escapar(linkSeguro(u))}" style="color:${COLOR.acento}">otra fuente ${i + 1}</a>`).join("");
+  const otros = (j.alsoAt ?? []).map((u) => ` · <a href="${escapar(linkSeguro(u))}" style="color:${COLOR.acento}">también en ${escapar(fuenteDelLink(u))}</a>`).join("");
   const filas: string[] = [];
   const edad = antiguedad(j, ahora);
   if (edad) filas.push(`<div style="margin:4px 0;color:${edad.startsWith("⚠️") ? COLOR.medio : COLOR.suave}">${escapar(edad)}</div>`);
   if (s.productCultureSignals.length) filas.push(`<div style="margin:6px 0">✅ ${s.productCultureSignals.map(escapar).join(" · ")}</div>`);
   for (const a of avisos(o)) filas.push(`<div style="margin:4px 0;color:${COLOR.medio}">⚠️ ${escapar(a)}</div>`);
-  if (s.preliminary) filas.push(`<div style="margin:4px 0;color:${COLOR.suave}">ℹ️ ${NOTA_PRELIMINAR}</div>`);
+  if (s.preliminary) filas.push(`<div style="margin:4px 0;color:${COLOR.suave}">ℹ️ ${notaPreliminar(j)}</div>`);
   return `<div style="border:1px solid ${COLOR.borde};border-radius:8px;padding:14px 16px;margin:0 0 14px">
   <div style="font-size:16px;line-height:1.35">
     <span style="display:inline-block;min-width:34px;padding:2px 6px;margin-right:6px;border-radius:6px;background:${colorDelScore(s.score)};color:#fff;font-weight:700;text-align:center">${etiquetaScore(s)}</span>
     <strong>${escapar(j.title)}</strong> — ${escapar(j.company)}
   </div>
-  <div style="color:${COLOR.suave};font-size:13px;margin:4px 0 8px">${escapar(donde(j))} · ${escapar(fuente(j.source))}${otros}</div>
+  <div style="color:${COLOR.suave};font-size:13px;margin:4px 0 8px">${escapar(donde(j))} · ${escapar(nombreFuente(j.source))}${otros}</div>
   ${filas.join("\n  ")}
   <div style="margin:8px 0"><strong>Por qué aplicar:</strong> ${escapar(s.whyApply)}</div>
   <a href="${escapar(linkSeguro(j.url))}" style="display:inline-block;padding:6px 12px;border-radius:6px;background:${COLOR.acento};color:#fff;text-decoration:none;font-weight:600">Ver oferta →</a>
@@ -91,13 +90,13 @@ function tarjetaHtml(o: OfertaParaEmail, ahora: Date): string {
 
 function tarjetaTexto(o: OfertaParaEmail, ahora: Date): string {
   const { job: j, score: s } = o;
-  const lineas = [`[${etiquetaScore(s)}] ${j.title} — ${j.company} · ${donde(j)} · ${fuente(j.source)}`];
+  const lineas = [`[${etiquetaScore(s)}] ${j.title} — ${j.company} · ${donde(j)} · ${nombreFuente(j.source)}`];
   const edad = antiguedad(j, ahora);
   if (edad) lineas.push(edad);
   if (s.productCultureSignals.length) lineas.push(`✅ ${s.productCultureSignals.join(" · ")}`);
   for (const a of avisos(o)) lineas.push(`⚠️ ${a}`);
-  if (s.preliminary) lineas.push(`ℹ️ ${NOTA_PRELIMINAR}`);
-  lineas.push(`Por qué aplicar: ${s.whyApply}`, `→ ${j.url}`, ...(j.alsoAt ?? []).map((u) => `→ también en: ${u}`));
+  if (s.preliminary) lineas.push(`ℹ️ ${notaPreliminar(j)}`);
+  lineas.push(`Por qué aplicar: ${s.whyApply}`, `→ ${j.url}`, ...(j.alsoAt ?? []).map((u) => `→ también en ${fuenteDelLink(u)}: ${u}`));
   return lineas.join("\n");
 }
 

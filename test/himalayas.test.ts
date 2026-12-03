@@ -47,6 +47,17 @@ describe("recolectarHimalayas", () => {
     expect(conSalario.description).not.toMatch(/<[a-z]/i);
   });
 
+  it("una página incompleta no corta la paginación si faltan ofertas", async () => {
+    const { impl, urls } = fetchFalso((url) => {
+      const n = Number(url.searchParams.get("page"));
+      const jobs = Array.from({ length: n === 1 ? 19 : 15 }, (_, i) => ({ ...grabada.jobs[0], title: `PM ${n}-${i}` }));
+      return json({ totalCount: 35, jobs });
+    });
+    const r = await recolectarHimalayas({ busquedas: ["PM"], fetchImpl: impl, esperar: sinEspera });
+    expect(urls).toHaveLength(2);
+    expect(r.ofertas).toHaveLength(34);
+  });
+
   it("guarda el vencimiento publicado, si viene", async () => {
     const jobs = [1764590400, null].map((expiryDate, i) => ({ ...grabada.jobs[0], title: `PM ${i}`, expiryDate }));
     const { impl } = fetchFalso(() => json({ totalCount: 2, jobs }));

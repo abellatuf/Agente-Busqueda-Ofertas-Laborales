@@ -110,8 +110,8 @@ export async function recolectarHimalayas(opciones: OpcionesHimalayas): Promise<
         }
       }
 
-      const total = datos.totalCount ?? 0;
-      if (ofertas.length < POR_PAGINA || pagina * POR_PAGINA >= total) break;
+      // Una página puede venir con menos de 20 y no ser la última (visto el 2026-12-03: 19 en la primera de 9).
+      if (ofertas.length === 0 || pagina * POR_PAGINA >= (datos.totalCount ?? Infinity)) break;
     }
   }
 

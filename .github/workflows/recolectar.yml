@@ -1,7 +1,7 @@
 name: Probar recolección
 
 # Se corre a mano: Actions → "Probar recolección" → Run workflow.
-# Trae las ofertas de Himalayas y de las alertas de LinkedIn (Gmail en solo lectura) y las lista en el log.
+# Trae las ofertas de Himalayas, las 5 fuentes del H9 y las alertas de LinkedIn (Gmail en solo lectura) y las lista en el log.
 # Con "puntuar" tildado, además las puntúa con el modelo (H5).
 # No guarda el estado ni envía emails; eso llega en el H7.
 on:

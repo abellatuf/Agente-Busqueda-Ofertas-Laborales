@@ -24,8 +24,8 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H3 · Dedupe y filtros duros | ✅ Aprobado por Abel (2026-11-26) | 58 de 168 pasan (Himalayas); 94 tests |
 | H4 · Set de evaluación | ✅ Aprobado por Abel (2026-11-26) | 29 casos: 22 aplicaría, 3 no aplicaría, 3 project reales + testigo |
 | H5 · Scoring | ✅ Cerrado el 2026-11-27 | |
-| H6 · Emails | 🟡 Construido, falta el email de prueba y tu visto bueno al formato | |
-| H9 · Fuentes nuevas | ⏳ | Adelantado: va antes del H7 (2026-12-02) |
+| H6 · Emails | ✅ Cerrado el 2026-12-03 | Formato aprobado por Abel |
+| H9 · Fuentes nuevas | 🟡 Construido el 2026-12-03; falta el merge y verificarlo en Actions | 5 ofertas nuevas pasan los filtros; 159 tests |
 | H7 · Puesta en marcha | ⏳ | |
 | H8 · Validación | ⏳ | |
 
@@ -311,7 +311,7 @@ En el segundo email de prueba, JustBacked (LinkedIn) ya no aceptaba solicitudes.
 - `store.ts`: si la misma publicación vuelve en otra alerta, se conserva la primera fecha.
 - **Himalayas (aprobado por Abel el 2026-12-02, HU-09 CA6):** `expiryDate` se guarda en `Job.expiresAt` y las vencidas no van en ningún email. Las que no vinieron en la última lectura sin errores llevan un aviso, no se excluyen: la búsqueda tiene un tope de páginas. Las guardadas antes de este cambio no tienen vencimiento hasta la próxima lectura.
 
-**Primera corrida real completa con Claude Haiku 5.5 (log de Abel, 2026-12-02).** 260 ofertas distintas: 118 pasan los filtros y 142 se descartan. Claude puntuó las 118 en 12 lotes, sin respaldos y sin dejar cola. Duró 6 min 19 s según Abel (la corrida anterior, con capas gratuitas, 29 min). Falta el gasto real.
+**Primera corrida real completa con Claude Haiku 5.5 (log de Abel, 2026-12-02).** 260 ofertas distintas: 118 pasan los filtros y 142 se descartan. Claude puntuó las 118 en 12 lotes, sin respaldos y sin dejar cola. Duró 6 min 19 s según Abel (la corrida anterior, con capas gratuitas, 29 min). Gasto: la consola de Anthropic muestra USD 0,10 con fecha 2-12 (todo el consumo de esa fecha, no necesariamente una sola corrida).
 
 | Puntaje | Total | Con descripción | Preliminares (LinkedIn) |
 |---|---|---|---|
@@ -324,3 +324,36 @@ En el segundo email de prueba, JustBacked (LinkedIn) ya no aceptaba solicitudes.
 - **Resumen:** 98 ofertas superan 70 y entran 10 por semana: define el orden, no el umbral. Las de LinkedIn no enviadas siguen compitiendo las semanas siguientes.
 - **Preliminares arriba:** 4 de las 8 más altas son de LinkedIn sin descripción, entre ellas JustBacked (94), que ya no aceptaba solicitudes.
 - **Filtro de idioma:** Scarpel Telecom exige ruso B2+ y pasó el filtro duro; el modelo la dejó en 30. Pendiente menor.
+
+**H6 cerrado el 2026-12-03:** Abel aprobó el formato de los emails.
+
+## H9 · Fuentes nuevas
+
+Aprobado por Abel el 2026-12-03. Ninguna fuente usa claves: no hay secretos nuevos. Si una falla, la corrida sigue con las demás (RNF-05).
+
+**Prueba en vivo (2026-12-03).** "Con título de producto" es un filtro amplio previo; "pasan" son las que superan los filtros duros.
+
+| Fuente | Publicadas | Con título de producto | Pasan |
+|---|---|---|---|
+| Get on Board | 118 | 65 | 4 |
+| We Work Remotely | 139 | 70 | 1 |
+| Remote OK | 100 | 11 | 0 (EE.UU. o Canadá) |
+| Remotive | 15 | 0 | 0 |
+| Working Nomads | 39 | 0 | 0 |
+
+El rendimiento es bajo: 5 ofertas nuevas sobre 68 que pasan en total (las otras 63, de Himalayas; LinkedIn no se leyó en esta prueba local por falta de credenciales).
+
+**Código**
+- `src/collectors/comun.ts`: pedido HTTP, filtro de títulos, conversión con errores por oferta. Un recolector por fuente en la misma carpeta.
+- `src/fuentes.ts`: nombre visible de cada fuente; los emails la nombran junto a cada oferta, con link.
+- `dedupe.ts`: si la misma oferta está en dos fuentes y una dice que acepta Argentina, alcanza (caso Customer.io: Himalayas incluye Argentina, We Work Remotely dice "North America Only").
+- `seleccion.ts`: el aviso "ya no aparece" vale para Himalayas, Remotive y Get on Board. Las de Get on Board que ya no aparecen, o no se vieron en 24 h, **se excluyen** de los emails, como piden sus términos.
+
+**Decisiones mías, que Abel puede cambiar**
+- **Remote OK sin descripción:** su robots.txt declara `use=reference`, así que no se guarda ni se envía la descripción al modelo; el puntaje es preliminar.
+- **We Work Remotely:** el lugar real sale del país o de "Headquarters" cuando menciona remoto; la etiqueta de región sola no alcanza.
+- **Get on Board:** se excluye lo que desaparece (arriba).
+
+**Duda abierta: términos de We Work Remotely.** La [página del RSS](https://weworkremotely.com/remote-job-rss-feed) permite usar el feed con links atribuidos. Los [términos de su API](https://weworkremotely.com/api-terms-and-guidelines), que es otro acceso, prohíben almacenar datos y armar servicios de búsqueda de empleo; no dicen si alcanzan al RSS. Importa para el H7, cuando el estado con descripciones se guarde en el repo privado.
+
+**Error corregido en Himalayas (anterior al H9).** El recolector tomaba una página con menos de 20 ofertas como la última. El 2026-12-03 la primera página de "Product Manager" trajo 19 de un total de 175 y la lectura terminó con 32 ofertas, sin error. Como contaba como lectura completa, las demás guardadas se habrían marcado "ya no aparece". Ahora corta solo con una página vacía o al cubrir el total. Verificado en vivo: 180 ofertas.

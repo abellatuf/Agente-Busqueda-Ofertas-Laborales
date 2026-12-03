@@ -129,6 +129,8 @@ export const criterios = {
 
   /** HU-03: búsquedas en las APIs públicas. */
   busquedas: ["Product Manager", "Product Owner"],
+  /** HU-04: Get on Board busca en todo el texto y tiene muchas ofertas en español. */
+  busquedasGetOnBrd: ["product manager", "product owner", "product analyst", "business analyst", "producto"],
 } as const;
 
 export type Criterios = typeof criterios;

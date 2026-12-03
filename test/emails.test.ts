@@ -91,6 +91,14 @@ describe("qué ofertas van en cada email", () => {
     expect(resumenSemanal(ofertasDelResumen(e, ahora), { ahora })!.html).toContain("ya no aparece en el listado de Himalayas");
   });
 
+  it("Get on Board: salen las que su API ya no devuelve y las que no se actualizan hace más de 24 h (HU-04 CA1)", () => {
+    const e = estado([{ id: "sigue", n: 92, visto: "2026-11-30T10:00:00.000Z" }, { id: "falta", n: 91, visto: "2026-11-29T20:00:00.000Z" }, { id: "atrasada", n: 90, visto: "2026-11-29T10:00:00.000Z" }]);
+    for (const o of Object.values(e.jobs)) o.job.source = "getonbrd";
+    expect(ofertasDelResumen(e, ahora).map((o) => o.job.id)).toEqual(["sigue", "falta"]); // sin lectura registrada, solo cuenta el plazo
+    e.ultimaLectura = { getonbrd: "2026-11-30T10:00:00.000Z" };
+    expect(ofertasDelResumen(e, ahora).map((o) => o.job.id)).toEqual(["sigue"]);
+  });
+
   it("una oferta que ya salió en un resumen no se repite", () => {
     const e = estado([{ id: "a", n: 80 }, { id: "b", n: 75 }]);
     marcarEnviadas(e, ofertasDelResumen(e, ahora).slice(0, 1), "resumen", ahora);

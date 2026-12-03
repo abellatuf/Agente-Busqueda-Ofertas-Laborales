@@ -5,7 +5,12 @@
  */
 import { criterios } from "../config/criterios.ts";
 import { recolectarHimalayas } from "./collectors/himalayas.ts";
+import { recolectarGetOnBrd } from "./collectors/getonbrd.ts";
 import { recolectarLinkedIn } from "./collectors/linkedin.ts";
+import { recolectarRemoteOk } from "./collectors/remoteok.ts";
+import { recolectarRemotive } from "./collectors/remotive.ts";
+import { recolectarWorkingNomads } from "./collectors/workingnomads.ts";
+import { recolectarWwr } from "./collectors/weworkremotely.ts";
 import { crearClienteImap } from "./email/imap.ts";
 import { leerEnv, leerEnvModelos } from "./env.ts";
 import { crearCadena } from "./llm/proveedores.ts";
@@ -27,6 +32,11 @@ function desdeLinkedIn(estado: Estado, ahora: Date): Date {
 function recolectores(estado: Estado, ahora: Date): Array<{ fuente: string; correr: () => Promise<ResultadoRecoleccion> }> {
   return [
     { fuente: "himalayas", correr: () => recolectarHimalayas({ busquedas: criterios.busquedas }) },
+    { fuente: "getonbrd", correr: () => recolectarGetOnBrd({ busquedas: criterios.busquedasGetOnBrd }) },
+    { fuente: "remotive", correr: () => recolectarRemotive() },
+    { fuente: "weworkremotely", correr: () => recolectarWwr() },
+    { fuente: "remoteok", correr: () => recolectarRemoteOk() },
+    { fuente: "workingnomads", correr: () => recolectarWorkingNomads() },
     {
       fuente: "linkedin",
       correr: async () => {
