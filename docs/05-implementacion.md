@@ -398,3 +398,8 @@ Aprobado por Abel el 2026-12-03. El horario sale de la Fase 4 (8:00 AR); queda a
 - **Fuente caída** (agregado, no estaba en la spec): un email único cuando una fuente cumple 3 días sin leerse bien. Límite: no avisa si la fuente no se leyó bien nunca.
 
 **Probado en local:** `estado.sh` contra un repo temporal (primera vez, guardar dos veces, recuperar igual, un solo commit, origen caído = error); la corrida diaria dos veces (0 nuevas en la segunda) y sin modelos (error, como corresponde). **Sin probar hasta el merge:** el workflow en Actions, el envío del email de error y el guardado contra GitHub, porque GitHub no deja correr un workflow nuevo que no está en la rama principal.
+
+**Primera corrida (2026-12-04, manual).** 6 de 7 fuentes, 267 ofertas, 75 pasan, 75 puntuadas con Claude en 8 pedidos, 8 alertas, estado guardado. **Get on Board: HTTP 403.** Desde una PC respondía 200 ese mismo día, y el día anterior respondía desde Actions; su API está detrás de Cloudflare. Probable bloqueo pasajero a las IPs de GitHub. No se intenta esquivarlo. Cambios:
+- `comun.ts` (`pedir`): reintentos opcionales ante 403, 429 y 5xx; Get on Board espera 30 s y 90 s. Si vuelve a fallar, el error dice si fue Cloudflare (encabezado `cf-mitigated`).
+- **Aviso de fuente caída:** cuenta desde la primera falla (`fallandoDesde` en el estado), no desde la última lectura buena. Antes, una fuente que nunca se leyó bien, como Get on Board en esta corrida, no avisaba nunca.
+- Si el bloqueo sigue, las opciones son escribirle a Get on Board o dejar la fuente; las decide Abel.

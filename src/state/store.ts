@@ -28,6 +28,8 @@ export interface Estado {
   jobs: Record<string, OfertaGuardada>;
   /** Última lectura exitosa de cada fuente (ISO), para no releer todo el buzón. */
   ultimaLectura?: Record<string, string>;
+  /** Desde cuándo falla cada fuente (ISO); se borra cuando vuelve a leerse sin errores. Sirve para avisar una caída (H7). */
+  fallandoDesde?: Record<string, string>;
   /** Pedidos a los modelos usados hoy, para respetar el presupuesto diario entre corridas (RNF-02). */
   usoModelos?: UsoDiario;
   /** Día (AAAA-MM-DD, hora Argentina) del último resumen semanal resuelto: enviado, o sin ofertas para enviar. */

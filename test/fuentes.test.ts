@@ -130,6 +130,22 @@ it("una fuente caída o con otro formato falla con un error claro, y collect.ts 
   }
 });
 
+it("Get on Board: reintenta un bloqueo pasajero y, si sigue, informa que fue Cloudflare", async () => {
+  const esperas: number[] = [];
+  const reintentos = { esperasMs: [30_000, 90_000], esperar: async (ms: number) => void esperas.push(ms) };
+  const respuestas = [403, 403, 200];
+  const impl = (async () =>
+    respuestas.shift() === 200 ? new Response(JSON.stringify({ data: [], meta: { total_pages: 1 } })) : new Response("", { status: 403, headers: { "cf-mitigated": "challenge" } })) as unknown as Fetch;
+  expect((await recolectarGetOnBrd({ busquedas: ["pm"], fetchImpl: impl, pausaMs: 0, reintentos })).errores).toEqual([]);
+  expect(esperas).toEqual([30_000, 90_000]);
+  const bloqueado = (async () => new Response("", { status: 403, headers: { "cf-mitigated": "challenge" } })) as unknown as Fetch;
+  await expect(recolectarGetOnBrd({ busquedas: ["pm"], fetchImpl: bloqueado, pausaMs: 0, reintentos })).rejects.toThrow("HTTP 403 (Cloudflare bloqueó el pedido: challenge)");
+  const noEncontrado = (async () => new Response("", { status: 404 })) as unknown as Fetch;
+  esperas.length = 0;
+  await expect(recolectarGetOnBrd({ busquedas: ["pm"], fetchImpl: noEncontrado, pausaMs: 0, reintentos })).rejects.toThrow("HTTP 404");
+  expect(esperas).toEqual([]); // un 404 no es pasajero: no se reintenta
+});
+
 it("al unificar, alcanza con que una fuente la dé por abierta a Argentina", () => {
   const job = (source: string, locationRestrictions: string[], cambios: Partial<Job> = {}): Job => ({ id: "x", source, url: `https://${source}.com/x`, title: "Product Manager", company: "Acme", description: "d", locationRestrictions, publishedAt: "2026-12-01T00:00:00.000Z", ...cambios });
   const wwr = job("weworkremotely", ["North America Only"], { workplace: "remoto" });

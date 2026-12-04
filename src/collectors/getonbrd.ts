@@ -5,7 +5,7 @@
  * y sacar las que ya no están publicadas (lo último se aplica en pipeline/seleccion.ts).
  */
 import { htmlATexto, idDeOferta, type Job } from "../job.ts";
-import { conJornada, convertir, pedir, type OpcionesFuente } from "./comun.ts";
+import { conJornada, convertir, pedir, type OpcionesFuente, type Reintentos } from "./comun.ts";
 import type { ResultadoRecoleccion } from "./tipos.ts";
 
 export const URL_GETONBRD = "https://www.getonbrd.com/api/v0/search/jobs";
@@ -64,13 +64,14 @@ export function aJobGetOnBrd(o: OfertaGetOnBrd): Job {
   };
 }
 
-export async function recolectarGetOnBrd(opciones: OpcionesFuente & { busquedas: readonly string[]; pausaMs?: number }): Promise<ResultadoRecoleccion> {
-  const { busquedas, fetchImpl, pausaMs = 500 } = opciones;
+export async function recolectarGetOnBrd(opciones: OpcionesFuente & { busquedas: readonly string[]; pausaMs?: number; reintentos?: Reintentos }): Promise<ResultadoRecoleccion> {
+  // El 2026-12-04 respondió 403 desde GitHub Actions (el día anterior, no): se reintenta, sin cambiar cómo se pide.
+  const { busquedas, fetchImpl, pausaMs = 500, reintentos = { esperasMs: [30_000, 90_000] } } = opciones;
   const crudas = new Map<string, OfertaGetOnBrd>();
   for (const q of busquedas) {
     for (let pagina = 1; pagina <= MAX_PAGINAS; pagina++) {
       const params = new URLSearchParams({ query: q, per_page: "50", page: String(pagina), expand: EXPANDIR });
-      const datos = (await (await pedir(`${URL_GETONBRD}?${params}`, fetchImpl)).json()) as { data?: OfertaGetOnBrd[]; meta?: { total_pages?: number } };
+      const datos = (await (await pedir(`${URL_GETONBRD}?${params}`, fetchImpl, reintentos)).json()) as { data?: OfertaGetOnBrd[]; meta?: { total_pages?: number } };
       if (!Array.isArray(datos.data)) throw new Error("respuesta inesperada: falta data");
       for (const o of datos.data) crudas.set(o.id, o);
       if (pagina >= (datos.meta?.total_pages ?? 1)) break;

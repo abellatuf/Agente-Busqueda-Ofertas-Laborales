@@ -93,6 +93,7 @@ async function main() {
       // RNF-05: una fuente caída no corta la corrida.
       console.error(`❌ ${fuente}: ${(e as Error).message}`);
       huboErrores = true;
+      estado.fallandoDesde = { [fuente]: ahora.toISOString(), ...estado.fallandoDesde };
       continue;
     }
     fuentesLeidas++;
@@ -103,7 +104,10 @@ async function main() {
       console.error(`⚠️  ${err}`);
       huboErrores = true;
     }
-    if (resultado.errores.length === 0) {
+    if (resultado.errores.length) {
+      estado.fallandoDesde = { [fuente]: ahora.toISOString(), ...estado.fallandoDesde };
+    } else {
+      if (estado.fallandoDesde) delete estado.fallandoDesde[fuente];
       estado.ultimaLectura = { ...estado.ultimaLectura, [fuente]: ahora.toISOString() };
     }
   }

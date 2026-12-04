@@ -17,11 +17,11 @@ export function tocaResumen(estado: Estado, ahora = new Date()): boolean {
 }
 
 /**
- * Fuentes que cumplen hoy 3 días sin una lectura sin errores. Se avisa ese día y no todos los siguientes:
+ * Fuentes que cumplen hoy 3 días fallando, desde la primera falla: también avisa una fuente que nunca se leyó bien. Se avisa ese día y no todos los siguientes:
  * una fuente caída no corta la corrida (RNF-05), pero tampoco puede quedar caída sin que Abel se entere.
  */
 export function fuentesCaidas(estado: Estado, ahora = new Date()): string[] {
-  return Object.entries(estado.ultimaLectura ?? {})
+  return Object.entries(estado.fallandoDesde ?? {})
     .filter(([, cuando]) => Math.round((ahora.getTime() - Date.parse(cuando)) / DIA) === 3)
     .map(([fuente]) => fuente);
 }

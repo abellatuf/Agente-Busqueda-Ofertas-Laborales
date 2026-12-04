@@ -91,7 +91,7 @@ describe("qué se guarda", () => {
 
 describe("avisos de falla", () => {
   it("avisa una fuente caída el tercer día y no los demás", () => {
-    const caidas = (dias: number) => fuentesCaidas({ ...estadoVacio(), ultimaLectura: { linkedin: hace(dias).toISOString() } }, ahora);
+    const caidas = (dias: number) => fuentesCaidas({ ...estadoVacio(), fallandoDesde: { linkedin: hace(dias).toISOString() } }, ahora);
     expect([0, 1, 2, 2.97, 3.03, 4, 10].map((d) => caidas(d).length)).toEqual([0, 0, 0, 1, 1, 0, 0]);
     expect(fuenteCaida("linkedin", "https://github.com/x").texto).toContain("LinkedIn no se lee bien hace 3 días");
   });

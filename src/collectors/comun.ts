@@ -6,10 +6,29 @@ export interface OpcionesFuente {
   fetchImpl?: Fetch;
 }
 
-export async function pedir(url: string, fetchImpl: Fetch = fetch): Promise<Response> {
-  const res = await fetchImpl(url, { headers: { "User-Agent": "agente-ofertas (uso personal)" }, signal: AbortSignal.timeout(60_000) });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res;
+export interface Reintentos {
+  /** Esperas antes de cada reintento, en ms (ej.: [30_000, 90_000] = hasta 2 reintentos). */
+  esperasMs: readonly number[];
+  esperar?: (ms: number) => Promise<void>;
+}
+
+/** Respuestas que pueden ser pasajeras: un bloqueo o un límite de pedidos, o el servidor caído. */
+const PASAJERO = new Set([403, 429, 500, 502, 503, 504]);
+
+function errorHttp(res: Response): Error {
+  // Cloudflare marca así sus bloqueos: sirve para saber que no es un error del agente ni de la API.
+  const cloudflare = res.headers.get("cf-mitigated");
+  return new Error(`HTTP ${res.status}${cloudflare ? ` (Cloudflare bloqueó el pedido: ${cloudflare})` : ""}`);
+}
+
+export async function pedir(url: string, fetchImpl: Fetch = fetch, reintentos?: Reintentos): Promise<Response> {
+  const esperas = reintentos?.esperasMs ?? [];
+  for (let intento = 0; ; intento++) {
+    const res = await fetchImpl(url, { headers: { "User-Agent": "agente-ofertas (uso personal)" }, signal: AbortSignal.timeout(60_000) });
+    if (res.ok) return res;
+    if (!PASAJERO.has(res.status) || intento >= esperas.length) throw errorHttp(res);
+    await (reintentos?.esperar ?? ((ms) => new Promise<void>((r) => setTimeout(r, ms))))(esperas[intento]!);
+  }
 }
 
 /**
