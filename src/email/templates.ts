@@ -147,6 +147,30 @@ ${tarjetaHtml(o, ahora)}`);
   return { asunto, html, texto };
 }
 
+/**
+ * HU-10, ajustado por Abel el 2026-12-04: todas las alertas del día en un solo email, agrupadas por empresa
+ * (antes, 3 ofertas de Alpaca llegaron en 3 emails). La empresa con la mejor oferta va primero. Sin ofertas → undefined.
+ */
+export function alertasDelDia(ofertas: OfertaParaEmail[], opciones: { ahora?: Date; prueba?: boolean } = {}): MensajeAMiMismo | undefined {
+  if (ofertas.length <= 1) return ofertas[0] && alertaInmediata(ofertas[0], opciones);
+  const ahora = opciones.ahora ?? new Date();
+  const grupos = new Map<string, OfertaParaEmail[]>();
+  for (const o of [...ofertas].sort((a, b) => b.score.score - a.score.score)) {
+    const clave = o.job.company.trim().toLowerCase();
+    grupos.set(clave, [...(grupos.get(clave) ?? []), o]);
+  }
+  const empresas = [...grupos.values()].map((g) => g[0]!.job.company.trim());
+  const prefijo = opciones.prueba ? "[Prueba] " : "";
+  const asunto = `${prefijo}⭐ ${ofertas.length} ofertas excelentes hoy · ${empresas.slice(0, 3).join(", ")}${empresas.length > 3 ? ` y ${empresas.length - 3} más` : ""}`;
+  const intro = "Aparecieron hoy ofertas excelentes para tu perfil, agrupadas por empresa: si te interesan, aplicá entre los primeros. También van a estar en el resumen del lunes.";
+  const titulo = (g: OfertaParaEmail[]) => `${g[0]!.job.company.trim()}${g.length > 1 ? ` · ${g.length} ofertas` : ""}`;
+  const texto = [asunto, "", intro, ...[...grupos.values()].flatMap((g) => ["", `== ${titulo(g)} ==`, "", g.map((o) => tarjetaTexto(o, ahora)).join("\n\n")])].join("\n");
+  const html = pagina(asunto, `<h1 style="font-size:20px;margin:0 0 4px">⭐ ${ofertas.length} ofertas excelentes</h1>
+<p style="color:${COLOR.suave};margin:0 0 16px">${escapar(intro)}</p>
+${[...grupos.values()].map((g) => `<h2 style="font-size:16px;margin:18px 0 8px">${escapar(titulo(g))}</h2>\n${g.map((o) => tarjetaHtml(o, ahora)).join("\n")}`).join("\n")}`);
+  return { asunto, html, texto };
+}
+
 /** HU-11 CA2: la corrida falló por completo. */
 export function errorDeCorrida(e: { motivo: string; urlCorrida?: string }): MensajeAMiMismo {
   const asunto = "❌ El agente de ofertas falló";

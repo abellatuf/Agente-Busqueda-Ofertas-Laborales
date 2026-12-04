@@ -424,5 +424,5 @@ Aprobado por Abel el 2026-12-03. El horario sale de la Fase 4 (8:00 AR); queda a
 **Lo que surge**
 - **Precisión de las alertas:** 8 de 8. El umbral de 90 no parece demasiado bajo; con más semanas se verá si es demasiado alto (lo que quedó en 85–89).
 - **Ofertas en las que ya aplicó:** el agente no lo sabe, así que se las vuelve a mandar. Es el registro de seguimiento (HU-13, corte 2): conviene adelantarlo al H8.
-- **Una alerta por oferta:** 3 de Alpaca llegaron en 3 emails. Abel pregunta por qué no vienen juntas. Propuesta: un solo email de alertas por corrida, agrupado por empresa. Cambia el formato aprobado en el H6: falta su OK.
+- **Una alerta por oferta:** 3 de Alpaca llegaron en 3 emails. Abel pregunta por qué no vienen juntas. **Aprobado por Abel el 2026-12-04** (HU-10 CA3): un solo email por corrida, agrupado por empresa. `alertasDelDia` en `templates.ts`; con una sola oferta, el formato de siempre. En la rama; se mergea después de las 3 corridas del H7.
 - **Himalayas y LinkedIn:** muchas ofertas de Himalayas también están publicadas en LinkedIn, donde Abel ya las ve o ya aplicó. El agente une la misma oferta solo si llegó en una alerta de LinkedIn.

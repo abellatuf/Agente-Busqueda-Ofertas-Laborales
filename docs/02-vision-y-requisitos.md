@@ -91,6 +91,7 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-12 CA2 (dudosas ac
 **Como** Abel, **quiero** enterarme el mismo día de una oferta excelente, **para** aplicar entre los primeros.
 - CA1: Se envía el día en que aparece una oferta con score ≥ 90 (y no preliminar).
 - CA2: Esa oferta igual aparece en el resumen semanal.
+- CA3 _(2026-12-04, pedido de Abel)_: Todas las alertas de una corrida llegan en un solo email, agrupadas por empresa; la empresa con la mejor oferta va primero.
 
 ### HU-11 · Corrida automática
 **Como** Abel, **quiero** que el agente corra solo todos los días, **para** no tener que acordarme.

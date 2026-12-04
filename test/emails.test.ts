@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertaInmediata, antiguedad, errorDeCorrida, minutosDeLectura, resumenSemanal, type OfertaParaEmail } from "../src/email/templates.ts";
+import { alertaInmediata, alertasDelDia, antiguedad, errorDeCorrida, minutosDeLectura, resumenSemanal, type OfertaParaEmail } from "../src/email/templates.ts";
 import type { Job } from "../src/job.ts";
 import type { JobScore } from "../src/pipeline/scoring.ts";
 import { marcarEnviadas, mejoresPuntuadas, ofertasDelResumen, ofertasParaAlertar } from "../src/pipeline/seleccion.ts";
@@ -172,6 +172,22 @@ describe("plantillas", () => {
     expect(alertaInmediata(oferta("a", 96)).asunto).toBe("⭐ 96 · Product Manager a — Empresa");
     expect(alertaInmediata(oferta("a", 96), { prueba: true }).asunto).toMatch(/^\[Prueba\] ⭐/);
     expect(resumenSemanal([oferta("a", 80)], { ahora, prueba: true })!.asunto).toMatch(/^\[Prueba\] 🗂️ 1 oferta /);
+  });
+
+  it("alertas del día: un solo email, agrupadas por empresa, la mejor empresa primero", () => {
+    const de = (id: string, n: number, company: string) => {
+      const o = oferta(id, n);
+      o.job.company = company;
+      return o;
+    };
+    const m = alertasDelDia([de("m", 90, "Alpaca"), de("a", 92, "ASAPP"), de("t", 91, "Alpaca "), de("j", 90, "Jeeves"), de("c", 90, "CookUnity")], { ahora })!;
+    expect(m.asunto).toBe("⭐ 5 ofertas excelentes hoy · ASAPP, Alpaca, Jeeves y 1 más");
+    expect(m.texto).toContain("== Alpaca · 2 ofertas ==");
+    expect(m.texto.indexOf("[92]")).toBeLessThan(m.texto.indexOf("[91]"));
+    expect(m.texto.indexOf("[91]")).toBeLessThan(m.texto.indexOf("Product Manager m"));
+    expect(m.html.match(/<h2/g)).toHaveLength(4);
+    expect(alertasDelDia([de("a", 95, "ASAPP")], { ahora })!.asunto).toBe("⭐ 95 · Product Manager a — ASAPP"); // una sola: el formato de siempre
+    expect(alertasDelDia([], { ahora })).toBeUndefined();
   });
 
   it("error: motivo y link a la corrida (HU-11 CA2)", () => {

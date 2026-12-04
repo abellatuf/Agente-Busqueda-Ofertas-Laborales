@@ -2,8 +2,8 @@
  * H6 · `npm run digest`: arma los emails a partir del estado (data/jobs.json) y los envía a tu propia cuenta.
  *   npm run digest -- --preview            → escribe preview/*.html y *.txt, sin enviar nada
  *   npm run digest -- --preview --ejemplo  → lo mismo con un estado de ejemplo (6 ofertas del set de evaluación)
- *   npm run digest -- --prueba             → envía un resumen y una alerta marcados [Prueba] con las mejores puntuadas
- *   npm run digest -- --alertas            → envía las alertas pendientes (score ≥ 90, no preliminar) — HU-10
+ *   npm run digest -- --prueba             → envía un resumen y un email de alertas marcados [Prueba] con las mejores puntuadas
+ *   npm run digest -- --alertas            → envía las alertas pendientes (score ≥ 90, no preliminar), todas en un email — HU-10
  *   npm run digest -- --resumen            → envía el resumen semanal si hay ofertas ≥ 70 — HU-09
  *   npm run digest -- --diaria             → la corrida automática (H7): alertas, resumen si toca (lunes) y fuentes caídas
  *   npm run digest -- --error corrida.log  → avisa que la corrida falló, con los errores del log — HU-11
@@ -12,7 +12,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { crearEnviador, crearTransporteGmail, type MensajeAMiMismo } from "./email/smtp.ts";
-import { alertaInmediata, errorDeCorrida, fuenteCaida, motivoDelLog, resumenSemanal } from "./email/templates.ts";
+import { alertasDelDia, errorDeCorrida, fuenteCaida, motivoDelLog, resumenSemanal } from "./email/templates.ts";
 import { leerEnvGmail } from "./env.ts";
 import { fechaArgentina } from "./llm/cadena.ts";
 import { fuentesCaidas, tocaResumen } from "./pipeline/diaria.ts";
@@ -31,7 +31,7 @@ async function previsualizar(): Promise<void> {
   const mejores = mejoresPuntuadas(estado, cuando);
   const mensajes: Record<string, MensajeAMiMismo | undefined> = {
     resumen: resumenSemanal(ofertasDelResumen(estado, cuando), { ahora: cuando }),
-    alerta: mejores[0] && alertaInmediata(ofertasParaAlertar(estado, cuando)[0] ?? mejores[0], { ahora: cuando }),
+    alerta: alertasDelDia(ofertasParaAlertar(estado, cuando).length ? ofertasParaAlertar(estado, cuando) : mejores.slice(0, 3), { ahora: cuando }),
     error: errorDeCorrida({ motivo: "Ningún modelo pudo responder: gemini: cuota diaria agotada (ejemplo)", urlCorrida: "https://github.com/" }),
   };
   await mkdir(CARPETA_PREVIEW, { recursive: true });
@@ -70,19 +70,19 @@ async function enviar(): Promise<void> {
     const mejores = mejoresPuntuadas(estado, ahora);
     if (!mejores.length) throw new Error("No hay ofertas puntuadas en el estado: corré antes `npm run collect -- --puntuar`.");
     await enviarUno(resumenSemanal(mejores, { ahora, prueba: true })!);
-    await enviarUno(alertaInmediata(mejores[0]!, { ahora, prueba: true }));
+    await enviarUno(alertasDelDia(mejores.slice(0, 3), { ahora, prueba: true })!);
     return;
   }
 
   const diaria = args.has("--diaria");
   if (diaria || args.has("--alertas")) {
     const alertas = ofertasParaAlertar(estado, ahora);
-    for (const o of alertas) {
-      await enviarUno(alertaInmediata(o, { ahora }));
-      marcarEnviadas(estado, [o], "alerta", ahora);
-      await guardarEstado(estado); // después de cada envío: si el siguiente falla, este no se repite
-    }
-    if (!alertas.length) console.log("Alertas: ninguna oferta nueva con 90 o más.");
+    const m = alertasDelDia(alertas, { ahora }); // todas en un solo email (pedido de Abel, 2026-12-04)
+    if (m) {
+      await enviarUno(m);
+      marcarEnviadas(estado, alertas, "alerta", ahora);
+      await guardarEstado(estado); // si después falla el resumen, las alertas no se repiten
+    } else console.log("Alertas: ninguna oferta nueva con 90 o más.");
   }
   if (args.has("--resumen") || (diaria && tocaResumen(estado, ahora))) {
     const ofertas = ofertasDelResumen(estado, ahora);
