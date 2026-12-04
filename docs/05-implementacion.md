@@ -405,3 +405,24 @@ Aprobado por Abel el 2026-12-03. El horario sale de la Fase 4 (8:00 AR); queda a
 - Si el bloqueo sigue, las opciones son escribirle a Get on Board o dejar la fuente; las decide Abel.
 
 **Fallo forzado (2026-12-04, Abel):** la corrida terminó en rojo, como corresponde. Llegó el email de error (confirmado por Abel): criterio de aceptación cumplido.
+
+## H8 · Primeros datos (2026-12-04, durante las corridas del H7)
+
+**Opinión de Abel sobre las 8 alertas de la primera corrida: 8 de 8 le sirven.**
+
+| Alerta | Puntaje | Abel |
+|---|---|---|
+| ASAPP · Senior PM, Messaging Platform & AI Services | 92 | Buena |
+| Jeeves · Senior PM, Credit | 90 | Bien; suma que mencione el dominio bancario |
+| Alpaca · PM, Margin & Risk (Prime) | 90 | Bien |
+| Alpaca · PM, Market Data | 90 | Bien |
+| Alpaca · PM, Trading (Prime) | 90 | Bien |
+| CookUnity · Sr. PM, Revenue Engine | 90 | Bien. Ya se había postulado por LinkedIn, sin entrevista |
+| OneClick Data · Platform Product Owner | 90 | Bien. Ya se había postulado por LinkedIn: entrevista y rechazo sin explicación |
+| Astra Group · PO Senior Product CX | 90 | Buen filtro |
+
+**Lo que surge**
+- **Precisión de las alertas:** 8 de 8. El umbral de 90 no parece demasiado bajo; con más semanas se verá si es demasiado alto (lo que quedó en 85–89).
+- **Ofertas en las que ya aplicó:** el agente no lo sabe, así que se las vuelve a mandar. Es el registro de seguimiento (HU-13, corte 2): conviene adelantarlo al H8.
+- **Una alerta por oferta:** 3 de Alpaca llegaron en 3 emails. Abel pregunta por qué no vienen juntas. Propuesta: un solo email de alertas por corrida, agrupado por empresa. Cambia el formato aprobado en el H6: falta su OK.
+- **Himalayas y LinkedIn:** muchas ofertas de Himalayas también están publicadas en LinkedIn, donde Abel ya las ve o ya aplicó. El agente une la misma oferta solo si llegó en una alerta de LinkedIn.

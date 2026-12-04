@@ -141,6 +141,7 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-12-04 | 5 | **Primera corrida diaria** (manual, log de Abel): 267 ofertas, 75 pasan, Claude puntuó las 75 en 8 pedidos, 8 alertas enviadas, estado guardado en la rama `estado`. **Get on Board respondió HTTP 403** (el día anterior, desde Actions, respondía; desde una PC, sí). Probable bloqueo de Cloudflare a las IPs de GitHub. En la rama: 2 reintentos con espera, el error dice si bloqueó Cloudflare, y el aviso de fuente caída cuenta desde la primera falla (antes no avisaba una fuente que nunca se leyó bien). 173 tests en verde. |
 | 2026-12-04 | 5 | **Fallo forzado** (Abel): la corrida terminó en rojo y **llegó el email de error** (confirmado por Abel). |
 | 2026-12-04 | 5 | Abel aprueba el **merge a main** del arreglo de Get on Board. |
+| 2026-12-04 | 5 | **Primera opinión de Abel sobre alertas reales (arranque del H8):** las 8 le sirven (8 de 8). En 2 ya se había postulado por LinkedIn: OneClick Data (entrevista, rechazado) y CookUnity (sin respuesta). Pide que las alertas de una misma empresa lleguen juntas, y nota que las ofertas de Himalayas también están en LinkedIn. Ver la Fase 5. |
 
 ### Próximo paso
 
