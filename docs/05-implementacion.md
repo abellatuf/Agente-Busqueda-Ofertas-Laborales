@@ -26,7 +26,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H5 · Scoring | ✅ Cerrado el 2026-11-27 | |
 | H6 · Emails | ✅ Cerrado el 2026-12-03 | Formato aprobado por Abel |
 | H9 · Fuentes nuevas | ✅ Cerrado el 2026-12-03 | Verificado en Actions: 75 de 331 pasan; 160 tests |
-| H7 · Puesta en marcha | 🟡 En main desde el 2026-12-04 | Faltan el fallo forzado y 3 corridas seguidas; 172 tests |
+| H7 · Puesta en marcha | 🟡 En main desde el 2026-12-04 | Email de error verificado; faltan 3 corridas seguidas |
 | H8 · Validación | ⏳ | |
 
 ## H0 · Esqueleto y conexiones
@@ -404,4 +404,4 @@ Aprobado por Abel el 2026-12-03. El horario sale de la Fase 4 (8:00 AR); queda a
 - **Aviso de fuente caída:** cuenta desde la primera falla (`fallandoDesde` en el estado), no desde la última lectura buena. Antes, una fuente que nunca se leyó bien, como Get on Board en esta corrida, no avisaba nunca.
 - Si el bloqueo sigue, las opciones son escribirle a Get on Board o dejar la fuente; las decide Abel.
 
-**Fallo forzado (2026-12-04, Abel):** la corrida terminó en rojo, como corresponde. Falta confirmar que llegó el email de error (criterio de aceptación del H7).
+**Fallo forzado (2026-12-04, Abel):** la corrida terminó en rojo, como corresponde. Llegó el email de error (confirmado por Abel): criterio de aceptación cumplido.
