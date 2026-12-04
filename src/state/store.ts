@@ -11,6 +11,15 @@ import { unificar } from "../pipeline/dedupe.ts";
 import type { ResultadoFiltro } from "../pipeline/hard-filters.ts";
 import type { JobScore } from "../pipeline/scoring.ts";
 
+/** H10 · HU-13: qué hizo Abel con la oferta. */
+export type EtapaSeguimiento = "aplique" | "entrevista" | "rechazado" | "oferta" | "descarto";
+export interface EventoSeguimiento {
+  etapa: EtapaSeguimiento;
+  /** Fecha del email en que lo respondió (ISO). */
+  fecha: string;
+  motivo?: string;
+}
+
 export interface OfertaGuardada {
   job: Job;
   firstSeenAt: string;
@@ -21,6 +30,10 @@ export interface OfertaGuardada {
   score?: JobScore;
   /** Cuándo salió en cada email (H6): no se repite en otro resumen ni en otra alerta. */
   enviado?: { resumen?: string; alerta?: string };
+  /** H10: número corto que identifica la oferta en los emails (#12). Se asigna la primera vez que sale en uno. */
+  codigo?: number;
+  /** H10: lo que Abel registró respondiendo los emails, en orden. Con seguimiento, la oferta no vuelve a salir. */
+  seguimiento?: EventoSeguimiento[];
 }
 
 export interface Estado {
@@ -34,6 +47,12 @@ export interface Estado {
   usoModelos?: UsoDiario;
   /** Día (AAAA-MM-DD, hora Argentina) del último resumen semanal resuelto: enviado, o sin ofertas para enviar. */
   ultimoResumen?: string;
+  /** H10: próximo código libre para las ofertas (empieza en 1). */
+  proximoCodigo?: number;
+  /** H10: Message-ID de las respuestas ya procesadas → fecha del email (se guardan 60 días). */
+  respuestasLeidas?: Record<string, string>;
+  /** H10: última lectura sin errores de la carpeta Enviados (ISO). */
+  ultimaLecturaRespuestas?: string;
 }
 
 export const RUTA_POR_DEFECTO = new URL("../../data/jobs.json", import.meta.url);

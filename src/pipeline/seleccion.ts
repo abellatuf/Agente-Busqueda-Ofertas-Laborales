@@ -5,7 +5,7 @@
 import { criterios } from "../../config/criterios.ts";
 import type { OfertaParaEmail } from "../email/templates.ts";
 import { nombreFuente } from "../fuentes.ts";
-import type { Estado, OfertaGuardada } from "../state/store.ts";
+import type { Estado, EtapaSeguimiento, OfertaGuardada } from "../state/store.ts";
 
 export const MAXIMO_EN_RESUMEN = 10;
 const DIA = 24 * 60 * 60 * 1000;
@@ -32,8 +32,11 @@ const paraEmail = (e: Estado) => (o: OfertaGuardada): OfertaParaEmail => ({
   job: o.job,
   score: o.score!,
   advertencias: [...avisoDesaparecida(o, e), ...(o.filtro?.advertencias ?? [])],
+  ...(o.codigo !== undefined ? { codigo: o.codigo } : {}),
 });
-const puntuadas = (e: Estado, ahora: Date) => Object.values(e.jobs).filter((o) => o.filtro?.pasa && o.score && !vencida(o, ahora) && !fueraDeGetOnBrd(o, e, ahora));
+/** H10 · HU-13 CA3: lo que Abel ya registró (aplicó, descartó…) no vuelve a salir. */
+const conSeguimiento = (o: OfertaGuardada) => Boolean(o.seguimiento?.length);
+const puntuadas = (e: Estado, ahora: Date) => Object.values(e.jobs).filter((o) => o.filtro?.pasa && o.score && !conSeguimiento(o) && !vencida(o, ahora) && !fueraDeGetOnBrd(o, e, ahora));
 const porScore = (a: OfertaGuardada, b: OfertaGuardada) => b.score!.score - a.score!.score || a.firstSeenAt.localeCompare(b.firstSeenAt);
 
 /** Siguen publicadas: vistas en la última semana. Las de LinkedIn llegan una sola vez por alerta, así que no tienen límite de días. */
@@ -45,7 +48,7 @@ const vigente = (o: OfertaGuardada, ahora: Date) => o.job.source === "linkedin" 
  */
 export function colaDePuntaje(estado: Estado, ahora = new Date()): Array<{ job: OfertaGuardada["job"]; advertencias: string[] }> {
   return Object.values(estado.jobs)
-    .filter((o) => o.filtro?.pasa && (!o.score || (o.score.preliminary && o.job.description)) && vigente(o, ahora) && !vencida(o, ahora) && !fueraDeGetOnBrd(o, estado, ahora))
+    .filter((o) => o.filtro?.pasa && !conSeguimiento(o) && (!o.score || (o.score.preliminary && o.job.description)) && vigente(o, ahora) && !vencida(o, ahora) && !fueraDeGetOnBrd(o, estado, ahora))
     .map((o) => ({ job: o.job, advertencias: o.filtro!.advertencias }));
 }
 
@@ -80,4 +83,53 @@ export function marcarEnviadas(estado: Estado, ofertas: OfertaParaEmail[], tipo:
     const g = estado.jobs[o.job.id];
     if (g) g.enviado = { ...g.enviado, [tipo]: ahora.toISOString() };
   }
+}
+
+/**
+ * H10 · Códigos de las ofertas (#12). Primero numera las que ya salieron en un email sin código (las alertas del
+ * 2026-12-04, enviadas antes del H10), por orden de envío; después las que van a salir ahora, en el orden del email.
+ * El código queda guardado: la misma oferta conserva su número en todos los emails.
+ */
+export function asignarCodigos(estado: Estado, ofertas: OfertaParaEmail[] = []): void {
+  const primerEnvio = (o: OfertaGuardada) => [o.enviado?.alerta, o.enviado?.resumen].filter(Boolean).sort()[0]!;
+  const yaEnviadas = Object.values(estado.jobs)
+    .filter((o) => o.codigo === undefined && (o.enviado?.alerta || o.enviado?.resumen))
+    .sort((a, b) => primerEnvio(a).localeCompare(primerEnvio(b)) || a.job.id.localeCompare(b.job.id));
+  const nuevas = ofertas.map((o) => estado.jobs[o.job.id]).filter((o): o is OfertaGuardada => o !== undefined && o.codigo === undefined);
+  for (const o of [...yaEnviadas, ...nuevas]) {
+    if (o.codigo !== undefined) continue; // podía estar en las dos listas
+    estado.proximoCodigo ??= 1;
+    o.codigo = estado.proximoCodigo++;
+  }
+  for (const o of ofertas) {
+    const codigo = estado.jobs[o.job.id]?.codigo;
+    if (codigo !== undefined) o.codigo = codigo;
+  }
+}
+
+const NOMBRES: Record<EtapaSeguimiento, [string, string]> = {
+  aplique: ["aplicada", "aplicadas"],
+  entrevista: ["entrevista", "entrevistas"],
+  oferta: ["oferta recibida", "ofertas recibidas"],
+  rechazado: ["rechazo", "rechazos"],
+  descarto: ["descartada", "descartadas"],
+};
+
+/**
+ * H10 · HU-13 CA4: la línea del embudo para el resumen del lunes. Cuenta ofertas distintas por etapa registrada,
+ * en los últimos 7 días y desde el primer registro. Sin registros → undefined (no se muestra la línea).
+ */
+export function embudo(estado: Estado, ahora = new Date()): string | undefined {
+  const eventos = Object.values(estado.jobs).flatMap((o) => (o.seguimiento ?? []).map((e) => ({ id: o.job.id, ...e })));
+  if (!eventos.length) return undefined;
+  const contar = (lista: typeof eventos) => {
+    const partes = (Object.keys(NOMBRES) as EtapaSeguimiento[]).flatMap((etapa) => {
+      const n = new Set(lista.filter((e) => e.etapa === etapa).map((e) => e.id)).size;
+      return n ? [`${n} ${NOMBRES[etapa][n === 1 ? 0 : 1]}`] : [];
+    });
+    return partes.length ? partes.join(" · ") : "nada registrado";
+  };
+  const semana = eventos.filter((e) => Date.parse(e.fecha) >= ahora.getTime() - 7 * DIA);
+  const desde = new Date(eventos.map((e) => e.fecha).sort()[0]!).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", timeZone: "America/Argentina/Buenos_Aires" });
+  return `Esta semana: ${contar(semana)}. Desde el ${desde}: ${contar(eventos)}.`;
 }

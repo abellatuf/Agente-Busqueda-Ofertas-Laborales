@@ -28,6 +28,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H9 · Fuentes nuevas | ✅ Cerrado el 2026-12-03 | Verificado en Actions: 75 de 331 pasan; 160 tests |
 | H7 · Puesta en marcha | 🟡 En main desde el 2026-12-04 | Email de error verificado; faltan 3 corridas seguidas |
 | H8 · Validación | ⏳ | |
+| H10 · Seguimiento del embudo (adelantado) | 🟡 Construido el 2026-12-04, en la rama | Se mergea después de las 3 corridas del H7; 183 tests |
 
 ## H0 · Esqueleto y conexiones
 
@@ -426,3 +427,16 @@ Aprobado por Abel el 2026-12-03. El horario sale de la Fase 4 (8:00 AR); queda a
 - **Ofertas en las que ya aplicó:** el agente no lo sabe, así que se las vuelve a mandar. Es el registro de seguimiento (HU-13, corte 2): conviene adelantarlo al H8.
 - **Una alerta por oferta:** 3 de Alpaca llegaron en 3 emails. Abel pregunta por qué no vienen juntas. **Aprobado por Abel el 2026-12-04** (HU-10 CA3): un solo email por corrida, agrupado por empresa. `alertasDelDia` en `templates.ts`; con una sola oferta, el formato de siempre. En la rama; se mergea después de las 3 corridas del H7.
 - **Himalayas y LinkedIn:** muchas ofertas de Himalayas también están publicadas en LinkedIn, donde Abel ya las ve o ya aplicó. El agente une la misma oferta solo si llegó en una alerta de LinkedIn.
+
+## H10 · Seguimiento del embudo (adelantado)
+
+Aprobado por Abel el 2026-12-04 (diseño en la Fase 3). Construido en la rama `h0-esqueleto`: no se mergea hasta después de la corrida del lunes 7, para que las 3 corridas del H7 prueben el mismo código.
+
+- `email/respuestas.ts`: interpreta las líneas `#código estado[: motivo]` (sin red) y las registra en el estado. Cada respuesta se procesa una vez (Message-ID).
+- `email/imap.ts` (`leerEnviadosAMiMismo`): lee Enviados en solo lectura. Los emails del propio agente también están ahí, pero no tienen `In-Reply-To`: se ignoran.
+- `pipeline/seleccion.ts`: `asignarCodigos` (primero las ya enviadas sin código, por fecha de envío) y `embudo`. Las ofertas con seguimiento no salen en alertas ni resúmenes, y no se vuelven a puntuar.
+- `digest.ts --diaria`: lee las respuestas antes de elegir qué enviar; si hay líneas que no entiende, manda el aviso. Si Gmail falla, sigue sin el seguimiento.
+- Las 8 alertas del 2026-12-04 reciben los códigos #1 a #8 en la primera corrida con el H10, y entran todas en el resumen del lunes (vista previa con el estado real).
+- El embudo cuenta ofertas distintas por estado registrado (no deduce estados: un "entrevista" sin "apliqué" no suma una aplicada).
+
+**Sin probar hasta el merge:** la lectura real de Enviados en Gmail. Se verifica con la primera respuesta de Abel.

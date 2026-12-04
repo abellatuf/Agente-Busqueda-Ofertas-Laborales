@@ -170,7 +170,7 @@ Por qué aplicar: <1–2 líneas conectadas con el perfil>
 → Ver oferta
 ```
 
-## Seguimiento del embudo (HU-13, H10) — _propuesto el 2026-12-04, falta el OK de Abel_
+## Seguimiento del embudo (HU-13, H10) — _aprobado por Abel el 2026-12-04_
 
 Abel eligió registrar lo que hace con cada oferta **respondiendo los emails del agente** (2026-12-04): no suma otra herramienta (HU-13 CA1) ni credenciales nuevas.
 
@@ -247,7 +247,7 @@ Abel eligió registrar lo que hace con cada oferta **respondiendo los emails del
 | HU-09, HU-10 | `email/*` |
 | HU-11 | `.github/workflows/daily.yml` + email de error |
 | HU-12 | `evals/` + `npm run eval` |
-| HU-13 | `email/respuestas.ts` + `email/imap.ts` + `state/store.ts` (H10, propuesto) |
+| HU-13 | `email/respuestas.ts` + `email/imap.ts` + `state/store.ts` (H10) |
 
 ## Preguntas abiertas
 

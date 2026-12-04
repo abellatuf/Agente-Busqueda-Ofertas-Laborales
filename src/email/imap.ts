@@ -82,6 +82,29 @@ export async function leerAlertasLinkedIn(
   }
 }
 
+/**
+ * H10 · Los emails que Abel se mandó a sí mismo desde `desde`, leídos de la carpeta Enviados (atributo \\Sent),
+ * en solo lectura. Que estén en Enviados prueba que salieron de su cuenta: alguien que se haga pasar por él no llega ahí.
+ * Incluye los del propio agente (también salen de su cuenta); se descartan después porque no responden a nada.
+ */
+export async function leerEnviadosAMiMismo(cliente: ImapFlow, usuario: string, desde: Date, maximo = 100): Promise<EmailAlerta[]> {
+  const carpeta = (await cliente.list()).find((c) => c.specialUse === "\\Sent")?.path;
+  if (!carpeta) throw new Error("no se encontró la carpeta Enviados");
+  const lock = await cliente.getMailboxLock(carpeta, { readOnly: true });
+  try {
+    const uids = ((await cliente.search({ to: usuario, since: desde }, { uid: true })) || []).sort((a, b) => a - b).slice(-maximo);
+    if (uids.length === 0) return [];
+    const emails: EmailAlerta[] = [];
+    for await (const m of cliente.fetch(uids, { uid: true, envelope: true, source: true }, { uid: true })) {
+      if (!m.source) continue;
+      emails.push({ uid: m.uid, fecha: new Date(m.envelope?.date ?? Date.now()).toISOString(), asunto: m.envelope?.subject ?? "", fuente: m.source });
+    }
+    return emails;
+  } finally {
+    lock.release();
+  }
+}
+
 /** Cuenta (sin abrir ni modificar) los emails de alertas de LinkedIn. */
 export async function contarAlertasLinkedIn(cliente: ImapFlow): Promise<ResumenAlertas> {
   const carpeta = await buscarCarpetaTodos(cliente);

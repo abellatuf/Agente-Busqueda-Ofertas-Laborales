@@ -12,7 +12,17 @@ export interface OfertaParaEmail {
   score: JobScore;
   /** Advertencias de los filtros duros (HU-06). */
   advertencias: string[];
+  /** H10: número para responder el email (#12). */
+  codigo?: number;
 }
+
+/** H10 · HU-13: cómo registrar qué hizo Abel con cada oferta. Solo si el email tiene códigos. */
+const AYUDA_SEGUIMIENTO = "Para registrar qué hiciste, respondé este email con una línea por oferta: #12 apliqué · #12 entrevista · #12 rechazado · #12 oferta · #12 descarto: motivo. Las que registres no vuelven a aparecer.";
+const conCodigos = (ofertas: OfertaParaEmail[]) => ofertas.some((o) => o.codigo !== undefined);
+const ayudaTexto = (ofertas: OfertaParaEmail[]) => (conCodigos(ofertas) ? ["", AYUDA_SEGUIMIENTO] : []);
+const ayudaHtml = (ofertas: OfertaParaEmail[]) =>
+  conCodigos(ofertas) ? `\n<p style="color:${COLOR.suave};font-size:13px;border-top:1px solid ${COLOR.borde};padding-top:10px;margin:16px 0 0">${escapar(AYUDA_SEGUIMIENTO)}</p>` : "";
+const codigoTexto = (o: OfertaParaEmail) => (o.codigo !== undefined ? `#${o.codigo} · ` : "");
 
 
 export function escapar(texto: string): string {
@@ -78,7 +88,7 @@ function tarjetaHtml(o: OfertaParaEmail, ahora: Date): string {
   if (s.preliminary) filas.push(`<div style="margin:4px 0;color:${COLOR.suave}">ℹ️ ${notaPreliminar(j)}</div>`);
   return `<div style="border:1px solid ${COLOR.borde};border-radius:8px;padding:14px 16px;margin:0 0 14px">
   <div style="font-size:16px;line-height:1.35">
-    <span style="display:inline-block;min-width:34px;padding:2px 6px;margin-right:6px;border-radius:6px;background:${colorDelScore(s.score)};color:#fff;font-weight:700;text-align:center">${etiquetaScore(s)}</span>
+    ${o.codigo !== undefined ? `<span style="color:${COLOR.suave};font-weight:600;margin-right:6px">#${o.codigo}</span>` : ""}<span style="display:inline-block;min-width:34px;padding:2px 6px;margin-right:6px;border-radius:6px;background:${colorDelScore(s.score)};color:#fff;font-weight:700;text-align:center">${etiquetaScore(s)}</span>
     <strong>${escapar(j.title)}</strong> — ${escapar(j.company)}
   </div>
   <div style="color:${COLOR.suave};font-size:13px;margin:4px 0 8px">${escapar(donde(j))} · ${escapar(nombreFuente(j.source))}${otros}</div>
@@ -90,7 +100,7 @@ function tarjetaHtml(o: OfertaParaEmail, ahora: Date): string {
 
 function tarjetaTexto(o: OfertaParaEmail, ahora: Date): string {
   const { job: j, score: s } = o;
-  const lineas = [`[${etiquetaScore(s)}] ${j.title} — ${j.company} · ${donde(j)} · ${nombreFuente(j.source)}`];
+  const lineas = [`${codigoTexto(o)}[${etiquetaScore(s)}] ${j.title} — ${j.company} · ${donde(j)} · ${nombreFuente(j.source)}`];
   const edad = antiguedad(j, ahora);
   if (edad) lineas.push(edad);
   if (s.productCultureSignals.length) lineas.push(`✅ ${s.productCultureSignals.join(" · ")}`);
@@ -118,7 +128,7 @@ export function minutosDeLectura(texto: string): number {
 const fechaCorta = (d: Date) => d.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", timeZone: "America/Argentina/Buenos_Aires" });
 
 /** HU-09: hasta 10 ofertas con score ≥ 70, ya ordenadas por score. Sin ofertas → undefined (CA3: no se envía). */
-export function resumenSemanal(ofertas: OfertaParaEmail[], opciones: { ahora?: Date; prueba?: boolean } = {}): MensajeAMiMismo | undefined {
+export function resumenSemanal(ofertas: OfertaParaEmail[], opciones: { ahora?: Date; prueba?: boolean; embudo?: string } = {}): MensajeAMiMismo | undefined {
   if (ofertas.length === 0) return undefined;
   const ahora = opciones.ahora ?? new Date();
   const prefijo = opciones.prueba ? "[Prueba] " : "";
@@ -127,10 +137,11 @@ export function resumenSemanal(ofertas: OfertaParaEmail[], opciones: { ahora?: D
   const tarjetas = ofertas.map((o) => tarjetaTexto(o, ahora));
   const minutos = minutosDeLectura(tarjetas.join("\n"));
   const intro = `Las mejores de la semana, ordenadas por puntaje (de 0 a 100). Lectura: ~${minutos} min.`;
-  const texto = [asunto, "", intro, "", tarjetas.join("\n\n")].join("\n");
+  const embudo = opciones.embudo ? `📊 ${opciones.embudo}` : undefined; // H10 · HU-13 CA4
+  const texto = [asunto, "", intro, ...(embudo ? [embudo] : []), "", tarjetas.join("\n\n"), ...ayudaTexto(ofertas)].join("\n");
   const html = pagina(asunto, `<h1 style="font-size:20px;margin:0 0 4px">${escapar(cuantas)} para aplicar esta semana</h1>
-<p style="color:${COLOR.suave};margin:0 0 16px">${escapar(intro)}</p>
-${ofertas.map((o) => tarjetaHtml(o, ahora)).join("\n")}`);
+<p style="color:${COLOR.suave};margin:0 0 ${embudo ? 6 : 16}px">${escapar(intro)}</p>
+${embudo ? `<p style="margin:0 0 16px">${escapar(embudo)}</p>\n` : ""}${ofertas.map((o) => tarjetaHtml(o, ahora)).join("\n")}${ayudaHtml(ofertas)}`);
   return { asunto, html, texto };
 }
 
@@ -140,10 +151,10 @@ export function alertaInmediata(o: OfertaParaEmail, opciones: { ahora?: Date; pr
   const prefijo = opciones.prueba ? "[Prueba] " : "";
   const asunto = `${prefijo}⭐ ${o.score.score} · ${o.job.title} — ${o.job.company}`;
   const intro = "Apareció hoy una oferta excelente para tu perfil: si te interesa, aplicá entre los primeros. También va a estar en el resumen del lunes.";
-  const texto = [asunto, "", intro, "", tarjetaTexto(o, ahora)].join("\n");
+  const texto = [asunto, "", intro, "", tarjetaTexto(o, ahora), ...ayudaTexto([o])].join("\n");
   const html = pagina(asunto, `<h1 style="font-size:20px;margin:0 0 4px">⭐ Oferta excelente</h1>
 <p style="color:${COLOR.suave};margin:0 0 16px">${escapar(intro)}</p>
-${tarjetaHtml(o, ahora)}`);
+${tarjetaHtml(o, ahora)}${ayudaHtml([o])}`);
   return { asunto, html, texto };
 }
 
@@ -164,10 +175,21 @@ export function alertasDelDia(ofertas: OfertaParaEmail[], opciones: { ahora?: Da
   const asunto = `${prefijo}⭐ ${ofertas.length} ofertas excelentes hoy · ${empresas.slice(0, 3).join(", ")}${empresas.length > 3 ? ` y ${empresas.length - 3} más` : ""}`;
   const intro = "Aparecieron hoy ofertas excelentes para tu perfil, agrupadas por empresa: si te interesan, aplicá entre los primeros. También van a estar en el resumen del lunes.";
   const titulo = (g: OfertaParaEmail[]) => `${g[0]!.job.company.trim()}${g.length > 1 ? ` · ${g.length} ofertas` : ""}`;
-  const texto = [asunto, "", intro, ...[...grupos.values()].flatMap((g) => ["", `== ${titulo(g)} ==`, "", g.map((o) => tarjetaTexto(o, ahora)).join("\n\n")])].join("\n");
+  const texto = [asunto, "", intro, ...[...grupos.values()].flatMap((g) => ["", `== ${titulo(g)} ==`, "", g.map((o) => tarjetaTexto(o, ahora)).join("\n\n")]), ...ayudaTexto(ofertas)].join("\n");
   const html = pagina(asunto, `<h1 style="font-size:20px;margin:0 0 4px">⭐ ${ofertas.length} ofertas excelentes</h1>
 <p style="color:${COLOR.suave};margin:0 0 16px">${escapar(intro)}</p>
-${[...grupos.values()].map((g) => `<h2 style="font-size:16px;margin:18px 0 8px">${escapar(titulo(g))}</h2>\n${g.map((o) => tarjetaHtml(o, ahora)).join("\n")}`).join("\n")}`);
+${[...grupos.values()].map((g) => `<h2 style="font-size:16px;margin:18px 0 8px">${escapar(titulo(g))}</h2>\n${g.map((o) => tarjetaHtml(o, ahora)).join("\n")}`).join("\n")}${ayudaHtml(ofertas)}`);
+  return { asunto, html, texto };
+}
+
+/** H10 · HU-13 CA5: líneas de una respuesta que no se pudieron registrar. */
+export function respuestasNoEntendidas(lineas: string[]): MensajeAMiMismo {
+  const asunto = `❓ No entendí ${lineas.length === 1 ? "una línea" : `${lineas.length} líneas`} de tu respuesta`;
+  const intro = "Estas líneas no quedaron registradas. Respondé este email con la línea corregida, por ejemplo: #12 apliqué. Estados: apliqué, entrevista, rechazado, oferta, descarto (con un motivo opcional después de los dos puntos).";
+  const texto = [asunto, "", intro, "", ...lineas.map((l) => `• ${l}`)].join("\n");
+  const html = pagina(asunto, `<h1 style="font-size:20px;margin:0 0 4px">${escapar(asunto)}</h1>
+<p style="color:${COLOR.suave};margin:0 0 16px">${escapar(intro)}</p>
+<ul>${lineas.map((l) => `<li><code>${escapar(l)}</code></li>`).join("")}</ul>`);
   return { asunto, html, texto };
 }
 

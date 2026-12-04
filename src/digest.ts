@@ -5,19 +5,21 @@
  *   npm run digest -- --prueba             → envía un resumen y un email de alertas marcados [Prueba] con las mejores puntuadas
  *   npm run digest -- --alertas            → envía las alertas pendientes (score ≥ 90, no preliminar), todas en un email — HU-10
  *   npm run digest -- --resumen            → envía el resumen semanal si hay ofertas ≥ 70 — HU-09
- *   npm run digest -- --diaria             → la corrida automática (H7): alertas, resumen si toca (lunes) y fuentes caídas
+ *   npm run digest -- --diaria             → la corrida automática (H7): lee tus respuestas (H10), alertas, resumen si toca (lunes) y fuentes caídas
  *   npm run digest -- --error corrida.log  → avisa que la corrida falló, con los errores del log — HU-11
  * Los envíos reales (--alertas, --resumen, --diaria) marcan las ofertas para no repetirlas y guardan el estado.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { crearEnviador, crearTransporteGmail, type MensajeAMiMismo } from "./email/smtp.ts";
-import { alertasDelDia, errorDeCorrida, fuenteCaida, motivoDelLog, resumenSemanal } from "./email/templates.ts";
+import { crearClienteImap, leerEnviadosAMiMismo } from "./email/imap.ts";
+import { leerEmailRespuesta, registrarRespuestas } from "./email/respuestas.ts";
+import { alertasDelDia, errorDeCorrida, fuenteCaida, motivoDelLog, respuestasNoEntendidas, resumenSemanal } from "./email/templates.ts";
 import { leerEnvGmail } from "./env.ts";
 import { fechaArgentina } from "./llm/cadena.ts";
 import { fuentesCaidas, tocaResumen } from "./pipeline/diaria.ts";
-import { marcarEnviadas, mejoresPuntuadas, ofertasDelResumen, ofertasParaAlertar } from "./pipeline/seleccion.ts";
-import { cargarEstado, guardarEstado } from "./state/store.ts";
+import { asignarCodigos, embudo, marcarEnviadas, mejoresPuntuadas, ofertasDelResumen, ofertasParaAlertar } from "./pipeline/seleccion.ts";
+import { cargarEstado, guardarEstado, type Estado } from "./state/store.ts";
 
 const args = new Set(process.argv.slice(2));
 const ahora = new Date();
@@ -29,9 +31,12 @@ async function previsualizar(): Promise<void> {
   const estado = await cargarEstado(ejemplo ? RUTA_EJEMPLO : undefined);
   const cuando = ejemplo ? new Date("2026-11-27T12:00:00Z") : ahora; // el ejemplo es de esa semana
   const mejores = mejoresPuntuadas(estado, cuando);
+  const delResumen = ofertasDelResumen(estado, cuando);
+  const alertas = ofertasParaAlertar(estado, cuando).length ? ofertasParaAlertar(estado, cuando) : mejores.slice(0, 3);
+  asignarCodigos(estado, [...alertas, ...delResumen]); // solo para mostrarlos: la vista previa no guarda el estado
   const mensajes: Record<string, MensajeAMiMismo | undefined> = {
-    resumen: resumenSemanal(ofertasDelResumen(estado, cuando), { ahora: cuando }),
-    alerta: alertasDelDia(ofertasParaAlertar(estado, cuando).length ? ofertasParaAlertar(estado, cuando) : mejores.slice(0, 3), { ahora: cuando }),
+    resumen: resumenSemanal(delResumen, { ahora: cuando, embudo: embudo(estado, cuando) }),
+    alerta: alertasDelDia(alertas, { ahora: cuando }),
     error: errorDeCorrida({ motivo: "Ningún modelo pudo responder: gemini: cuota diaria agotada (ejemplo)", urlCorrida: "https://github.com/" }),
   };
   await mkdir(CARPETA_PREVIEW, { recursive: true });
@@ -43,6 +48,32 @@ async function previsualizar(): Promise<void> {
     await writeFile(new URL(`${nombre}.html`, CARPETA_PREVIEW), m.html, "utf8");
     await writeFile(new URL(`${nombre}.txt`, CARPETA_PREVIEW), m.texto, "utf8");
     console.log(`${nombre}: "${m.asunto}" → ${fileURLToPath(new URL(`${nombre}.html`, CARPETA_PREVIEW))}`);
+  }
+}
+
+const DIA = 24 * 60 * 60 * 1000;
+
+/**
+ * H10 · HU-13: lee las respuestas de Abel en Enviados y registra el seguimiento. Si Gmail no responde, la corrida
+ * sigue sin el seguimiento (queda en el log). Devuelve las líneas que no se entendieron.
+ */
+async function leerSeguimiento(estado: Estado, usuario: string, contrasena: string): Promise<string[]> {
+  const ultima = estado.ultimaLecturaRespuestas;
+  const desde = new Date((ultima ? Date.parse(ultima) : ahora.getTime() - 13 * DIA) - DIA); // un día de margen
+  const cliente = crearClienteImap(usuario, contrasena);
+  try {
+    await cliente.connect();
+    const enviados = await leerEnviadosAMiMismo(cliente, usuario, desde);
+    const emails = await Promise.all(enviados.map((e) => leerEmailRespuesta(e.fuente, e.fecha)));
+    const r = registrarRespuestas(estado, emails, ahora);
+    estado.ultimaLecturaRespuestas = ahora.toISOString();
+    console.log(`Seguimiento: ${r.registradas} registro(s) nuevo(s)${r.noEntendidas.length ? `, ${r.noEntendidas.length} línea(s) sin entender` : ""}.`);
+    return r.noEntendidas;
+  } catch (e) {
+    console.error(`⚠️ Seguimiento: no se pudieron leer tus respuestas (${(e as Error).message}). Se reintenta en la próxima corrida.`);
+    return [];
+  } finally {
+    await cliente.logout().catch(() => {});
   }
 }
 
@@ -75,8 +106,15 @@ async function enviar(): Promise<void> {
   }
 
   const diaria = args.has("--diaria");
+  if (diaria) {
+    const noEntendidas = await leerSeguimiento(estado, env.gmailUser, env.gmailAppPassword);
+    await guardarEstado(estado); // lo registrado no se pierde si después falla un envío
+    if (noEntendidas.length) await enviarUno(respuestasNoEntendidas(noEntendidas));
+  }
+  asignarCodigos(estado); // las enviadas antes del H10 reciben su código
   if (diaria || args.has("--alertas")) {
     const alertas = ofertasParaAlertar(estado, ahora);
+    asignarCodigos(estado, alertas);
     const m = alertasDelDia(alertas, { ahora }); // todas en un solo email (pedido de Abel, 2026-12-04)
     if (m) {
       await enviarUno(m);
@@ -86,7 +124,8 @@ async function enviar(): Promise<void> {
   }
   if (args.has("--resumen") || (diaria && tocaResumen(estado, ahora))) {
     const ofertas = ofertasDelResumen(estado, ahora);
-    const m = resumenSemanal(ofertas, { ahora });
+    asignarCodigos(estado, ofertas);
+    const m = resumenSemanal(ofertas, { ahora, embudo: embudo(estado, ahora) });
     if (m) {
       await enviarUno(m);
       marcarEnviadas(estado, ofertas, "resumen", ahora);

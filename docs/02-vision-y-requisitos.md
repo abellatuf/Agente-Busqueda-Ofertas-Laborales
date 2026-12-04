@@ -109,7 +109,7 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-12 CA2 (dudosas ac
 ### HU-13 · Seguimiento del embudo _(corte 2)_
 **Como** Abel, **quiero** registrar qué pasó con cada oferta (aplicada, entrevista, descartada y por qué), **para** medir las métricas de éxito y calibrar el scoring.
 - CA1: El registro no obliga a entrar a otra herramienta a diario.
-- _Propuestos el 2026-12-04 (falta el OK de Abel):_
+- _Aprobados por Abel el 2026-12-04:_
 - CA2: Cada oferta enviada tiene un código. Respondiendo un email del agente con `#código estado` (y un motivo opcional), queda registrado en la corrida siguiente.
 - CA3: Una oferta registrada no vuelve a llegar en alertas ni resúmenes.
 - CA4: El resumen del lunes muestra el embudo de la semana y el acumulado.
