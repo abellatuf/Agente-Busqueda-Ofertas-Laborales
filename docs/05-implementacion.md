@@ -26,7 +26,7 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H5 · Scoring | ✅ Cerrado el 2026-11-27 | |
 | H6 · Emails | ✅ Cerrado el 2026-12-03 | Formato aprobado por Abel |
 | H9 · Fuentes nuevas | ✅ Cerrado el 2026-12-03 | Verificado en Actions: 75 de 331 pasan; 160 tests |
-| H7 · Puesta en marcha | 🟡 Construido el 2026-12-03 | Faltan el merge, el fallo forzado y 3 corridas seguidas; 172 tests |
+| H7 · Puesta en marcha | 🟡 En main desde el 2026-12-04 | Faltan el fallo forzado y 3 corridas seguidas; 172 tests |
 | H8 · Validación | ⏳ | |
 
 ## H0 · Esqueleto y conexiones
@@ -376,7 +376,7 @@ Errores menores del filtro, reproducidos y sin corregir. En esta corrida no cost
 
 ## H7 · Puesta en marcha
 
-Aprobado por Abel el 2026-12-03. El horario sale de la Fase 4 (8:00 AR); queda a las **7:53** porque GitHub recomienda evitar la hora en punto. GitHub puede demorar las corridas programadas.
+Aprobado por Abel el 2026-12-03. El horario sale de la Fase 4 (8:00 AR); queda a las **7:53** porque GitHub recomienda evitar la hora en punto (aprobado por Abel el 2026-12-04, junto con el merge a main). GitHub puede demorar las corridas programadas.
 
 **`.github/workflows/daily.yml`, en orden**
 1. Trae el estado. Si GitHub no responde, la corrida se corta: tomarlo como vacío repetiría los emails y pisaría lo guardado.
