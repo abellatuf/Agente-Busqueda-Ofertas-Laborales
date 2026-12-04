@@ -403,3 +403,5 @@ Aprobado por Abel el 2026-12-03. El horario sale de la Fase 4 (8:00 AR); queda a
 - `comun.ts` (`pedir`): reintentos opcionales ante 403, 429 y 5xx; Get on Board espera 30 s y 90 s. Si vuelve a fallar, el error dice si fue Cloudflare (encabezado `cf-mitigated`).
 - **Aviso de fuente caída:** cuenta desde la primera falla (`fallandoDesde` en el estado), no desde la última lectura buena. Antes, una fuente que nunca se leyó bien, como Get on Board en esta corrida, no avisaba nunca.
 - Si el bloqueo sigue, las opciones son escribirle a Get on Board o dejar la fuente; las decide Abel.
+
+**Fallo forzado (2026-12-04, Abel):** la corrida terminó en rojo, como corresponde. Falta confirmar que llegó el email de error (criterio de aceptación del H7).

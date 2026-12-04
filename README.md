@@ -139,10 +139,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-12-03 | 5 | Abel aprueba arrancar el **H7**. Construido en la rama: workflow **Corrida diaria** (7:53 AR, para evitar la hora pico de GitHub), estado en la rama `estado` con un solo commit, email de error y aviso de fuente caída. Corregidos antes de salir: la cola de puntaje perdía ofertas de LinkedIn sin puntuar, y un lunes fallido perdía el resumen. 172 tests en verde. |
 | 2026-12-04 | 5 | Abel aprueba la hora **7:53 AR** y el **merge del H7 a main**: desde ahí el agente corre solo todos los días. |
 | 2026-12-04 | 5 | **Primera corrida diaria** (manual, log de Abel): 267 ofertas, 75 pasan, Claude puntuó las 75 en 8 pedidos, 8 alertas enviadas, estado guardado en la rama `estado`. **Get on Board respondió HTTP 403** (el día anterior, desde Actions, respondía; desde una PC, sí). Probable bloqueo de Cloudflare a las IPs de GitHub. En la rama: 2 reintentos con espera, el error dice si bloqueó Cloudflare, y el aviso de fuente caída cuenta desde la primera falla (antes no avisaba una fuente que nunca se leyó bien). 173 tests en verde. |
+| 2026-12-04 | 5 | **Fallo forzado** (Abel): la corrida terminó en rojo, como corresponde. Falta confirmar que llegó el email de error. |
 
 ### Próximo paso
 
-**H7:** ya corre solo desde main. Con el OK de Abel, mergear el arreglo de Get on Board. Falta una corrida con `forzar_fallo` para verificar el email de error, y 3 corridas diarias seguidas sin intervención. Con eso y su visto bueno se cierra, y sigue el H8 (validación). Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
+**H7:** ya corre solo desde main. Con el OK de Abel, mergear el arreglo de Get on Board. Falta confirmar que llegó el email del fallo forzado, y 3 corridas diarias seguidas sin intervención. Con eso y su visto bueno se cierra, y sigue el H8 (validación). Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
 
 ### Cómo retomar en otro chat
 
