@@ -143,10 +143,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-12-04 | 5 | Abel aprueba el **merge a main** del arreglo de Get on Board. |
 | 2026-12-04 | 5 | **Primera opinión de Abel sobre alertas reales (arranque del H8):** las 8 le sirven (8 de 8). En 2 ya se había postulado por LinkedIn: OneClick Data (entrevista, rechazado) y CookUnity (sin respuesta). Pide que las alertas de una misma empresa lleguen juntas, y nota que las ofertas de Himalayas también están en LinkedIn. Ver la Fase 5. |
 | 2026-12-04 | 5 | Abel aprueba **un solo email de alertas por día, agrupado por empresa** (HU-10). Construido en la rama; se mergea después de las 3 corridas del H7, para no cambiar el código mientras se prueban. 174 tests en verde. |
+| 2026-12-04 | 3 | A partir de su comentario ("ya me postulé por LinkedIn"), Abel aprueba **adelantar el H10 (seguimiento del embudo, HU-13)** para que el H8 pueda medir postulaciones y entrevistas, y elige registrarlo **respondiendo los emails del agente**. Diseño propuesto en la Fase 3 (código por oferta, respuestas leídas de Enviados en solo lectura, embudo en el resumen) y CA2–CA5 propuestos en la Fase 2; falta su OK. |
 
 ### Próximo paso
 
-**H7:** ya corre solo desde main. El email de error ya está verificado. Faltan 3 corridas diarias seguidas sin intervención (sábado 5, domingo 6 y lunes 7). En la rama, sin mergear hasta entonces: alertas agrupadas. Con eso y su visto bueno se cierra, y sigue el H8 (validación). Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
+**H7:** ya corre solo desde main. El email de error ya está verificado. Faltan 3 corridas diarias seguidas sin intervención (sábado 5, domingo 6 y lunes 7). En la rama, sin mergear hasta entonces: alertas agrupadas. **H10 (seguimiento):** con el OK de Abel al diseño de la Fase 3, construirlo en la rama. Con eso y su visto bueno se cierra, y sigue el H8 (validación). Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
 
 ### Cómo retomar en otro chat
 

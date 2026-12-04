@@ -45,9 +45,9 @@ H0 ─┬─ H1 ─┐
 
 **Configurar las alertas de LinkedIn** es lo más urgente: H2 necesita emails reales y tardan 1–2 días en llegar. Mientras tanto se avanza con H0 y H1.
 
-## Corte 2 (después de H8, salvo el H9)
+## Corte 2 (después de H8, salvo el H9 y el H10)
 
 | Hito | Qué | HU |
 |---|---|---|
 | H9 _(adelantado: va después del H6 y **antes del H7**, decisión de Abel del 2026-12-02)_ | Get on Board, Remotive, We Work Remotely, Remote OK, Working Nomads | HU-04 |
-| H10 | Seguimiento del embudo (a diseñar) | HU-13 |
+| H10 _(adelantado: se construye durante las corridas del H7 y entra al principio del H8, decisión de Abel del 2026-12-04)_ | Seguimiento del embudo, respondiendo los emails del agente (diseño en la Fase 3) | HU-13 |

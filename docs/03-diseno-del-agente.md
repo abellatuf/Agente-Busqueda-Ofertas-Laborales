@@ -170,6 +170,50 @@ Por qué aplicar: <1–2 líneas conectadas con el perfil>
 → Ver oferta
 ```
 
+## Seguimiento del embudo (HU-13, H10) — _propuesto el 2026-12-04, falta el OK de Abel_
+
+Abel eligió registrar lo que hace con cada oferta **respondiendo los emails del agente** (2026-12-04): no suma otra herramienta (HU-13 CA1) ni credenciales nuevas.
+
+**Código por oferta.** Cada oferta recibe un número corto (`#12`) la primera vez que sale en un email, y lo conserva en todos los emails siguientes (alerta y resumen). Va al principio de la tarjeta: `#12 · [92] Senior PM — ASAPP`. El estado guarda `codigo` en la oferta y `proximoCodigo` en el estado.
+
+**Cómo se responde.** Abel responde cualquier email del agente con una línea por oferta, arriba del texto citado:
+
+```
+#12 apliqué
+#14 entrevista
+#15 descarto: pide inglés nativo
+```
+
+| Estado | También acepta | Qué significa |
+|---|---|---|
+| `apliqué` | aplique, postulé, me postulé | Se postuló |
+| `entrevista` | entrevistado | Tuvo al menos una entrevista |
+| `rechazado` | rechazo, me rechazaron | La empresa dijo que no |
+| `oferta` | — | Recibió una oferta |
+| `descarto` | descartada, no | No le interesa |
+
+- El motivo va después de `:` y es opcional en todos los estados. Mayúsculas y tildes no importan.
+- Un mismo código puede cambiar de estado varias veces (apliqué → entrevista → rechazado): se guarda el historial con la fecha del email.
+- Se ignoran las líneas citadas (las que empiezan con `>`) y todo lo que va desde "El … escribió:" hacia abajo.
+
+**Cómo se leen.**
+- Al empezar `digest -- --diaria`, antes de elegir qué enviar, con el mismo acceso IMAP de solo lectura (`EXAMINE`, `BODY.PEEK`).
+- Solo se lee la carpeta **Enviados** de Gmail (atributo especial `\Sent`), mensajes dirigidos a `GMAIL_USER` desde la última lectura (menos un día de margen). Así solo cuenta lo que mandó Abel desde su cuenta: un email de otra persona que diga ser él nunca está en Enviados.
+- Cada respuesta se procesa una sola vez: el estado guarda su `Message-ID` (los de los últimos 60 días).
+- Si Gmail no responde, la corrida sigue sin el seguimiento y lo deja en el log; no es una falla de la corrida.
+
+**Qué cambia con el registro.**
+- Una oferta con seguimiento **no vuelve a salir** en alertas ni resúmenes (HU-13 CA3).
+- El **resumen del lunes** suma una línea con el embudo, de la semana y desde la puesta en marcha: `Esta semana: 3 aplicadas · 1 entrevista · 2 descartadas. Desde el 4-12: …` (CA4). Con eso se miden las métricas de éxito de la Fase 2.
+- **Líneas que no se entienden** (código que no existe o estado desconocido): llega un email corto ese mismo día con esas líneas, para corregirlas respondiendo de nuevo (CA5).
+- Los motivos de descarte quedan en el estado para calibrar en el H8. **No se mandan al modelo**: usarlos en el prompt sería un cambio aparte, con su propia aprobación.
+
+**Límites.**
+- Solo se pueden registrar ofertas que salieron en un email del agente. Las 8 alertas del 2026-12-04 salieron sin código: reciben uno al implementarse, y salen con él en el primer resumen si siguen entre las mejores. Si no salen, Abel las nombra en el chat y se cargan a mano una vez.
+- Una postulación hecha fuera del agente (por ejemplo, desde LinkedIn a una oferta que el agente nunca mandó) no tiene código y no se registra.
+
+**Módulos.** `email/respuestas.ts` (interpretar líneas, sin red), `email/imap.ts` (`leerRespuestas`), `state/store.ts` (`codigo`, `seguimiento`, `respuestasLeidas`), `email/templates.ts` (código en la tarjeta, línea del embudo, aviso de líneas no entendidas), `digest.ts`.
+
 ## Stack
 
 | Pieza | Elección | Costo |
@@ -203,7 +247,7 @@ Por qué aplicar: <1–2 líneas conectadas con el perfil>
 | HU-09, HU-10 | `email/*` |
 | HU-11 | `.github/workflows/daily.yml` + email de error |
 | HU-12 | `evals/` + `npm run eval` |
-| HU-13 | Corte 2 (a diseñar) |
+| HU-13 | `email/respuestas.ts` + `email/imap.ts` + `state/store.ts` (H10, propuesto) |
 
 ## Preguntas abiertas
 
