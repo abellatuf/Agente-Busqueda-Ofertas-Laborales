@@ -26,9 +26,9 @@ Node 24 ejecuta TypeScript directamente (sin paso de build).
 | H5 · Scoring | ✅ Cerrado el 2026-11-27 | |
 | H6 · Emails | ✅ Cerrado el 2026-12-03 | Formato aprobado por Abel |
 | H9 · Fuentes nuevas | ✅ Cerrado el 2026-12-03 | Verificado en Actions: 75 de 331 pasan; 160 tests |
-| H7 · Puesta en marcha | 🟡 En main desde el 2026-12-04 | Email de error verificado; faltan 3 corridas seguidas |
-| H8 · Validación | ⏳ | |
-| H10 · Seguimiento del embudo (adelantado) | 🟡 Construido el 2026-12-04, en la rama | Se mergea después de las 3 corridas del H7; 183 tests |
+| H7 · Puesta en marcha | ✅ Cerrado el 2026-12-09 | Email de error verificado; 4 corridas automáticas seguidas (5 al 8 de diciembre), con demora |
+| H8 · Validación | 🟡 En curso desde el 2026-12-09 | Dos semanas de uso real |
+| H10 · Seguimiento del embudo (adelantado) | ✅ En main desde el 2026-12-09 | 183 tests; falta verificar la lectura real con la primera respuesta de Abel |
 
 ## H0 · Esqueleto y conexiones
 
@@ -440,3 +440,21 @@ Aprobado por Abel el 2026-12-04 (diseño en la Fase 3). Construido en la rama `h
 - El embudo cuenta ofertas distintas por estado registrado (no deduce estados: un "entrevista" sin "apliqué" no suma una aplicada).
 
 **Sin probar hasta el merge:** la lectura real de Enviados en Gmail. Se verifica con la primera respuesta de Abel.
+
+## Cierre del H7 (2026-12-09)
+
+Revisado sobre el estado guardado en la rama `estado` (no hay acceso a la lista de corridas de Actions desde el chat):
+
+| Corrida (hora AR) | Ofertas nuevas | Notas |
+|---|---|---|
+| Sáb 5, 15:58 | 124 | |
+| Dom 6, 15:55 | 28 | |
+| Lun 7, 21:04 | 14 | Primer resumen semanal: 10 ofertas |
+| Mar 8, 19:06 | 18 | Las 7 fuentes sin errores; Get on Board volvió |
+
+- Sin alertas repetidas. Desde el 4 no hubo alertas nuevas: las ofertas nuevas con 90 o más eran de LinkedIn, con puntaje preliminar (no alertan, por diseño).
+- 451 ofertas en el estado, 121 pasan el filtro, todas puntuadas. Un solo pedido al modelo el martes.
+- **Demora del cron:** programado a las 7:53 AR, corrió entre 8 y 13 horas tarde. Se mide en el H8; si sigue, se propone dispararlo desde afuera.
+- **Duplicado entre fuentes:** ASAPP salió dos veces en el resumen ("Senior Product Manager, Messaging Platform & AI Services" en Himalayas y "Product Manager, …" en LinkedIn). La regla de la HU-05 no los une porque el título difiere. Se propone un ajuste en el H8.
+
+Abel aprueba cerrar el H7 y mergear a main las alertas agrupadas y el H10. Arranca el H8.

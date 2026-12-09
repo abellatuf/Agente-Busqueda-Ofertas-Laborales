@@ -12,7 +12,7 @@ Este repositorio documenta el diseño y la construcción del agente con **Spec D
 | 2 | [Visión y requisitos](docs/02-vision-y-requisitos.md) (historias, criterios de aceptación, RNF, métricas, reglas de filtrado y scoring) | ✅ Aprobada |
 | 3 | [Diseño del agente](docs/03-diseno-del-agente.md) (fuentes, arquitectura, módulos, modelos, presupuesto de pedidos, salida, evals, trazabilidad) | ✅ Aprobada |
 | 4 | [Plan de tareas por hitos](docs/04-plan-de-tareas.md) | ✅ Aprobada |
-| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 ✅, H4 ✅, H5 ✅, H6 ✅, H9 ✅, H7 en main (faltan el fallo forzado y las 3 corridas) |
+| 5 | [Implementación y validación](docs/05-implementacion.md) | 🔨 En curso: H0 ✅, H1 ✅, H2 ✅, H3 ✅, H4 ✅, H5 ✅, H6 ✅, H9 ✅, H7 ✅, H10 ✅ (adelantado, falta verificarlo con la primera respuesta); H8 en curso |
 
 Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemini) · [Backlog futuro](docs/backlog-futuro.md) · [Candidatos al set de evaluación](evals/candidatos/)
 
@@ -146,10 +146,11 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-12-04 | 3 | A partir de su comentario ("ya me postulé por LinkedIn"), Abel aprueba **adelantar el H10 (seguimiento del embudo, HU-13)** para que el H8 pueda medir postulaciones y entrevistas, y elige registrarlo **respondiendo los emails del agente**. Diseño propuesto en la Fase 3 (código por oferta, respuestas leídas de Enviados en solo lectura, embudo en el resumen) y CA2–CA5 propuestos en la Fase 2; falta su OK. |
 | 2026-12-04 | 3 | Abel **aprueba el diseño del H10** (seguimiento por respuesta a los emails) y los CA2–CA5 de la HU-13. Se construye en la rama. |
 | 2026-12-04 | 5 | **H10 construido en la rama**: códigos por oferta (#12), lectura de las respuestas en Enviados (solo lectura), las ofertas registradas no vuelven a salir, embudo en el resumen y aviso de líneas no entendidas. Las 8 alertas de hoy reciben #1 a #8 y salen en el resumen del lunes. 183 tests en verde. Se mergea después del lunes, junto con las alertas agrupadas. |
+| 2026-12-09 | 5 | **Se cierra el H7** con el OK de Abel. Corridas automáticas el sábado 5, domingo 6, lunes 7 y martes 8: las 7 fuentes leídas (Get on Board volvió), primer resumen semanal enviado el lunes (10 ofertas), sin alertas repetidas, estado guardado en cada una. **Demora:** programada a las 7:53, llegó entre las 15:55 y las 21:04 (GitHub demora los cron). Se mide en el H8. En el resumen, ASAPP salió dos veces (Himalayas y LinkedIn, el título difiere en "Senior"): queda para proponer un ajuste a la HU-05. Se mergean a main las alertas agrupadas y el **H10**. **Arranca el H8.** |
 
 ### Próximo paso
 
-**H7:** ya corre solo desde main. El email de error ya está verificado. Faltan 3 corridas diarias seguidas sin intervención (sábado 5, domingo 6 y lunes 7). En la rama, sin mergear hasta entonces: alertas agrupadas. **H10 (seguimiento):** construido en la rama; se mergea con las alertas agrupadas después del lunes, con el OK de Abel, y se verifica con su primera respuesta. Con eso y su visto bueno se cierra, y sigue el H8 (validación). Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
+**H8 (validación, 2 semanas desde el 2026-12-09):** Abel usa los emails y registra qué hizo respondiéndolos (H10). Verificar el H10 con su primera respuesta. Medir la demora de las corridas (si sigue en horas, proponer dispararlas desde afuera). Proponer el ajuste de duplicados entre Himalayas y LinkedIn (HU-05). Al final: calibrar umbrales y reglas, y línea base de las métricas de éxito. Pendientes menores: gasto del 3-12 en Anthropic; filtro de idioma (Scarpel Telecom, ruso B2+); evaluar Gemini con el prompt calibrado; diagnosticar GitHub Models (respondió `OK` en vez de JSON).
 
 ### Cómo retomar en otro chat
 
