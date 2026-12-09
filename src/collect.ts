@@ -23,7 +23,7 @@ import { depurar } from "./pipeline/diaria.ts";
 import { filtrarConTextoAparte, motivoCorto, type ResultadoFiltro } from "./pipeline/hard-filters.ts";
 import { puntuarOfertas } from "./pipeline/scoring.ts";
 import { colaDePuntaje } from "./pipeline/seleccion.ts";
-import { cargarEstado, guardarEstado, registrarOfertas, type Estado } from "./state/store.ts";
+import { cargarEstado, guardarEstado, registrarOfertas, unirParecidasGuardadas, type Estado } from "./state/store.ts";
 
 const DIA = 24 * 60 * 60 * 1000;
 
@@ -115,16 +115,20 @@ async function main() {
   if (!fuentesLeidas) fallasTotales.push("no respondió ninguna fuente");
 
   // HU-05: la misma oferta en varias fuentes cuenta una vez.
+  const unidasAntes = unirParecidasGuardadas(estado); // HU-05 CA3: los pares de antes de la regla, una sola vez
+  if (unidasAntes) console.log(`HU-05: ${unidasAntes} oferta(s) guardada(s) unida(s) a la misma de otra fuente.`);
   const unicas = unificar(recolectadas);
-  const nuevas = new Set(registrarOfertas(estado, unicas, ahora).map((j) => j.id));
-  console.log(`\nTotal: ${recolectadas.length} recolectadas → ${unicas.length} distintas (${nuevas.size} nuevas)`);
+  const alias = new Map<string, string>();
+  const nuevas = new Set(registrarOfertas(estado, unicas, ahora, alias).map((j) => j.id));
+  console.log(`\nTotal: ${recolectadas.length} recolectadas → ${unicas.length} distintas (${nuevas.size} nuevas${alias.size ? `, ${alias.size} unidas a una de otra fuente` : ""})`);
 
   // HU-06: filtros duros, cada descarte con su motivo.
   const pasan: Array<[Job, ResultadoFiltro]> = [];
   const descartadas: Array<[Job, ResultadoFiltro]> = [];
-  for (const { id } of unicas) {
+  for (const id of new Set(unicas.map((u) => alias.get(u.id) ?? u.id))) {
     const { job } = estado.jobs[id]!; // puede ser una versión más completa que la de hoy
-    const r = filtrarConTextoAparte(job, textosSoloParaFiltrar.get(job.id));
+    const deHoy = [...alias].find(([, guardado]) => guardado === id)?.[0];
+    const r = filtrarConTextoAparte(job, textosSoloParaFiltrar.get(job.id) ?? (deHoy ? textosSoloParaFiltrar.get(deHoy) : undefined));
     estado.jobs[job.id]!.filtro = r;
     (r.pasa ? pasan : descartadas).push([job, r]);
   }

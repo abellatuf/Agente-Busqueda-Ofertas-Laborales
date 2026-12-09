@@ -11,6 +11,17 @@ const FUENTES: Record<string, { nombre: string; dominio: string }> = {
 
 export const nombreFuente = (source: string) => FUENTES[source]?.nombre ?? source;
 
+/** Clave de la fuente a la que apunta un link ("linkedin"), o undefined si no es de ninguna. */
+export function fuenteDeLaUrl(url: string): string | undefined {
+  let host = "";
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch {
+    return undefined;
+  }
+  return Object.entries(FUENTES).find(([, f]) => host === f.dominio || host.endsWith("." + f.dominio))?.[0];
+}
+
 /** Nombre de la fuente a la que apunta un link (para los "también en"). */
 export function fuenteDelLink(url: string): string {
   let host = "";

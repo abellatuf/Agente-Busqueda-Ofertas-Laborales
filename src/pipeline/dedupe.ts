@@ -3,7 +3,8 @@
  * Al unificar se conserva la versión más completa (la que trae descripción) y se completan
  * los campos que le falten con las otras; los links de las demás fuentes quedan en `alsoAt`.
  */
-import type { Job } from "../job.ts";
+import { fuenteDeLaUrl } from "../fuentes.ts";
+import { normalizar, type Job } from "../job.ts";
 import { LUGAR_OK } from "./hard-filters.ts";
 
 function completitud(j: Job): number {
@@ -52,4 +53,26 @@ export function unificar(ofertas: Job[]): Job[] {
     }
   }
   return [...porId.values()];
+}
+
+/** Sufijos societarios: "OneClick Data, Inc." = "OneClick Data". */
+const SUFIJOS = /\b(?:inc|llc|ltd|limited|s a|s r l|srl|corp|corporation|gmbh)\b/g;
+/** Palabras de nivel. "semi senior" y "mid level" van antes que "senior" y "mid" para sacarlas enteras. */
+const NIVELES = /\b(?:semi senior|semisenior|ssr|senior|sr|junior|jr|mid level|mid|lead|staff|principal|associate|i|ii|iii)\b/g;
+const espacios = (s: string) => s.replace(/\s+/g, " ").trim();
+
+/**
+ * HU-05 CA3 (aprobado por Abel el 2026-12-09): clave para reconocer la misma oferta en otra fuente cuando el título
+ * difiere solo en el nivel o en un paréntesis ("Senior PM, Messaging" en Himalayas = "PM, Messaging" en LinkedIn).
+ * Lo que va después de " - " o " | " se mantiene: separa equipos distintos de una misma empresa.
+ */
+export function claveAmplia(j: Pick<Job, "company" | "title">): string {
+  const empresa = espacios(normalizar(j.company).replace(SUFIJOS, " "));
+  const titulo = espacios(normalizar(j.title.replace(/\([^)]*\)/g, " ")).replace(NIVELES, " "));
+  return `${empresa}|${titulo}`;
+}
+
+/** Fuentes en las que ya está la oferta: la propia y las de sus "también en". */
+export function fuentesDe(j: Job): Set<string> {
+  return new Set([j.source, ...(j.alsoAt ?? []).map(fuenteDeLaUrl).filter((f): f is string => f !== undefined)]);
 }

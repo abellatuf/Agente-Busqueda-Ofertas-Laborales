@@ -7,7 +7,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Job } from "../job.ts";
 import type { UsoDiario } from "../llm/cadena.ts";
-import { unificar } from "../pipeline/dedupe.ts";
+import { claveAmplia, fuentesDe, unificar } from "../pipeline/dedupe.ts";
 import type { ResultadoFiltro } from "../pipeline/hard-filters.ts";
 import type { JobScore } from "../pipeline/scoring.ts";
 
@@ -92,13 +92,30 @@ function conservarCompleta(previa: Job, job: Job, ahora: Date): boolean {
   return Boolean(previa.description) && !job.description && previa.source !== job.source && previa.source !== "getonbrd" && !vencida;
 }
 
-/** Suma las ofertas al estado. Devuelve las que no se habían visto nunca. */
-export function registrarOfertas(estado: Estado, ofertas: Job[], ahora = new Date()): Job[] {
+/**
+ * Suma las ofertas al estado. Devuelve las que no se habían visto nunca.
+ * HU-05 CA3: una oferta nueva que ya está guardada desde otra fuente con un título casi igual (ver `claveAmplia`)
+ * se une a la guardada, que conserva su id (y con él su código, puntaje, envíos y seguimiento). En `alias` queda
+ * id de hoy → id guardado, para que la corrida filtre la oferta guardada.
+ */
+export function registrarOfertas(estado: Estado, ofertas: Job[], ahora = new Date(), alias = new Map<string, string>()): Job[] {
   const cuando = ahora.toISOString();
   const nuevas: Job[] = [];
+  const porClave = new Map<string, OfertaGuardada[]>();
+  const indexar = (o: OfertaGuardada) => {
+    const k = claveAmplia(o.job);
+    porClave.set(k, [...(porClave.get(k) ?? []), o]);
+  };
+  for (const o of Object.values(estado.jobs)) indexar(o);
   for (const job of ofertas) {
     const previa = estado.jobs[job.id];
-    if (previa) {
+    // Solo entre fuentes distintas: dentro de una misma fuente, "Senior PM" y "PM" son dos publicaciones.
+    const parecida = previa ? undefined : porClave.get(claveAmplia(job))?.find((o) => !fuentesDe(o.job).has(job.source));
+    if (parecida) {
+      parecida.job = unificar([parecida.job, { ...job, id: parecida.job.id }])[0]!;
+      parecida.lastSeenAt = cuando;
+      alias.set(job.id, parecida.job.id);
+    } else if (previa) {
       // LinkedIn: si la misma publicación vuelve en otra alerta, vale la fecha de la primera (cuánto lleva abierta).
       const mismaAlerta = job.source === "linkedin" && previa.job.url === job.url && previa.job.publishedAt < job.publishedAt;
       if (mismaAlerta) previa.job = { ...job, publishedAt: previa.job.publishedAt };
@@ -106,8 +123,41 @@ export function registrarOfertas(estado: Estado, ofertas: Job[], ahora = new Dat
       previa.lastSeenAt = cuando;
     } else {
       estado.jobs[job.id] = { job, firstSeenAt: cuando, lastSeenAt: cuando };
+      indexar(estado.jobs[job.id]!);
       nuevas.push(job);
     }
   }
   return nuevas;
+}
+
+/**
+ * HU-05 CA3: une una sola vez los pares que entraron antes de la regla (ASAPP y DistroKid, 2026-12-09).
+ * Se conserva la que ya salió por email (o la vista primero); la otra pasa a ser un link en "también en".
+ * Devuelve cuántas se unieron.
+ */
+export function unirParecidasGuardadas(estado: Estado): number {
+  const porClave = new Map<string, OfertaGuardada[]>();
+  for (const o of Object.values(estado.jobs)) {
+    const k = claveAmplia(o.job);
+    porClave.set(k, [...(porClave.get(k) ?? []), o]);
+  }
+  const prioridad = (o: OfertaGuardada) => [o.codigo === undefined ? 1 : 0, o.enviado ? 0 : 1, o.firstSeenAt] as const;
+  let unidas = 0;
+  for (const grupo of porClave.values()) {
+    if (grupo.length < 2) continue;
+    grupo.sort((a, b) => {
+      const [x, y] = [prioridad(a), prioridad(b)];
+      return x[0] - y[0] || x[1] - y[1] || x[2].localeCompare(y[2]);
+    });
+    const [base, ...resto] = grupo;
+    for (const otra of resto) {
+      if ([...fuentesDe(otra.job)].some((f) => fuentesDe(base!.job).has(f))) continue; // misma fuente: son distintas
+      base!.job = unificar([base!.job, { ...otra.job, id: base!.job.id }])[0]!;
+      if (otra.seguimiento?.length) base!.seguimiento = [...(base!.seguimiento ?? []), ...otra.seguimiento].sort((a, b) => a.fecha.localeCompare(b.fecha));
+      if (otra.lastSeenAt > base!.lastSeenAt) base!.lastSeenAt = otra.lastSeenAt;
+      delete estado.jobs[otra.job.id];
+      unidas++;
+    }
+  }
+  return unidas;
 }

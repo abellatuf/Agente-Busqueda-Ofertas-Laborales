@@ -52,7 +52,7 @@ El estado se guarda en un JSON del propio repo (privado), en la rama `estado`, c
 src/
   collectors/        # uno por fuente: linkedin-imap.ts, himalayas.ts, …
   pipeline/
-    dedupe.ts        # id = hash(empresa + título normalizados)
+    dedupe.ts        # id = hash(empresa + título normalizados); claveAmplia para la misma oferta en otra fuente (HU-05 CA3)
     hard-filters.ts  # reglas de HU-06, cada descarte con motivo
     scoring.ts       # lotes, cola, presupuesto de pedidos
     seleccion.ts     # qué ofertas van en el resumen y en las alertas
@@ -78,7 +78,7 @@ Agregar una fuente = agregar un archivo en `collectors/` que devuelva `Job[]` (H
 - **Lectura (IMAP, `imap.gmail.com:993`):** el buzón se abre en modo **solo lectura** (`EXAMINE`, `BODY.PEEK`), filtrando por remitente de alertas de LinkedIn y fecha posterior a la última corrida.
 - **Envío (SMTP, `smtp.gmail.com:465`):** el destinatario es siempre `GMAIL_USER`; el código no acepta otros destinatarios.
 
-### Duplicados entre fuentes con títulos parecidos (HU-05 CA3) — _propuesto el 2026-12-09, falta el OK de Abel_
+### Duplicados entre fuentes con títulos parecidos (HU-05 CA3) — _aprobado por Abel el 2026-12-09_
 
 **El caso.** En el resumen del 7 de diciembre, ASAPP salió dos veces: "Senior Product Manager, Messaging Platform & AI Services" (Himalayas, 92) y "Product Manager, Messaging Platform & AI Services" (LinkedIn, 95 preliminar). El id es empresa + título normalizados, y "Senior" los separa.
 

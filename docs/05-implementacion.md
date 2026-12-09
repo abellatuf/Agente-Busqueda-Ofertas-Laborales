@@ -458,3 +458,14 @@ Revisado sobre el estado guardado en la rama `estado` (no hay acceso a la lista 
 - **Duplicado entre fuentes:** ASAPP salió dos veces en el resumen ("Senior Product Manager, Messaging Platform & AI Services" en Himalayas y "Product Manager, …" en LinkedIn). La regla de la HU-05 no los une porque el título difiere. Se propone un ajuste en el H8.
 
 Abel aprueba cerrar el H7 y mergear a main las alertas agrupadas y el H10. Arranca el H8.
+
+## H8 · Duplicados entre fuentes con títulos parecidos (HU-05 CA3)
+
+Aprobado por Abel el 2026-12-09 (diseño en la Fase 3). Construido en la rama `h0-esqueleto`:
+- `dedupe.ts`: `claveAmplia` (empresa sin sufijos societarios; título sin nivel ni paréntesis) y `fuentesDe` (la fuente propia y las de "también en").
+- `store.ts`: `registrarOfertas` une una oferta nueva a la guardada de otra fuente con la misma clave. La guardada conserva su id, y con él el código, el puntaje, los envíos y el seguimiento. Devuelve en `alias` el id de hoy → id guardado. `unirParecidasGuardadas` une los pares de antes de la regla; corre al principio de cada recolección y, una vez unidos, no vuelve a encontrar nada.
+- `collect.ts`: filtra la oferta guardada, con el texto de la fuente de hoy si es de We Work Remotely.
+- No une dentro de una misma fuente, ni con una oferta que ya tiene un link de esa fuente en "también en".
+- Los tests de `diaria.test.ts` usaban el mismo título en dos fuentes: ahora cada oferta de prueba tiene su título.
+
+**Probado sobre el estado real del 2026-12-08:** une 2 pares, ASAPP y DistroKid, y se conserva la versión de Himalayas, la primera que se vio. 187 tests en verde.

@@ -8,8 +8,9 @@ import { estadoVacio, registrarOfertas, type Estado } from "../src/state/store.t
 
 const ahora = new Date("2026-12-07T11:00:00Z"); // lunes
 const hace = (dias: number) => new Date(ahora.getTime() - dias * 24 * 60 * 60 * 1000);
+// Títulos distintos: si no, la regla de HU-05 CA3 une las de distintas fuentes.
 const job = (id: string, cambios: Partial<Job> = {}): Job => ({
-  id, source: "himalayas", url: `https://example.com/${id}`, title: "Product Manager", company: "Empresa", description: "d",
+  id, source: "himalayas", url: `https://example.com/${id}`, title: `Product Manager ${id}`, company: "Empresa", description: "d",
   locationRestrictions: [], publishedAt: "2026-12-01T00:00:00.000Z", ...cambios,
 });
 const guardar = (e: Estado, j: Job, visto = ahora, pasa = true) => {

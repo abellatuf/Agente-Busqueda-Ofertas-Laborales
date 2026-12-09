@@ -50,7 +50,7 @@ _Estado: ✅ Aprobada (2026-11-25) · Ajustes posteriores: HU-12 CA2 (dudosas ac
 **Como** Abel, **quiero** ver cada oferta una sola vez, **para** no perder tiempo con repetidas.
 - CA1: La misma oferta publicada en dos fuentes aparece una vez (empresa + título normalizados).
 - CA2: Una oferta ya evaluada en una corrida anterior no se vuelve a evaluar ni a enviar.
-- CA3 _(propuesto en el H8, 2026-12-09; falta el OK de Abel)_: Si dos fuentes **distintas** publican la misma empresa con títulos que solo difieren en el nivel (Senior, Sr, Jr…) o en un paréntesis, la oferta se muestra una sola vez, con el link de la otra en "también en".
+- CA3 _(aprobado por Abel el 2026-12-09, en el H8)_: Si dos fuentes **distintas** publican la misma empresa con títulos que solo difieren en el nivel (Senior, Sr, Jr…) o en un paréntesis, la oferta se muestra una sola vez, con el link de la otra en "también en".
 
 ### HU-06 · Filtros duros
 **Como** Abel, **quiero** que se descarten automáticamente las ofertas que no cumplen mis no-negociables, **para** no verlas nunca.
