@@ -78,6 +78,30 @@ Agregar una fuente = agregar un archivo en `collectors/` que devuelva `Job[]` (H
 - **Lectura (IMAP, `imap.gmail.com:993`):** el buzón se abre en modo **solo lectura** (`EXAMINE`, `BODY.PEEK`), filtrando por remitente de alertas de LinkedIn y fecha posterior a la última corrida.
 - **Envío (SMTP, `smtp.gmail.com:465`):** el destinatario es siempre `GMAIL_USER`; el código no acepta otros destinatarios.
 
+### Duplicados entre fuentes con títulos parecidos (HU-05 CA3) — _propuesto el 2026-12-09, falta el OK de Abel_
+
+**El caso.** En el resumen del 7 de diciembre, ASAPP salió dos veces: "Senior Product Manager, Messaging Platform & AI Services" (Himalayas, 92) y "Product Manager, Messaging Platform & AI Services" (LinkedIn, 95 preliminar). El id es empresa + título normalizados, y "Senior" los separa.
+
+**Regla propuesta.** Al registrar una oferta nueva, se busca en el estado una de **otra fuente** con la misma clave amplia:
+- **Empresa** normalizada sin sufijos societarios: Inc, LLC, Ltd, S.A., SRL, Corp, GmbH ("OneClick Data, Inc." = "OneClick Data").
+- **Título** normalizado sin palabras de nivel (Senior, Sr, Semi Senior, SSr, Junior, Jr, Mid, Lead, Staff, Principal, Associate, I, II, III) y sin lo que va entre paréntesis ("Growth Product Manager (Senior to Staff)" = "Growth Product Manager").
+- Lo que va después de " - " o " | " **se mantiene**: separa equipos distintos (Alpaca publica "Product Manager - Market Data" y "Product Manager - Derivatives").
+
+Si la encuentra, la nueva se une a la que ya estaba: **el id no cambia**, así que se conservan el código, el puntaje, lo enviado y el seguimiento. Queda la versión más completa (la que trae descripción) y el link de la otra en "también en". Si la guardada ya tiene puntaje definitivo, no se vuelve a puntuar.
+
+**Solo entre fuentes distintas.** Dentro de una misma fuente, dos títulos así son dos publicaciones distintas: Velozient publica "Senior Product Manager" y "Product Manager" en LinkedIn; Bitwarden, "Senior Product Manager - Platform" y "Product Manager - Platform" en We Work Remotely.
+
+**Probado sobre el estado real (451 ofertas, 2026-12-09).**
+| Regla | Une | Correctos |
+|---|---|---|
+| **Propuesta** | 2 pares | 2: ASAPP y DistroKid |
+| Sin exigir fuentes distintas | 2 pares y 6 grupos más | 2 (Velozient, Bitwarden, ScaleJet, Avery Dennison y 2 de BC Tecnología unidos por error) |
+| Además cortando lo que va después de " - " | ~20 grupos | 2 (Alpaca, Jeeves, Kraken, Mercury… unidos por error) |
+
+**Los pares que ya están** (ASAPP y DistroKid) se unen una sola vez al implementarlo: se conserva la que ya salió por email, y la otra queda como link.
+
+**Riesgo.** Si una empresa publica dos puestos distintos que solo difieren en el nivel, uno en cada fuente, se ven como uno. El link a la otra fuente queda visible en la tarjeta, así que no se pierde.
+
 ### Esquema `Job`
 
 ```ts
