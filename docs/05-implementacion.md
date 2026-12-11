@@ -469,3 +469,5 @@ Aprobado por Abel el 2026-12-09 (diseño en la Fase 3). Construido en la rama `h
 - Los tests de `diaria.test.ts` usaban el mismo título en dos fuentes: ahora cada oferta de prueba tiene su título.
 
 **Probado sobre el estado real del 2026-12-08:** une 2 pares, ASAPP y DistroKid, y se conserva la versión de Himalayas, la primera que se vio. 187 tests en verde.
+
+**Merge (2026-12-11).** Mergeado a main con el OK de Abel. Demora medida hasta ahora (programado 7:53 AR): sáb 5 15:58, dom 6 15:55, lun 7 21:04, mar 8 19:06, mié 9 22:09, jue 10 0:55 del viernes. De 8 a 17 horas, y en aumento.
