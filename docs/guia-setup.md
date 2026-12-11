@@ -137,3 +137,31 @@ https://github.com/abellatuf/Agente-Busqueda-Ofertas-Laborales/settings/secrets/
 | `GH_MODELS_TOKEN` | Paso 3.2, solo si el `GITHUB_TOKEN` no alcanza | — |
 
 Para correr en local, los mismos valores van en un archivo `.env` (está en `.gitignore`).
+
+## 5. Disparo diario a horario (H8, 2026-12-11)
+
+El cron de GitHub largaba la corrida entre 8 y 17 horas tarde. Un Google Apps Script en tu cuenta la lanza cerca de las 7:45. El cron de GitHub queda de respaldo. Diseño en la [Fase 3](03-diseno-del-agente.md).
+
+### 5.1 Token de GitHub (solo para lanzar corridas de este repo)
+
+1. Entrá a https://github.com/settings/personal-access-tokens/new (token **fine-grained**).
+2. **Token name:** `Disparador agente ofertas`. **Expiration:** _Custom_, un año desde hoy.
+3. **Repository access:** _Only select repositories_ → `Agente-Busqueda-Ofertas-Laborales`.
+4. **Permissions → Repository permissions → Actions:** _Read and write_. Nada más (GitHub agrega _Metadata: Read-only_ solo).
+5. **Generate token** y copialo. GitHub no lo vuelve a mostrar. No lo pegues en el chat ni en el repo.
+
+### 5.2 Proyecto de Apps Script
+
+1. Entrá a https://script.google.com/home/projects/create con la misma cuenta de Gmail del agente.
+2. Renombrá el proyecto: `Disparador agente ofertas`.
+3. Borrá lo que trae `Código.gs` y pegá el contenido de [`scripts/disparador.gs`](../scripts/disparador.gs). Guardá.
+4. **Configuración del proyecto** (engranaje, a la izquierda) → **Propiedades del script** → **Agregar propiedad**: nombre `GITHUB_TOKEN`, valor el token del paso 5.1. Guardá.
+
+### 5.3 Probar y activar
+
+1. Volvé al editor, elegí la función `dispararCorrida` y tocá **Ejecutar**. La primera vez Google pide permisos para "conectarse a un servicio externo": aceptalos (es tu propio script).
+2. Si no hay error, en https://github.com/abellatuf/Agente-Busqueda-Ofertas-Laborales/actions aparece una corrida nueva de **Corrida diaria**, lanzada a mano. Es una corrida real, pero no repite emails.
+3. Elegí la función `instalar` y tocá **Ejecutar** una vez. Google pide un permiso más (activadores).
+4. En **Activadores** (reloj, a la izquierda) tiene que haber uno solo: `dispararCorrida`, diario, de 7 a 8.
+
+**Si falla un día:** Google te manda un email con el error, y la corrida sale igual por el cron de GitHub, tarde. Un 401 en el error quiere decir que el token venció o se revocó: generá otro (5.1) y reemplazalo en las Propiedades del script.
