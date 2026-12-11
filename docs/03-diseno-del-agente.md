@@ -238,6 +238,53 @@ Abel eligió registrar lo que hace con cada oferta **respondiendo los emails del
 
 **Módulos.** `email/respuestas.ts` (interpretar líneas, sin red), `email/imap.ts` (`leerRespuestas`), `state/store.ts` (`codigo`, `seguimiento`, `respuestasLeidas`), `email/templates.ts` (código en la tarjeta, línea del embudo, aviso de líneas no entendidas), `digest.ts`.
 
+## Corrida a horario (H8) — _propuesto el 2026-12-11, falta el OK de Abel_
+
+**El problema.** La corrida está programada a las 7:53 AR con el cron de GitHub Actions, pero llegó entre 8 y 17 horas tarde (del 5 al 10 de diciembre). GitHub avisa que puede demorar las corridas programadas cuando tiene mucha carga, y hasta descartarlas. Una alerta que llega a la medianoche pierde la ventaja de aplicar entre los primeros.
+
+**Opciones**
+
+| Opción | Puntualidad | Qué hay que crear | Quién guarda el token |
+|---|---|---|---|
+| A. Más horarios en el cron de GitHub | No asegurada: es el mismo mecanismo que se demora | Nada | — |
+| **B. Google Apps Script en la cuenta de Abel** (recomendada) | Entre 7:45 y 8:15 | Un token de GitHub y un script | Abel, en su cuenta de Google (propiedades del script) |
+| C. Un servicio de cron externo (por ejemplo, cron-job.org) | Al minuto | Un token de GitHub y una cuenta en el servicio | Un tercero |
+
+**Por qué B.** Apps Script corre en la cuenta de Google que Abel ya usa para el agente: no suma un tercero que guarde el token. Es gratis, y si el disparo falla, Google le manda un email con el error.
+
+**Cómo funcionaría B**
+1. Abel crea en GitHub un **token fine-grained** solo para este repo, con un único permiso: **Actions: lectura y escritura** (el mínimo que pide GitHub para lanzar un workflow). Vence en un año.
+2. Abel crea un proyecto de Apps Script, pega el script (`scripts/disparador.gs`, ver abajo) y guarda el token en las propiedades del script, no en el código.
+3. Un activador diario corre `dispararCorrida` cerca de las 7:45 AR. El script hace `POST /repos/…/actions/workflows/daily.yml/dispatches` con `ref: main`: es lo mismo que el botón "Run workflow".
+4. **El cron de GitHub queda como respaldo.** Si el disparo externo falla, la corrida programada sale igual, tarde. Si salen las dos, la segunda no repite nada: las alertas y el resumen se marcan como enviados, la cola de puntaje queda vacía, y el grupo de concurrencia evita que se pisen.
+
+```js
+// Dispara la corrida diaria del agente (GitHub Actions). El token vive en Propiedades del script, no acá.
+function dispararCorrida() {
+  const token = PropertiesService.getScriptProperties().getProperty("GITHUB_TOKEN");
+  const url = "https://api.github.com/repos/abellatuf/Agente-Busqueda-Ofertas-Laborales/actions/workflows/daily.yml/dispatches";
+  const r = UrlFetchApp.fetch(url, {
+    method: "post",
+    contentType: "application/json",
+    headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" },
+    payload: JSON.stringify({ ref: "main" }),
+    muteHttpExceptions: true,
+  });
+  if (r.getResponseCode() !== 204) throw new Error("GitHub respondió " + r.getResponseCode() + ": " + r.getContentText());
+}
+
+// Se corre una sola vez, a mano: crea el activador diario cerca de las 7:45 de Argentina.
+function instalar() {
+  ScriptApp.newTrigger("dispararCorrida").timeBased().everyDays(1).atHour(7).nearMinute(45)
+    .inTimezone("America/Argentina/Buenos_Aires").create();
+}
+```
+
+**Riesgos**
+- **Qué permite el token:** lanzar, cancelar o borrar corridas de este repo y leer sus logs. No da acceso al código, a los secretos ni a otros repos. Si se filtra, se revoca desde GitHub en un paso.
+- **Vencimiento:** a los 12 meses el disparo empieza a fallar (llega el email de Google) y la corrida vuelve a depender del cron de GitHub hasta renovar el token.
+- **Medición:** la Fase 5 registra la hora de cada corrida durante el H8 para confirmar que se arregló.
+
 ## Stack
 
 | Pieza | Elección | Costo |

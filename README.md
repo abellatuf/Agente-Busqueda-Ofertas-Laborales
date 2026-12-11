@@ -150,6 +150,7 @@ Documentos de apoyo: [Guía de setup](docs/guia-setup.md) (LinkedIn, Gmail, Gemi
 | 2026-12-09 | 3 | Propuesta de **HU-05 CA3** (duplicados entre fuentes cuyos títulos difieren solo en el nivel, como ASAPP en el resumen del 7-12). Probada sobre el estado real: une 2 pares, los 2 correctos (ASAPP y DistroKid). Diseño en la Fase 3; falta el OK de Abel. |
 | 2026-12-09 | 5 | Abel aprueba la **HU-05 CA3**. Construida en la rama: une la misma oferta entre fuentes cuando el título difiere solo en el nivel o en un paréntesis. Sobre el estado real une ASAPP y DistroKid, y nada más. 187 tests en verde. |
 | 2026-12-11 | 5 | Abel aprueba y se **mergea a main la HU-05 CA3**. Corridas con el H10 en main: miércoles 9 a las 22:09 y jueves 10 a las 0:55 del viernes (hora AR); las 7 fuentes leídas, la lectura de respuestas anduvo (sin respuestas todavía), códigos #1 a #11 asignados, una alerta nueva (#11, TensorPass, 90). **La demora del cron empeora: hasta 17 horas.** |
+| 2026-12-11 | 3 | Propuesta para que la **corrida salga a horario**: dispararla cerca de las 7:45 desde un Google Apps Script en la cuenta de Abel, con un token de GitHub que solo permite lanzar corridas de este repo; el cron de GitHub queda de respaldo. Diseño en la Fase 3; falta el OK de Abel. |
 
 ### Próximo paso
 
